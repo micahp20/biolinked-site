@@ -1,11 +1,11 @@
 // BioLinked client protocol service worker — network-first so the protocol is
 // never stale. Scoped to /tgonzales/.
-const CACHE = 'tgonzales-protocol-v2-20261128-armo-card3';
+const CACHE = 'tgonzales-protocol-v2-20261128-armo-card3-defs1128';
 const ASSETS = [
   '/portal-extras.css?v=1',
   '/portal-extras.js?v=3',
   '/calc-feedback.js?v=1',
-  '/protocol-copy.js?v=1',
+  '/protocol-copy.js?v=3',
   '/protocol-context.js?v=1',
   '/protocol-context.css?v=1',
   '/schedule-protocol-consistency.css?v=1',

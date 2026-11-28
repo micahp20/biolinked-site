@@ -1,12 +1,12 @@
 // BioLinked client protocol service worker — network-first so the protocol is
 // never stale. Scoped to /ejirikils/.
-const CACHE = 'ejirikils-controls-fix-20261123-v1-sheet1-sheet2-edsave1-cart2-card3';
+const CACHE = 'ejirikils-controls-fix-20261123-v1-sheet1-sheet2-edsave1-cart2-card3-defs1128';
 const ASSETS = [
   '/portal-extras.css?v=1',
   '/portal-extras.js?v=3',
   '/protocol-layout.js?v=1',
   '/calc-feedback.js?v=1',
-  '/protocol-copy.js?v=1',
+  '/protocol-copy.js?v=3',
   '/protocol-context.js?v=1',
   '/protocol-context.css?v=1',
   '/schedule-protocol-consistency.css?v=1',
