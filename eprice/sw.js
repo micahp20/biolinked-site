@@ -1,6 +1,6 @@
 // BioLinked client protocol service worker — network-first so the protocol is
 // never stale. Scoped to /eprice/.
-const CACHE = 'eprice-cycle1-start-order-20261128-v1';
+const CACHE = 'eprice-cycle1-start-order-20261128-v1-edsave1';
 const ASSETS = [
   '/portal-extras.css?v=1',
   '/portal-extras.js?v=1',
@@ -12,7 +12,7 @@ const ASSETS = [
   '/schedule-protocol-consistency.css?v=1',
   '/client-schedule-controls.css?v=1',
   '/schedule-engine.js?v=5',
-  '/schedule-editor.js?v=4',
+  '/schedule-editor.js?v=5',
   '/eprice/compound-library.js?v=2',
   '/eprice/',
   '/eprice/index.html',

@@ -1,6 +1,6 @@
 // BioLinked client protocol service worker — network-first so the protocol is
 // never stale. Scoped to /kburr/.
-const CACHE = 'kburr-fatloss-v1-nostore1-nopriceBtns1-sheet1-sheet2';
+const CACHE = 'kburr-fatloss-v1-nostore1-nopriceBtns1-sheet1-sheet2-edsave1';
 const ASSETS = [
   '/portal-extras.css?v=1',
   '/portal-extras.js?v=1',
@@ -11,7 +11,7 @@ const ASSETS = [
   '/schedule-protocol-consistency.css?v=1',
   '/client-schedule-controls.css?v=1',
   '/schedule-engine.js?v=5',
-  '/schedule-editor.js?v=4',
+  '/schedule-editor.js?v=5',
   '/compound-library.js?v=2',
   '/kburr/',
   '/kburr/index.html',
