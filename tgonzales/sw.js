@@ -1,6 +1,6 @@
 // BioLinked client protocol service worker — network-first so the protocol is
 // never stale. Scoped to /tgonzales/.
-const CACHE = 'tgonzales-protocol-v1-20261128';
+const CACHE = 'tgonzales-protocol-v1-20261128-invhdr';
 const ASSETS = [
   '/portal-extras.css?v=1',
   '/portal-extras.js?v=2',

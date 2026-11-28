@@ -2680,6 +2680,15 @@ function renderPay(){
   var dueT=dueO.reduce(function(a,o){return a+o.total},0);
   var quoteO=INV.filter(function(o){return o.status==='quote'});
   var quoteT=quoteO.reduce(function(a,o){return a+o.total},0);
+  /* Multi-quote cart (same as /jemery/): shipping is $9.99 once when more than one unpaid quote is on the page. */
+  if(quoteO.length>1){
+    var merch=0, ships=0;
+    quoteO.forEach(function(o){(o.items||[]).forEach(function(it){
+      if(/^Shipping\b/i.test(it.n)) ships+=Math.round(it.amt*100);
+      else merch+=Math.round(it.amt*100);
+    });});
+    if(ships>999) quoteT=(merch+999)/100;
+  }
   var sum=document.getElementById('paysum'), hero=document.getElementById('payhero'),
       list=document.getElementById('paylist'), note=document.getElementById('paynote');
   if(!INV.length){
