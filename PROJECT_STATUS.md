@@ -1,3 +1,8 @@
+## 2026-11-28 — Schedule editor day changes save; no save on open (jemery, ttomlinson)
+- Schedule editor (`schedule-editor.js`): when only days, timing or planned weeks change, the stored dose, unit, draw and reconstitution are kept exactly and are no longer re-validated, so stored protocol values (IU vials, blends, oils, "units" doses) no longer block a day change. Dose fields are still validated when the client edits one. Health check found 52 pages blocked; local re-test of affected pages: 0 blocked.
+- jemery, ttomlinson: a fresh device no longer pushes the default schedule to the cloud on open (the one-time "added compounds" migration only persists for devices that already had a saved schedule).
+- `?v=5` for schedule-editor.js and a scoped sw.js cache bump on all 155 portals. No doses, vials, invoices, ledger or inventory changed.
+
 ## 2026-11-27 — Ryan Green $100 payment toward HGH + Sleep quote
 - /rgreen/ open quote was $289.99 (HGH 40 IU ×5 at 20% friends-and-family off + Epithalon + Pinealon + shipping). After a $100 payment on 2026-11-27: paid to date $2,255.00, balance due $189.99. Card/Apple Pay charges $195.69 (balance + 3% fee).
 - Paths: `rgreen/index.html`, `rgreen/sw.js`, `supabase/functions/create-payment-intent/index.ts`. Cache bumped with `pay100-20261127`.
