@@ -369,7 +369,9 @@ function setQtyQuiet(id,n){var p=productById(id);if(!p||!p.inStock)return;cart[i
 var INLINE_PK='pk_live_51TMDWSHwQK95IJPpixddZyDAy6a2vVaNSdr8u8ydgEeTZlp92IfUGHkIoNNe87M8zcYASjbe3ZBtxa0AGZMGBSFH00BTgJwLtC';
 var inlineStripePromise=null, inlineCard=null, inlineWallet=null, inlineWalletReady=false;
 var inlineIntent=null, inlineIntentCart='', inlineProcessing=false;
-function inlineSupported(){return optionalShipping()||SLUG==='erica';}
+/* Card (3% fee) and Apple Pay are offered on every portal cart. Only the NO_CARD clients are left out. */
+var NO_CARD=['cassidy','cpauldino'];
+function inlineSupported(){return NO_CARD.indexOf(SLUG)<0;}
 function getInlineStripe(){
   if(inlineStripePromise)return inlineStripePromise;
   inlineStripePromise=new Promise(function(resolve,reject){

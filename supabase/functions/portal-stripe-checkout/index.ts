@@ -5,7 +5,9 @@ const SR = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
 const STRIPE = Deno.env.get("STRIPE_SECRET_KEY") || "";
 const ORIGINS = ["https://biolinkedsolutions.com", "https://www.biolinkedsolutions.com"];
 const SHIPPING_CENTS = 999;
-const CLIENTS = new Set(["mjohnson", "erica", "mberto", "gmahan"]);
+// Card + Apple Pay on every portal cart and on the /product-line/ store. Only NO_CARD clients are refused.
+const NO_CARD = new Set(["cassidy", "cpauldino"]);
+const validClient = (c: string) => /^[a-z0-9][a-z0-9-]{1,39}$/.test(c) && !NO_CARD.has(c);
 const cors = (origin: string | null) => ({
   "Access-Control-Allow-Origin": origin && ORIGINS.includes(origin) ? origin : ORIGINS[0],
   "Access-Control-Allow-Headers": "content-type, apikey, authorization",
@@ -53,7 +55,7 @@ Deno.serve(async (req: Request) => {
   if (!SB || !SR || !STRIPE) return reply({ error: "payment_not_configured" }, 503, origin);
   const body = await req.json().catch(() => null);
   const client = safe(body?.client, 30);
-  if (!CLIENTS.has(client)) return reply({ error: "unsupported_portal" }, 400, origin);
+  if (!validClient(client)) return reply({ error: "unsupported_portal" }, 400, origin);
   try {
     if (body.action === "verify") {
       const id = safe(body.session_id, 150);
