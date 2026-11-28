@@ -1,9 +1,9 @@
 // BioLinked client protocol service worker — network-first so the protocol is
 // never stale. Scoped to /rhurst/.
-const CACHE = 'rhurst-schedule-gk-v1-20261111-bioage1-extras1-paid2-nostore1-nopriceBtns1-sheet1-sheet2-edsave1';
+const CACHE = 'rhurst-schedule-gk-v1-20261111-bioage1-extras1-paid2-nostore1-nopriceBtns1-sheet1-sheet2-edsave1-cart2';
 const ASSETS = [
   '/portal-extras.css?v=1',
-  '/portal-extras.js?v=1',
+  '/portal-extras.js?v=2',
   '/bio-age.js?v=2',
   '/calc-feedback.js?v=1',
   '/protocol-copy.js?v=1',

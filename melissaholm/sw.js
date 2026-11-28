@@ -1,9 +1,9 @@
 // BioLinked client protocol service worker — network-first so the protocol is
 // never stale. Scoped to /melissaholm/.
-const CACHE = 'melissaholm-protocol-v1-20261124-edsave1';
+const CACHE = 'melissaholm-protocol-v1-20261124-edsave1-cart2';
 const ASSETS = [
   '/portal-extras.css?v=1',
-  '/portal-extras.js?v=1',
+  '/portal-extras.js?v=2',
   '/bio-age.js?v=2',
   '/calc-feedback.js?v=1',
   '/melissaholm/protocol-copy.js?v=1',

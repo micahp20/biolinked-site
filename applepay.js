@@ -71,24 +71,28 @@
     }).catch(function(){});
   }
   function prepareCard(wallet){
-    if(!['lprice','eprice','dbarajas'].includes(wallet.dataset.client)) return;
+    if(wallet.dataset.card!=='1' && !['lprice','eprice','dbarajas'].includes(wallet.dataset.client)) return;
     var button=wallet.parentElement.querySelector('[data-cart-card],button[title="Card checkout pending"]');
     if(!button || button.dataset.bound) return;
     button.dataset.bound='1'; button.disabled=false; button.removeAttribute('title');
+    var label=button.innerHTML;
     button.onclick=async function(){
-      button.disabled=true;
+      if(button.disabled) return;           // double-tap guard
+      button.disabled=true; button.setAttribute('aria-busy','true'); button.textContent='Opening\u2026';
+      var old=button.parentElement.querySelector('.bl-card-form'); if(old) old.remove();
       var form=document.createElement('form'), field=document.createElement('div'), submit=document.createElement('button'), status=document.createElement('small');
       field.style.cssText='background:white;padding:14px;border-radius:8px';
       submit.className='paybtn'; submit.type='submit'; submit.textContent='Confirm card payment';
       status.setAttribute('role','status');
-      form.onsubmit=function(event){event.preventDefault()}; form.append(field,submit,status); button.after(form);
+      form.className='bl-card-form'; form.onsubmit=function(event){event.preventDefault()}; form.append(field,submit,status);
       var secret;
       try{
         var stripe=await loadStripe(), card=stripe.elements().create('card');
-        card.mount(field);
+        button.after(form); card.mount(field);
+        button.innerHTML=label; button.removeAttribute('aria-busy'); button.hidden=true; var rn=button.parentElement.querySelector('.bl-card-retry'); if(rn) rn.remove();
         form.onsubmit=async function(event){
           event.preventDefault(); if(submit.disabled) return;
-          submit.disabled=true;
+          submit.disabled=true; submit.textContent='Processing\u2026'; status.textContent='';
           try{
             if(!secret){
               var response=await fetch(FN,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({client:wallet.dataset.client,quote:wallet.dataset.quote})});
@@ -100,9 +104,15 @@
             if(result.error) throw result.error;
             status.textContent=result.paymentIntent.status==='succeeded'?'Payment received.':'Payment submitted for processing.';
             submit.hidden=true; card.unmount();
-          }catch(error){status.textContent=error.message || 'Please check the payment status before retrying.';submit.disabled=false;}
+          }catch(error){status.textContent=(error&&error.message?error.message+' ':'')+'Nothing was charged unless you see a receipt. Tap Confirm to try again, or use Venmo, Cash App or Zelle.';submit.textContent='Confirm card payment';submit.disabled=false;}
         };
-      }catch(error){form.remove();button.disabled=false;button.title='Card form failed to load. Tap to retry.';}
+      }catch(error){
+        form.remove(); button.innerHTML=label; button.removeAttribute('aria-busy'); button.hidden=false; button.disabled=false;
+        var note=button.parentElement.querySelector('.bl-card-retry')||document.createElement('small');
+        note.className='bl-card-retry'; note.setAttribute('role','alert');
+        note.textContent='The card form didn\u2019t open. Check your connection and tap Pay with card again, or use Venmo, Cash App or Zelle.';
+        button.after(note);
+      }
     };
   }
   function scan(){ document.querySelectorAll('.bl-applepay').forEach(prepareCard); document.querySelectorAll('.bl-applepay').forEach(init); }

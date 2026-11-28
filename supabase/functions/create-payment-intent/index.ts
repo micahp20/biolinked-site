@@ -5,6 +5,34 @@
 // STRIPE_SECRET_KEY (live secret or restricted key with PaymentIntents write).
 // Deploy with verify_jwt = false (public pages call it; the allowlist is the guard).
 
+// Checkbox-cart pricing comes from the SAME generated file the pages read
+// (/cart-config.json, built by tools/cart/build_cart_config.py). Redeploy this
+// function whenever that file changes.
+import CART from "./cart-config.json" with { type: "json" };
+type CartQuote = { i: number; id: string; label: string; merch: number; bac: boolean; ship: boolean };
+type CartClient = { card: boolean; own_sheet: boolean; quotes: CartQuote[] };
+const CART_CLIENTS = (CART as { clients: Record<string, CartClient> }).clients;
+
+// One pricing rule for single quotes and carts: merchandise + standard BAC water
+// once + shipping once (each only if a selected quote carries it).
+function cartQuote(slug: string, quoteId: string): Quote | undefined {
+  const c = CART_CLIENTS[slug];
+  if (!c || !c.card) return undefined;
+  let ids: string[];
+  if (quoteId.startsWith("cart:")) ids = quoteId.slice(5).split("+");
+  else if (/^cart-[1-9](?:-[1-9]){1,8}$/.test(quoteId)) ids = quoteId.slice(5).split("-").map((n) => `cycle-${n}`);
+  else ids = [quoteId];
+  if (!ids.length || new Set(ids).size !== ids.length) return undefined;
+  const qs = ids.map((id) => c.quotes.find((q) => q.id === id));
+  if (!qs.every(Boolean)) return undefined;
+  const sel = qs as CartQuote[];
+  const base = sel.reduce((s, q) => s + q.merch, 0) +
+    (sel.some((q) => q.bac) ? CART.standard_bac_cents : 0) +
+    (sel.some((q) => q.ship) ? CART.shipping_cents : 0);
+  if (!(base > 0)) return undefined;
+  return { client: slug, label: sel.length === 1 ? sel[0].label : "Cart: " + sel.map((q) => q.label).join(" + "), base, charge: Math.round(base * (100 + CART.card_fee_pct) / 100) };
+}
+
 const ALLOWED_ORIGINS = [
   "https://biolinkedsolutions.com",
   "https://www.biolinkedsolutions.com",
@@ -94,15 +122,8 @@ Deno.serve(async (req: Request) => {
   }
   const slug = String(body.client || "").trim();
   const quoteId = String(body.quote || "").trim();
-  let q = QUOTES[`${slug}/${quoteId}`];
-  if (["lprice","eprice","dbarajas"].includes(slug) && /^cart-[1-7](?:-[1-7]){1,6}$/.test(quoteId)) {
-    const ids = quoteId.slice(5).split("-");
-    const cycles = ids.map(id => QUOTES[`${slug}/cycle-${id}`]);
-    if (new Set(ids).size === ids.length && cycles.every(Boolean)) {
-      const base = cycles.reduce((sum, cycle) => sum + cycle.base, 0) - 999 * (ids.length - 1);
-      q = {client: slug, label: "Cycles " + ids.join(", "), base, charge: Math.round(base * 103 / 100)};
-    }
-  }
+  // Cart clients price from the shared config; everyone else from QUOTES.
+  let q = cartQuote(slug, quoteId) ?? QUOTES[`${slug}/${quoteId}`];
   if (!q) return json({ error: "unknown_quote" }, 404, origin);
 
   const key = Deno.env.get("STRIPE_SECRET_KEY");
