@@ -1,3 +1,10 @@
+## 2026-11-28 — Todocia Gonzales: new /tgonzales/ portal (12-month Retatrutide + GHK-Cu)
+- New client page /tgonzales/ (Todocia Gonzales, 49, wife of Jason Estrada), built from the /jestrada/ layout with its own storage keys, manifest and service worker. Added to Share, Protocols and admin-customers.
+- Two unpaid quotes with the checkbox cart (shipping once): Cycle 1 · 12-Month Retatrutide $369.98 (30 mg x7 @ $50, BAC 30 mL x1 @ $9.99, shipping $9.99) and Cycle 2 · 12-Month GHK-Cu $144.97 (50 mg x5 @ $25, BAC 10 mL x2 @ $4.99, shipping $9.99); both together $504.96. Prices, vial sizes and recon from the Master Dosing sheet.
+- Reta M/W/F AM, wk 1-2 1.5 mg/wk (0.5 mg, 5u), wk 3-4 3 mg/wk (1 mg, 10u), wk 5+ 4 mg/wk max (~1.33 mg, ~13.3u); may ramp down to 3 mg/wk. 201 mg needed, 7 x 30 mg = 210 mg, 21 mL BAC. GHK-Cu Mon-Fri AM ~1.67 mg (10u), 8 on / 8 off: on weeks 1-8, 17-24, 33-40, 49-52 (28 weeks, 140 doses, ~233 mg, 5 vials), 15 mL BAC.
+- The "Energizer stack" was NOT built: no definition exists in the repo, Master Dosing, Master Cycles or ledger. Left out until the owner supplies it.
+- cart-config.json regenerated (card/Apple Pay off for this client). No ledger, inventory or payment records touched.
+
 ## 2026-11-28 — Jason Estrada: moved to /jestrada/, 12-month Retatrutide protocol
 - Page moved from /jrasmussen/ to /jestrada/ (name already showed Jason Estrada). /jrasmussen/ is now a redirect page (meta refresh + JS, keeps ?query/#hash) and a retiring service worker, same pattern as /jesse/ -> /jbrown/. Share, Protocols and admin-customers lists point to the new slug.
 - Saved data kept under the old name on purpose: `CS_SLUG`, `KP`, `SCHKEY`, `GK_STORAGE` and the `jrasmussen-edit` flag still read `jrasmussen`, so his cloud rows (member_state, calculator) and any local data carry over untouched. Health check lists /jestrada/ as an intentional alias (like /jbrown/).

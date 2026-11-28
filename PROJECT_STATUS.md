@@ -1,3 +1,9 @@
+## 2026-11-28 — Todocia Gonzales new portal /tgonzales/
+- Request: owner asked for a new page for Todocia Gonzales with an Energizer stack, a 12-month Retatrutide protocol at half Jason's doses, and a 12-month GHK-Cu protocol (8 weeks on / 8 off), with vial and BAC math.
+- Paths: `tgonzales/`, `share/index.html`, `protocols/index.html`, `admin-customers.html`, `cart-config.json` (+ edge-function copy). Details in CHANGELOG.md.
+- Open: Energizer stack not defined anywhere, so no cycle built; owner to supply compounds/doses.
+- Checks: node --check on inline scripts and sw.js; 390 px render of home, protocol cycles, schedule (Mon-Sat), invoice and cart with no console errors or horizontal scroll. Health check and live verification recorded in the PR.
+
 ## 2026-11-28 — Jason Estrada page move + 12-month Retatrutide protocol
 - Request: owner asked to move /jrasmussen/ to /jestrada/, delete all quotes, build a 52-week M/W/F Retatrutide step-up (3 / 6 / up to 8 mg per week) and quote it with CJC-1295/Ipamorelin x2, KLOW x2, AOD-9604 x2 plus BAC.
 - Paths: `jestrada/`, `jrasmussen/` (redirect), `cart-config.json`, `share/`, `protocols/`, `admin-customers.html`. Details in CHANGELOG.md.
