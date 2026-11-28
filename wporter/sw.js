@@ -1,9 +1,9 @@
 // BioLinked client protocol service worker — network-first so the protocol is
 // never stale. Scoped to /wporter/.
-const CACHE = 'wporter-master-sched1-v9-context-v1-controls-v1-calcact1-trinity3-sgk1-bioage1-extras1-dedupe1-legacy1-hcg1-ship2-box2ship-nostore1-nopriceBtns1-sheet1-sheet2-edsave1-cart2';
+const CACHE = 'wporter-master-sched1-v9-context-v1-controls-v1-calcact1-trinity3-sgk1-bioage1-extras1-dedupe1-legacy1-hcg1-ship2-box2ship-nostore1-nopriceBtns1-sheet1-sheet2-edsave1-cart2-card3';
 const ASSETS = [
   '/portal-extras.css?v=1',
-  '/portal-extras.js?v=2',
+  '/portal-extras.js?v=3',
   '/bio-age.js?v=2',
   '/calc-feedback.js?v=1',
   '/protocol-copy.js?v=1',

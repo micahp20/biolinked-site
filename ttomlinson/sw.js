@@ -1,9 +1,9 @@
 // BioLinked client protocol service worker — network-first so the protocol is
 // never stale. Scoped to /ttomlinson/.
-const CACHE = 'ttomlinson-paid-annual-20261123-v1-sheet1-sheet2-motsdihexa1-edsave1-cart2';
+const CACHE = 'ttomlinson-paid-annual-20261123-v1-sheet1-sheet2-motsdihexa1-edsave1-cart2-card3';
 const ASSETS = [
   '/portal-extras.css?v=1',
-  '/portal-extras.js?v=2',
+  '/portal-extras.js?v=3',
   '/calc-feedback.js?v=1',
   '/protocol-copy.js?v=1',
   '/protocol-context.js?v=1',
