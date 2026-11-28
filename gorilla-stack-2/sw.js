@@ -1,7 +1,7 @@
 // BioLinked protocol service worker — network-first to serve fresh updates on every visit.
-const CACHE = 'gorilla-stack-2-v32-navfix1-context-v1-nostore1';
+const CACHE = 'gorilla-stack-2-v32-navfix1-context-v1-nostore1-defs1128';
 const ASSETS = [
-  '/protocol-copy.js?v=1',
+  '/protocol-copy.js?v=3',
   '/protocol-context.js?v=1',
   '/protocol-context.css?v=1',
   '/gorilla-stack-2/',
