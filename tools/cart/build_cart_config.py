@@ -16,6 +16,8 @@ Rules (AGENTS.md "Invoice cycle selection" + "Standard quote and order charges")
 - Card / Apple Pay is ON BY DEFAULT for every client in the config (no opt-in list);
   only the NO_CARD set below (clients that are never charged by card) is excluded.
   The edge function charges round(base x 1.03) and never trusts a browser amount.
+- (vbernal-quintana is NOT in OWN_CARD: its partly-paid invoice keeps its own card button, and its
+  other open quote goes through this config.)
 - OWN_CARD pages keep their own hand-built Apple Pay / card sheet and allowlist entry
   in the edge function (QUOTES), so they are not in this config.
 """
@@ -24,7 +26,7 @@ import json, pathlib, re, sys
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 LEGACY = ['dbarajas', 'lprice', 'eprice', 'jemery']
 NO_CARD = {'cassidy', 'cpauldino'}                         # never charged by card: left out of the config entirely
-OWN_CARD = {'bcrider', 'jbrown', 'ngillan', 'rgreen', 'vbernal-quintana', 'jesse'}  # own Apple Pay sheet + QUOTES allowlist
+OWN_CARD = {'bcrider', 'jbrown', 'ngillan', 'rgreen', 'jesse'}  # own Apple Pay sheet + QUOTES allowlist
 OWN_SHEET = ['dbarajas']                                   # single quote opens the page's own sheet
 SKIP = {'sample'}                                          # demo page, no amounts
 SHIP, STD_BAC = 999, 499
