@@ -90,6 +90,7 @@
   function start(cfg,me){
   var SHIP=cfg.shipping_cents, BAC=cfg.standard_bac_cents, FEE=cfg.card_fee_pct;
   var byIndex={}; me.quotes.forEach(function(q){byIndex[q.i]=q});
+  var single=me.quotes.length<2; /* one open quote: no checkbox, its Pay button opens the card / Apple Pay sheet directly */
   if(me.card && !document.querySelector('script[src*="/applepay.js"]')){
     var script=document.createElement('script'); script.src='/applepay.js?v=cart2'; document.head.append(script);
     var css=document.createElement('link');css.rel='stylesheet';css.href='/applepay.css?v=3';document.head.append(css);
@@ -107,7 +108,7 @@
   (hero||choices).before(panel);
   function addControls(){
     INV.forEach(function(order,i){
-      if(!byIndex[i]) return;
+      if(!byIndex[i] || single) return;
       var header=choices.children[i]&&choices.children[i].querySelector('.ohd');
       if(!header||header.querySelector('.cart-add')) return;
       var label=document.createElement('label');
@@ -157,6 +158,7 @@
       var std=null;
       o.items.forEach(function(it){if(!std&&qs[k].bac&&/^BAC Water\b/i.test(it.n)&&Math.round(it.amt*100)===BAC)std=it;});
       if(std&&!bacLine)bacLine=std;
+      if(orders.length===1&&qs[k].flat){rows.push([o.label,qs[k].merch/100]);return;}
       if(orders.length===1){o.items.filter(function(it){return !/^Shipping\b/i.test(it.n)&&it!==std}).forEach(function(it){rows.push([it.n,it.amt])});return;}
       var water=o.items.filter(function(it){return /^BAC Water\b/i.test(it.n)&&it!==std});
       var waterCents=water.reduce(function(s,it){return s+Math.round(it.amt*100)},0);

@@ -9,7 +9,7 @@
 // (/cart-config.json, built by tools/cart/build_cart_config.py). Redeploy this
 // function whenever that file changes.
 import CART from "./cart-config.json" with { type: "json" };
-type CartQuote = { i: number; id: string; label: string; merch: number; bac: boolean; ship: boolean };
+type CartQuote = { i: number; id: string; label: string; merch: number; bac: boolean; ship: boolean; flat?: boolean };
 type CartClient = { card: boolean; own_sheet: boolean; quotes: CartQuote[] };
 const CART_CLIENTS = (CART as { clients: Record<string, CartClient> }).clients;
 

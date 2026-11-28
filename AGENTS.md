@@ -137,3 +137,6 @@ These requirements are recovered from source and merged task records, not a comp
 
 ## Default invoice cart for new client portals
 Place Add to cart in each unpaid cycle header. Show View cart after selection, preserve each cycle’s quoted BAC water, and charge $9.99 shipping once per order. Offer Apple Pay, card, Venmo, Cash App and Zelle in that order. Keep prices off buttons and apply the 3% fee only to Apple Pay and card. Register each payable cycle on the server.
+
+### Card / Apple Pay is on by default (owner, 2026-11-28)
+Every client page with an open quote offers Apple Pay and Stripe card (base x 1.03) next to Venmo, Cash App and Zelle. There is no opt-in list: `tools/cart/build_cart_config.py` puts every client with 1+ unpaid (due/quote) invoice in `cart-config.json` with `card: true` (only `NO_CARD` clients that are never charged by card, and `OWN_CARD` pages that keep their own hand-built sheet and `QUOTES` entry, are left out). One open quote gets no checkbox; its Pay button opens the card sheet directly. After adding or changing any quote: run the build script, redeploy `create-payment-intent` (it bundles the same config file), then run `/workspace/ledger/scripts/bl-healthcheck.py --only <slug>`; a page with an open quote FAILS the health check if its checkout lacks Apple Pay / card or the server rejects its cart.
