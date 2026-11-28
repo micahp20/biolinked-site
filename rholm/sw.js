@@ -1,6 +1,6 @@
 // BioLinked client protocol service worker — network-first so the protocol is
 // never stale. Scoped to /rholm/.
-const CACHE = 'rholm-protocol-mwf-v1-20261124';
+const CACHE = 'rholm-protocol-mwf-v1-20261124-edsave1';
 const ASSETS = [
   '/portal-extras.css?v=1',
   '/portal-extras.js?v=1',
@@ -12,7 +12,7 @@ const ASSETS = [
   '/schedule-protocol-consistency.css?v=1',
   '/client-schedule-controls.css?v=rholm-3',
   '/schedule-engine.js?v=rholm-7',
-  '/schedule-editor.js?v=rholm-5',
+  '/schedule-editor.js?v=5',
   '/rholm/compound-library.js?v=1',
   '/rholm/',
   '/rholm/index.html',

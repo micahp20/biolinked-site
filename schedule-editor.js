@@ -70,7 +70,21 @@
  }
  function autoDraw(d,c,host){var n=drawFrom(d,c);if(n!=null){d.draw=n+'u';var input=host.querySelector('[data-pe-field="draw"]');if(input)input.value=d.draw;}}
  function error(host,message){var el=host.querySelector('.pe-error');el.textContent=message;el.hidden=false;}
+ /* A day/timing/weeks-only edit keeps the dose, unit, draw and recon exactly as
+    stored, so those checks are skipped: the stored protocol values are the
+    source of truth and must not block saving a day change. Dose fields are
+    validated only when the client changes one of them. */
+ function doseUnchanged(d){
+  if(!d||!d.base)return false;var b;try{b=JSON.parse(d.base);}catch(_){return false;}
+  function t(v){return String(v==null?'':v).trim();}
+  return t(d.dose)===t(b.dose)&&d.unit===b.unit&&t(d.draw)===t(b.draw)&&t(d.recon)===t(b.recon);
+ }
  function valid(d,c,host){
+  if(doseUnchanged(d)){
+   if(!d.days.length){error(host,'Choose at least one day, or remove this compound.');return false;}
+   if(d.runWeeks!==''&&d.runWeeks!=null&&(!Number.isInteger(Number(d.runWeeks))||Number(d.runWeeks)<1)){error(host,'Enter a whole number of weeks, or leave it blank.');return false;}
+   return true;
+  }
   if(!Number.isFinite(Number(d.dose))||!(Number(d.dose)>0)){error(host,'Enter a dose greater than zero.');return false;}
   if(!d.days.length){error(host,'Choose at least one day, or remove this compound.');return false;}
   var vialType=String(c.vial||'').match(/\b(mg|mcg|iu)\b/i), expectedUnit=vialType?vialType[1].toLowerCase():c.unit;
@@ -119,7 +133,8 @@
   if(action==='save'){
    if(JSON.stringify(fields(c))!==d.base){error(host,'This entry changed while you were editing. Close and reopen it to use the latest values.');return;}
    if(!valid(d,c,host))return;
-   Object.assign(c,{dose:Number(d.dose),unit:d.unit,draw:String(d.draw||'').trim()||'—',recon:String(d.recon||'').trim(),days:d.days.slice().sort(),block:d.block,runWeeks:d.runWeeks===''||d.runWeeks==null?null:Number(d.runWeeks)});
+   if(doseUnchanged(d))Object.assign(c,{days:d.days.slice().sort(),block:d.block,runWeeks:d.runWeeks===''||d.runWeeks==null?null:Number(d.runWeeks)});
+   else Object.assign(c,{dose:Number(d.dose),unit:d.unit,draw:String(d.draw||'').trim()||'—',recon:String(d.recon||'').trim(),days:d.days.slice().sort(),block:d.block,runWeeks:d.runWeeks===''||d.runWeeks==null?null:Number(d.runWeeks)});
    if(c.days.indexOf(gkState.selected)<0)gkState.selected=c.days[0];
    if(c.sa&&saPutAdded(c)){delete drafts[c.id];dropTemp(c.id);gkState.open=null;gkCacheLocal();gkRender();gkToast('Schedule changes saved.');return;}
    if(typeof gkLegacyEdit==='function')gkLegacyEdit(c);
