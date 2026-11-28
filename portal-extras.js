@@ -75,104 +75,127 @@
  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot); else boot();
 })();
 
-/* Select existing unpaid cycle quotes on the pilot portal. */
+/* Checkbox cart: select unpaid quotes and pay once (Elizabeth Price pattern).
+   Which clients get it, each quote's merchandise total, and whether card /
+   Apple Pay is offered all come from /cart-config.json, the same file the
+   create-payment-intent edge function charges from. Shipping and the standard
+   $4.99 BAC water are charged once per order (AGENTS.md). */
 (function () {
   var slug=location.pathname.split('/')[1];
-  if (!['dbarajas','lprice','eprice','jemery'].includes(slug)) return;
-  if(slug!=='dbarajas'){
-    var script=document.createElement('script'); script.src='/applepay.js?v=price1'; document.head.append(script);
+  if(!slug || !document.getElementById('paylist')) return;
+  fetch('/cart-config.json?v=1',{cache:'no-cache'}).then(function(r){return r.ok?r.json():null}).then(function(cfg){
+    var me=cfg&&cfg.clients&&cfg.clients[slug]; if(!me) return;
+    if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',function(){start(cfg,me)}); else start(cfg,me);
+  }).catch(function(){});
+  function start(cfg,me){
+  var SHIP=cfg.shipping_cents, BAC=cfg.standard_bac_cents, FEE=cfg.card_fee_pct;
+  var byIndex={}; me.quotes.forEach(function(q){byIndex[q.i]=q});
+  if(me.card && !document.querySelector('script[src*="/applepay.js"]')){
+    var script=document.createElement('script'); script.src='/applepay.js?v=cart2'; document.head.append(script);
     var css=document.createElement('link');css.rel='stylesheet';css.href='/applepay.css?v=3';document.head.append(css);
-    var style=document.createElement('style');style.textContent='.cycle-pay{display:grid;gap:6px}.cycle-pay .paybtn{display:flex;align-items:center;justify-content:center;width:100%;min-height:44px;border-radius:10px;background:#242424;color:#f6f3ea;border:1px solid #8b7335}.cycle-pay small{text-align:center}';document.head.append(style);
   }
-  function setup() {
-    var hero = document.getElementById('payhero');
-    if (!hero || !Array.isArray(window.INV)) return;
-    var panel = document.createElement('section');
-    panel.className = 'ocard';
-    panel.innerHTML = '<div class="irow tot"><span class="in" aria-live="polite"></span><button type="button" class="invoice-pay-now">View cart</button></div>';
-    hero.before(panel);
-    var choices = document.getElementById('paylist');
-    function merchandise(order) {
-      return order.items.reduce(function(sum, item) {
-        return /^Shipping\b/i.test(item.n) ? sum : sum + Math.round(item.amt * 100);
-      }, 0);
-    }
-    function addControls(){
-    INV.forEach(function(order, i) {
-      if (!['due','quote'].includes(order.status)) return;
-      var header=choices.children[i]?.querySelector('.ohd');
-      if (!header || header.querySelector('.cart-add')) return;
+  var style=document.createElement('style');
+  style.textContent='.cycle-pay{display:grid;gap:6px}.cycle-pay .paybtn{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:44px;border-radius:10px;background:#242424;color:#f6f3ea;border:1px solid #8b7335;font:inherit;cursor:pointer}.cycle-pay .paybtn[disabled]{opacity:.65;cursor:progress}.cycle-pay small{text-align:center}.cycle-pay .pay-amt{font-weight:700}'+
+   '.bl-cart .invoice-pay-now{min-height:44px;min-width:44px}.cart-add input{width:20px;height:20px;margin:0}'+
+   '@media (max-width:640px){.bl-cart{position:sticky;bottom:calc(8px + env(safe-area-inset-bottom));z-index:20;box-shadow:0 6px 24px rgba(0,0,0,.35)}}';
+  document.head.append(style);
+  var hero=document.getElementById('payhero'), choices=document.getElementById('paylist');
+  if(!Array.isArray(window.INV)) return;
+  var panel=document.createElement('section');
+  panel.className='ocard bl-cart';
+  panel.innerHTML='<div class="irow tot"><span class="in" aria-live="polite"></span><button type="button" class="invoice-pay-now">View cart</button></div>';
+  (hero||choices).before(panel);
+  function addControls(){
+    INV.forEach(function(order,i){
+      if(!byIndex[i]) return;
+      var header=choices.children[i]&&choices.children[i].querySelector('.ohd');
+      if(!header||header.querySelector('.cart-add')) return;
       var label=document.createElement('label');
       label.className='cart-add';
       header.style.flexWrap='wrap';
-      label.style.cssText='display:inline-flex;align-items:center;gap:5px;margin-left:auto;min-height:44px;font:600 12px Montserrat,sans-serif;white-space:nowrap;cursor:pointer';
+      label.style.cssText='display:inline-flex;align-items:center;gap:8px;margin-left:auto;min-height:44px;min-width:44px;padding:0 4px;font:600 12px Montserrat,sans-serif;white-space:nowrap;cursor:pointer';
       label.onclick=function(event){event.stopPropagation()};
-      var input = document.createElement('input');
-      input.type = 'checkbox';
-      input.value = i;
-      input.style.accentColor = '#8b7335';
+      var input=document.createElement('input');
+      input.type='checkbox'; input.value=i; input.style.accentColor='#8b7335';
       input.setAttribute('aria-label','Add '+order.label+' to cart');
-      label.append(input, document.createTextNode('Add to cart'));
+      label.append(input,document.createTextNode('Add to cart'));
       header.append(label);
     });
-    }
-    addControls();
-    new MutationObserver(function(){addControls();refresh()}).observe(choices,{childList:true});
-    function selected() {
-      return Array.from(choices.querySelectorAll('input:checked'), function(input){return INV[Number(input.value)]});
-    }
-    function base(orders) {return orders.reduce(function(sum,o){return sum+merchandise(o)},999);}
-    var button = panel.querySelector('button');
-    function refresh() {
-      var orders = selected();
-      panel.hidden = !orders.length; panel.style.display = orders.length ? '' : 'none';
-      panel.querySelector('[aria-live]').textContent = orders.length ? 'Order total '+money(base(orders)/100)+' · one shipping charge' : '';
-    }
-    choices.addEventListener('change', refresh);
-    button.onclick=function(){checkout(selected())};
-    var originalOpen=window.openInv;
-    if(slug!=='dbarajas') window.openInv=function(i){var o=INV[i]; if(o && ['quote','due'].includes(o.status)) checkout([o]);else originalOpen(i)};
-    function checkout(orders){
-      if (!orders.length) return;
-      if (orders.length === 1 && slug==='dbarajas') {openInv(INV.indexOf(orders[0]));return;}
-      var total = base(orders)/100;
-      document.getElementById('i-name').textContent = orders.length===1?orders[0].label:'Selected cycles';
-      (document.getElementById('invoice-detail-duration')||document.getElementById('i-sum')).textContent = orders.length===1?invSum(orders[0]):'';
-      document.getElementById('i-tag').textContent = 'Quoted';
-      var rows = [];
-      orders.forEach(function(o){
-        if (orders.length===1){o.items.filter(function(it){return !/^Shipping\b/i.test(it.n)}).forEach(function(it){rows.push([it.n,it.amt])});return;}
-        var water = o.items.filter(function(item){return /^BAC Water\b/i.test(item.n)});
-        var waterCents = water.reduce(function(sum,item){return sum+Math.round(item.amt*100)},0);
-        rows.push([o.label,(merchandise(o)-waterCents)/100]);
-        water.forEach(function(item){rows.push([item.n,item.amt])});
-      });
-      rows.push(['2-Day UPS shipping',9.99],['Order total',total]);
-      var items = document.getElementById('i-items');
-      items.replaceChildren();
-      rows.forEach(function(row){
-        var line=document.createElement('div'), name=document.createElement('span'), value=document.createElement('strong');
-        line.className=row[0]==='Order total'?'irow tot':'irow'; name.className='in'; value.className='iv'; name.textContent=row[0]; value.textContent=money(row[1]); line.append(name,value); items.append(line);
-      });
-      var pay=document.getElementById('i-pay'), amount=total.toFixed(2);
-      pay.innerHTML='<div class="cycle-pay"><a class="paybtn" target="_blank" rel="noopener">Venmo</a><a class="paybtn" target="_blank" rel="noopener">Cash App</a><button type="button" class="paybtn">Zelle</button><small role="status"></small></div>';
-      var methods=pay.firstElementChild;
-      var wallet=document.createElement('div');
-      wallet.className='bl-applepay'; wallet.dataset.client=slug;
-      wallet.dataset.quote=(orders.length===1?'cycle-':'cart-')+orders.map(function(o){var m=/^Cycle (\d+)/.exec(o.label);return m?m[1]:String(o.label).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'');}).join('-');
-      wallet.dataset.label='Selected cycles'; wallet.dataset.amount=(Math.round(base(orders)*103/100)/100).toFixed(2);
-      var card=document.createElement('button'); card.type='button'; card.className='paybtn'; card.textContent='Pay with card'; card.dataset.cartCard='1';
-      var fee=document.createElement('small'); fee.textContent='Apple Pay and card include a 3% fee';
-      methods.prepend(wallet,card,fee);
-      var links=pay.querySelectorAll('a');
-      links[0].href='https://venmo.com/u/'+PAY.venmo;
-      links[1].href='https://cash.app/$'+PAY.cashapp+'/'+amount;
-      var zelle=pay.querySelector('button:not([data-cart-card])'); zelle.dataset.amount=amount; zelle.onclick=function(){var details='Zelle to '+PAY.zelle+' · '+money(total);zelle.nextElementSibling.textContent=details;if(navigator.clipboard)navigator.clipboard.writeText(details).catch(function(){})};
-      sheet('inv');
-    };
-    refresh();
   }
-  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',setup); else setup();
+  addControls();
+  new MutationObserver(function(){addControls();refresh()}).observe(choices,{childList:true});
+  function selected(){return Array.from(choices.querySelectorAll('.cart-add input:checked'),function(input){return Number(input.value)}).filter(function(i){return byIndex[i]});}
+  /* the ONE pricing rule, mirrored in the edge function */
+  function totalCents(idx){
+    var qs=idx.map(function(i){return byIndex[i]});
+    return qs.reduce(function(s,q){return s+q.merch},0)+(qs.some(function(q){return q.bac})?BAC:0)+(qs.some(function(q){return q.ship})?SHIP:0);
+  }
+  function cardCents(c){return Math.round(c*(100+FEE)/100);}
+  var button=panel.querySelector('button');
+  function refresh(){
+    var idx=selected();
+    panel.hidden=!idx.length; panel.style.display=idx.length?'':'none';
+    panel.querySelector('[aria-live]').textContent=idx.length?(idx.length===1?'1 quote':idx.length+' quotes')+' · Order total '+money(totalCents(idx)/100)+(idx.length>1&&idx.some(function(i){return byIndex[i].ship})?' · one shipping charge':''):'';
+  }
+  choices.addEventListener('change',refresh);
+  /* double-tap guard: a second tap while the cart sheet is already open does nothing */
+  function guarded(fn){return function(){var sh=document.getElementById('s-inv');if(sh&&sh.classList.contains('on'))return;fn.apply(this,arguments);};}
+  button.onclick=guarded(function(){checkout(selected())});
+  var originalOpen=window.openInv;
+  if(!me.own_sheet && me.card) window.openInv=function(i){if(byIndex[i]) checkout([i]); else originalOpen(i)};
+  function checkout(idx){
+    if(!idx.length) return;
+    if(idx.length===1 && (me.own_sheet||!me.card)){originalOpen(idx[0]);return;}
+    var orders=idx.map(function(i){return INV[i]}), qs=idx.map(function(i){return byIndex[i]});
+    var cents=totalCents(idx), total=cents/100;
+    document.getElementById('i-name').textContent=orders.length===1?orders[0].label:'Selected quotes';
+    var sum=document.getElementById('invoice-detail-duration')||document.getElementById('i-sum');
+    if(sum) sum.textContent=orders.length===1&&typeof invSum==='function'?invSum(orders[0]):'';
+    var tag=document.getElementById('i-tag'); if(tag) tag.textContent='Quoted';
+    var rows=[], bacDone=false, bacLine=null;
+    orders.forEach(function(o,k){
+      var std=null;
+      o.items.forEach(function(it){if(!std&&qs[k].bac&&/^BAC Water\b/i.test(it.n)&&Math.round(it.amt*100)===BAC)std=it;});
+      if(std&&!bacLine)bacLine=std;
+      if(orders.length===1){o.items.filter(function(it){return !/^Shipping\b/i.test(it.n)&&it!==std}).forEach(function(it){rows.push([it.n,it.amt])});return;}
+      var water=o.items.filter(function(it){return /^BAC Water\b/i.test(it.n)&&it!==std});
+      var waterCents=water.reduce(function(s,it){return s+Math.round(it.amt*100)},0);
+      rows.push([o.label,(qs[k].merch-waterCents)/100]);
+      water.forEach(function(it){rows.push([it.n,it.amt])});
+    });
+    if(bacLine) rows.push([orders.length>1?'BAC Water · 10 mL (one per order)':bacLine.n,BAC/100]);
+    if(qs.some(function(q){return q.ship})) rows.push(['2-Day UPS shipping'+(orders.length>1?' (one per order)':''),SHIP/100]);
+    rows.push(['Order total',total]);
+    var items=document.getElementById('i-items');
+    items.replaceChildren();
+    rows.forEach(function(row){
+      var line=document.createElement('div'),name=document.createElement('span'),value=document.createElement('strong');
+      line.className=row[0]==='Order total'?'irow tot':'irow'; name.className='in'; value.className='iv'; name.textContent=row[0]; value.textContent=money(row[1]); line.append(name,value); items.append(line);
+    });
+    var pay=document.getElementById('i-pay'), amount=total.toFixed(2), m=money(total);
+    pay.innerHTML='<div class="cycle-pay"><a class="paybtn" target="_blank" rel="noopener">Venmo · <span class="pay-amt"></span></a><a class="paybtn" target="_blank" rel="noopener">Cash App · <span class="pay-amt"></span></a><button type="button" class="paybtn" data-zelle="1">Zelle · <span class="pay-amt"></span></button><small role="status"></small></div>';
+    pay.querySelectorAll('.pay-amt').forEach(function(el){el.textContent=m});
+    var methods=pay.firstElementChild;
+    if(me.card){
+      var wallet=document.createElement('div');
+      wallet.className='bl-applepay'; wallet.dataset.client=slug; wallet.dataset.card='1';
+      wallet.dataset.quote=qs.length===1?qs[0].id:'cart:'+qs.map(function(q){return q.id}).join('+');
+      var charge=cardCents(cents)/100;
+      wallet.dataset.label=orders.length===1?orders[0].label:'Selected quotes'; wallet.dataset.amount=charge.toFixed(2);
+      var card=document.createElement('button'); card.type='button'; card.className='paybtn'; card.dataset.cartCard='1';
+      card.innerHTML='Pay with card · <span class="pay-amt"></span>'; card.querySelector('.pay-amt').textContent=money(charge);
+      var fee=document.createElement('small'); fee.textContent='Card and Apple Pay: '+money(charge)+' (includes '+FEE+'% card fee). Venmo, Cash App and Zelle: '+m+'.';
+      methods.prepend(wallet,card,fee);
+    }
+    var links=pay.querySelectorAll('a');
+    links[0].href='https://venmo.com/u/'+PAY.venmo;
+    links[1].href='https://cash.app/$'+PAY.cashapp+'/'+amount;
+    var zelle=pay.querySelector('[data-zelle]'); zelle.dataset.amount=amount;
+    zelle.onclick=function(){var details='Zelle to '+PAY.zelle+' · '+m;var st=pay.querySelector('.cycle-pay > small[role=status]');st.textContent=details+(navigator.clipboard?' (copied)':'');if(navigator.clipboard)navigator.clipboard.writeText(details).catch(function(){})};
+    sheet('inv');
+  }
+  refresh();
+  }
 })();
 
 /* Load this portal’s ranked review using the existing Labs renderer. */

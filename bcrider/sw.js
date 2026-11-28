@@ -1,9 +1,9 @@
 // BioLinked client protocol service worker — network-first so the protocol is
 // never stale. Scoped to /bcrider/.
-const CACHE = 'bcrider-mjohnson-layout-v1-20261125-trtlabel1-edsave1';
+const CACHE = 'bcrider-mjohnson-layout-v1-20261125-trtlabel1-edsave1-cart2';
 const ASSETS = [
   '/portal-extras.css?v=1',
-  '/portal-extras.js?v=1',
+  '/portal-extras.js?v=2',
   '/calc-feedback.js?v=1',
   '/protocol-copy.js?v=1',
   '/protocol-context.js?v=1',
@@ -13,7 +13,7 @@ const ASSETS = [
   '/schedule-engine.js?v=5',
   '/schedule-editor.js?v=5',
   '/applepay.css?v=3',
-  '/applepay.js?v=2',
+  '/applepay.js?v=cart2',
   '/compound-library.js?v=2',
   '/bcrider/',
   '/bcrider/index.html',
