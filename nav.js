@@ -105,7 +105,7 @@
     </div>
   </div>
   <div style="max-width:1100px;margin:24px auto 0;padding-top:20px;border-top:1px solid rgba(0,0,0,0.08);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
-    <div style="font-size:11.5px;color:#8a8a8a;">© 2025 BioLinked Peptide Solutions · Research & Educational Use Only · Not Medical Advice</div>
+    <div style="font-size:11.5px;color:#8a8a8a;">© 2026 BioLinked Peptide Solutions · Research & Educational Use Only · Not Medical Advice</div>
   </div>
 </div>`;
 

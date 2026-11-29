@@ -27,7 +27,7 @@
   gtag('js', new Date());
   gtag('config', 'G-K8D30QZ2W8');
 </script>
-<link rel="stylesheet" href="/bl-theme.css?v=45"><link rel="stylesheet" href="/public-gold.css?v=7">
+<link rel="stylesheet" href="/bl-theme.css?v=45"><link rel="stylesheet" href="/public-gold.css?v=8">
 <style>
 /* Full-bleed: bl-theme.css?v=40 sets a document-level body padding for client
    protocol pages; site pages lay themselves out. Restated at the same
@@ -545,6 +545,10 @@ const COMPOUNDS = [
       if (same) return;
     }
     var cat = CAT_MAP[d.cat] || 'Other';
+    /* Already listed in this category (same name, after normalisation) —
+       do not append a second card for it. This was duplicating 5-Amino-1MQ
+       in Energy / NAD+ (a second dose row from the cheat-sheet data). */
+    if (COMPOUNDS.some(function(c){ return c.cat === cat && norm(c.name) === k; })) return;
     COMPOUNDS.push({
       cat: cat, emoji: CAT_EMOJI[cat] || '\u{1F9EA}',
       name: d.name, sub: d.purpose || '', avail: 'research',
