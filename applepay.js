@@ -11,6 +11,23 @@
   var FN = 'https://bfjydzealeethhcpdfxl.supabase.co/functions/v1/create-payment-intent';
   if (!PK) return;
   var stripeP = null;
+  function checkoutDetails(){
+    if (typeof window.BLQuoteCheckoutDetails === 'function') return window.BLQuoteCheckoutDetails();
+    return { ok:false, error:'Add your shipping address and email before paying.' };
+  }
+  function intentBody(el){
+    var d=checkoutDetails();
+    return { client: el.dataset.client, quote: el.dataset.quote, name:d.name, contact:d.contact, fulfillment:d.fulfillment };
+  }
+  function confirmPaid(intentId, el, extra){
+    if(!intentId) return Promise.resolve();
+    return fetch(FN, { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ action:'confirm', intent_id:intentId }) })
+      .then(function(r){ return r.json().catch(function(){return {};}); })
+      .then(function(j){
+        if (extra) extra(j && j.client_email==='sent');
+        return j;
+      }).catch(function(){ if (extra) extra(false); });
+  }
   function loadStripe(){
     if (stripeP) return stripeP;
     stripeP = new Promise(function(res, rej){
@@ -42,25 +59,35 @@
         // No price on the button and no separate note: the page's single
         // "Apple Pay and card include a 3% fee" line sits under the card button.
         el.classList.add('ready');
-        el.querySelector('.apbtn').addEventListener('click', function(){ pr.show(); });
+        el.querySelector('.apbtn').addEventListener('click', function(){
+          var d=checkoutDetails();
+          if(!d.ok){ msg(el,'err', d.error||'Add your shipping address and email before paying.'); return; }
+          pr.show();
+        });
         pr.on('paymentmethod', function(ev){
+          var d=checkoutDetails();
+          if(!d.ok){ ev.complete('fail'); msg(el,'err', d.error||'Add your shipping address and email before paying.'); return; }
           fetch(FN, { method: 'POST', headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ client: el.dataset.client, quote: el.dataset.quote }) })
+            body: JSON.stringify(intentBody(el)) })
           .then(function(r){ return r.json(); })
           .then(function(d){
             if (!d.client_secret || d.amount !== cents) throw new Error(d.error || 'amount_mismatch');
+            var intentId=d.intent_id;
             return stripe.confirmCardPayment(d.client_secret, { payment_method: ev.paymentMethod.id }, { handleActions: false })
               .then(function(res){
                 if (res.error) { ev.complete('fail'); throw res.error; }
                 ev.complete('success');
                 if (res.paymentIntent.status === 'requires_action') {
-                  return stripe.confirmCardPayment(d.client_secret).then(function(r2){ if (r2.error) throw r2.error; });
+                  return stripe.confirmCardPayment(d.client_secret).then(function(r2){ if (r2.error) throw r2.error; return intentId; });
                 }
+                return intentId;
               });
           })
-          .then(function(){
-            el.querySelector('.apbtn').remove();
-            msg(el, 'ok', 'Thank you! Your Apple Pay payment went through. Micah will confirm it on your page shortly.');
+          .then(function(intentId){
+            return confirmPaid(intentId, el, function(mailed){
+              var btn=el.querySelector('.apbtn'); if(btn) btn.remove();
+              msg(el, 'ok', 'Thank you! Your Apple Pay payment went through.'+(mailed?' A confirmation email is on its way.':' Micah will confirm it on your page shortly.'));
+            });
           })
           .catch(function(){
             try { ev.complete('fail'); } catch(e) {}
@@ -94,15 +121,23 @@
           event.preventDefault(); if(submit.disabled) return;
           submit.disabled=true; submit.textContent='Processing\u2026'; status.textContent='';
           try{
+            var details=checkoutDetails();
+            if(!details.ok) throw Error(details.error||'Add your shipping address and email before paying.');
+            var intentId;
             if(!secret){
-              var response=await fetch(FN,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({client:wallet.dataset.client,quote:wallet.dataset.quote})});
+              var response=await fetch(FN,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(intentBody(wallet))});
               var data=await response.json();
-              if(!response.ok || data.amount!==Math.round(Number(wallet.dataset.amount)*100)) throw Error('Unable to verify the cart total.');
-              secret=data.client_secret;
+              if(!response.ok || data.amount!==Math.round(Number(wallet.dataset.amount)*100)) throw Error(data.error==='invalid_shipping_address'?'Add your shipping address and email before paying.':'Unable to verify the cart total.');
+              secret=data.client_secret; intentId=data.intent_id;
             }
             var result=await stripe.confirmCardPayment(secret,{payment_method:{card:card}});
             if(result.error) throw result.error;
-            status.textContent=result.paymentIntent.status==='succeeded'?'Payment received.':'Payment submitted for processing.';
+            var mailed=false;
+            if(result.paymentIntent && result.paymentIntent.status==='succeeded' && (intentId||result.paymentIntent.id)){
+              var conf=await fetch(FN,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'confirm',intent_id:intentId||result.paymentIntent.id})}).then(function(r){return r.json().catch(function(){return {};});}).catch(function(){return {};});
+              mailed=conf && conf.client_email==='sent';
+            }
+            status.textContent=(result.paymentIntent.status==='succeeded'?'Payment received.':'Payment submitted for processing.')+(mailed?' A confirmation email is on its way.':'');
             submit.hidden=true; card.unmount();
           }catch(error){status.textContent=(error&&error.message?error.message+' ':'')+'Nothing was charged unless you see a receipt. Tap Confirm to try again, or use Venmo, Cash App or Zelle.';submit.textContent='Confirm card payment';submit.disabled=false;}
         };

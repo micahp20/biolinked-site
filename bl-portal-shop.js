@@ -21,10 +21,27 @@ var ANON='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6I
 var ORDER_FN=SB+'/functions/v1/order-confirm';
 var STRIPE_FN=SB+'/functions/v1/portal-stripe-checkout';
 var SHIPPING=9.99;
-var deliveryShip=true, deliveryDraft={line1:'',line2:'',city:'',state:'',postal_code:''};
+var deliveryShip=true, deliveryDraft={name:'',line1:'',line2:'',city:'',state:'',postal_code:''};
 function optionalShipping(){return SLUG==='mjohnson'||SLUG==='mberto'||SLUG==='gmahan';}
 function deliveryFee(){return optionalShipping()&&!deliveryShip?0:SHIPPING;}
-function deliveryOrder(){return !optionalShipping()?null:deliveryShip?{method:'shipping',address:deliveryDraft}:{method:'pickup'};}
+function checkoutName(){return ($('bls-name')&&$('bls-name').value.trim())||deliveryDraft.name||'';}
+function deliveryOrder(){
+  if(optionalShipping()&&!deliveryShip) return {method:'pickup'};
+  return {method:'shipping',address:{name:checkoutName(),line1:deliveryDraft.line1,line2:deliveryDraft.line2,city:deliveryDraft.city,state:deliveryDraft.state,postal_code:deliveryDraft.postal_code}};
+}
+function isEmail(s){return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(s||'').trim());}
+function checkoutStoreKeys(){return {addr:'bl-shop-address-'+SLUG, contact:'bl-shop-contact-'+SLUG};}
+function loadSavedCheckout(){
+  try{
+    var k=checkoutStoreKeys(), raw=localStorage.getItem(k.addr);
+    if(raw){var a=JSON.parse(raw); if(a&&typeof a==='object'){['name','line1','line2','city','state','postal_code'].forEach(function(f){ if(typeof a[f]==='string') deliveryDraft[f]=a[f]; });}}
+  }catch(e){}
+  try{ var c=localStorage.getItem(checkoutStoreKeys().contact); if(c) deliveryDraft._contact=c; }catch(e){}
+}
+function saveSavedCheckout(contact){
+  try{ localStorage.setItem(checkoutStoreKeys().addr, JSON.stringify({name:checkoutName(),line1:deliveryDraft.line1,line2:deliveryDraft.line2,city:deliveryDraft.city,state:deliveryDraft.state,postal_code:deliveryDraft.postal_code})); }catch(e){}
+  try{ if(contact) localStorage.setItem(checkoutStoreKeys().contact, contact); }catch(e){}
+}
 var SLUG=(location.pathname.split('/').filter(Boolean)[0]||'portal');
 var CKEY='bl-shop-cart-'+SLUG;
 var BLOCK=['cortexin','dihexa','ipamorelin','shipping','2-day ups'];
@@ -404,8 +421,8 @@ function inlineCartKey(){
   return JSON.stringify({items:cartList().map(function(i){return [i.id,i.qty];}).sort(function(a,b){return String(a[0]).localeCompare(String(b[0]));}),fulfillment:deliveryOrder(),name:$('bls-name')?$('bls-name').value.trim():'',contact:$('bls-contact')?$('bls-contact').value.trim():''});
 }
 function checkDelivery(){
-  if(!optionalShipping()||!deliveryShip)return true;
-  var fields=['line1','city','state','postal_code'], valid=true;
+  if(optionalShipping()&&!deliveryShip)return true;
+  var fields=['name','line1','city','state','postal_code'], valid=true;
   fields.forEach(function(k){
     var el=$('bls-addr-'+k);if(!el)return;
     var val=el.value.trim();
@@ -417,10 +434,9 @@ function checkDelivery(){
 }
 function updateDeliveryUI(){
   var panel=$('bls-address-fields'),check=$('bls-ship-check');
-  if(!optionalShipping()||!check)return;
-  deliveryShip=check.checked;
-  if(panel)panel.hidden=!deliveryShip;
-  ['line1','line2','city','state','postal_code'].forEach(function(k){
+  if(optionalShipping()&&check) deliveryShip=check.checked;
+  if(panel)panel.hidden=optionalShipping()&&!deliveryShip;
+  ['name','line1','line2','city','state','postal_code'].forEach(function(k){
     var el=$('bls-addr-'+k);if(el){el.required=deliveryShip&&k!=='line2';el.disabled=!deliveryShip;}
   });
   var shipTotal=$('bls-delivery-amount'),grand=$('bls-grand-amount'),shipLabel=$('bls-delivery-label'),note=$('bls-fulfillment-note');
@@ -429,7 +445,6 @@ function updateDeliveryUI(){
   if(shipTotal)shipTotal.textContent=money(deliveryFee());
   if(grand)grand.textContent=money(grandTotal());
   inlineIntent=null;inlineIntentCart='';
-  inlineWallet=null;inlineWalletReady=false;
   refreshCheckoutAction();
   var radio=document.querySelector('input[name="bls-pay"]:checked');
   if(radio&&radio.value==='Apple Pay')setupInlinePayment();
@@ -460,9 +475,9 @@ function verifyInlinePaid(intentId){
     body:JSON.stringify({action:'verify_intent',client:SLUG,intent_id:intentId})})
   .then(function(r){return r.json().then(function(j){if(!r.ok||!j.paid)throw Error('Payment confirmation is pending.');return j;});})
   .then(function(){
-    submitted=true;cart={};saveCart();renderBar();
+    submitted=true;saveSavedCheckout($('bls-contact')&&$('bls-contact').value.trim());cart={};saveCart();renderBar();
     var h=$('bls-cart');
-    if(h)h.innerHTML='<h1 class="bls-h">Payment received — Order confirmed</h1><p class="bls-note">Your card or Apple Pay payment was verified. Your order is recorded and will be prepared after review.</p><button type="button" class="bls-btn bls-wide" id="bls-done-paid">Back to protocol</button>';
+    if(h)h.innerHTML='<h1 class="bls-h">Payment received — Order confirmed</h1><p class="bls-note">Your card or Apple Pay payment was verified. Your order is recorded and will be prepared after review. A confirmation email is on its way if you entered an email.</p><button type="button" class="bls-btn bls-wide" id="bls-done-paid">Back to protocol</button>';
     var btn=$('bls-done-paid');if(btn)btn.onclick=function(){window.go('proto');};
   });
 }
@@ -533,17 +548,18 @@ function renderCart(){
   o.push('<div class="bls-tot"><div><span>Subtotal</span><span>'+money(subtotal())+'</span></div><div><span id="bls-delivery-label">Shipping — UPS 2-Day</span><span id="bls-delivery-amount">'+money(deliveryFee())+'</span></div><div class="g"><span>Total</span><span id="bls-grand-amount">'+money(grandTotal())+'</span></div></div>');
   var nm=''; try{var w=document.querySelector('.who .wn');nm=w?w.textContent.trim():'';}catch(e){}
   o.push('<form id="bls-form" class="bls-form" novalidate><div class="seclbl">Your details</div>'+
-    '<label class="bls-fld" id="bls-fn"><span>Name</span><input id="bls-name" autocomplete="name" value="'+esc(nm)+'"><em>Please add your name.</em></label>'+
-    '<label class="bls-fld" id="bls-fc"><span>Email or phone</span><input id="bls-contact" autocomplete="email"><em>Add an email or phone so we can confirm.</em></label>'+
-    (optionalShipping()?'<div class="seclbl">Delivery</div>'+
-      '<label class="bls-delivery-check"><input id="bls-ship-check" type="checkbox"'+(deliveryShip?' checked':'')+'><span><strong>Ship my order — $9.99 UPS 2-Day</strong><small>Uncheck for free local pickup</small></span></label>'+
-      '<div id="bls-address-fields"'+(deliveryShip?'':' hidden')+'>'+
-        '<label class="bls-fld"><span>Street address</span><input id="bls-addr-line1" autocomplete="shipping address-line1" placeholder="Street address" value="'+esc(deliveryDraft.line1)+'"></label>'+
-        '<label class="bls-fld"><span>Apartment / suite (optional)</span><input id="bls-addr-line2" autocomplete="shipping address-line2" value="'+esc(deliveryDraft.line2)+'"></label>'+
-        '<label class="bls-fld"><span>City</span><input id="bls-addr-city" autocomplete="shipping address-level2" value="'+esc(deliveryDraft.city)+'"></label>'+
-        '<div class="bls-address-row"><label class="bls-fld"><span>State</span><input id="bls-addr-state" maxlength="2" autocomplete="shipping address-level1" placeholder="CO" value="'+esc(deliveryDraft.state)+'"></label>'+
-        '<label class="bls-fld"><span>ZIP code</span><input id="bls-addr-postal_code" inputmode="numeric" autocomplete="shipping postal-code" placeholder="80516" value="'+esc(deliveryDraft.postal_code)+'"></label></div>'+
-      '</div><p id="bls-fulfillment-note" class="bls-note">Uncheck shipping to pick up in person. No shipping fee will be charged.</p>':'')+
+    '<label class="bls-fld" id="bls-fn"><span>Name</span><input id="bls-name" autocomplete="name" value="'+esc(nm||deliveryDraft.name||'')+'"><em>Please add your name.</em></label>'+
+    '<label class="bls-fld" id="bls-fc"><span>Email</span><input id="bls-contact" type="email" autocomplete="email" inputmode="email" value="'+esc(deliveryDraft._contact||'')+'"><em>Enter the email we should send your confirmation to.</em></label>'+
+    '<div class="seclbl">Delivery</div>'+
+    (optionalShipping()?'<label class="bls-delivery-check"><input id="bls-ship-check" type="checkbox"'+(deliveryShip?' checked':'')+'><span><strong>Ship my order — $9.99 UPS 2-Day</strong><small>Uncheck for free local pickup</small></span></label>':'')+
+    '<div id="bls-address-fields"'+(deliveryShip?'':' hidden')+'>'+
+      '<label class="bls-fld"><span>Ship-to name</span><input id="bls-addr-name" autocomplete="shipping name" value="'+esc(deliveryDraft.name||nm||'')+'"></label>'+
+      '<label class="bls-fld"><span>Street address</span><input id="bls-addr-line1" autocomplete="shipping address-line1" placeholder="Street address" value="'+esc(deliveryDraft.line1)+'"></label>'+
+      '<label class="bls-fld"><span>Apartment / suite (optional)</span><input id="bls-addr-line2" autocomplete="shipping address-line2" value="'+esc(deliveryDraft.line2)+'"></label>'+
+      '<label class="bls-fld"><span>City</span><input id="bls-addr-city" autocomplete="shipping address-level2" value="'+esc(deliveryDraft.city)+'"></label>'+
+      '<div class="bls-address-row"><label class="bls-fld"><span>State</span><input id="bls-addr-state" maxlength="2" autocomplete="shipping address-level1" placeholder="CO" value="'+esc(deliveryDraft.state)+'"></label>'+
+      '<label class="bls-fld"><span>ZIP code</span><input id="bls-addr-postal_code" inputmode="numeric" autocomplete="shipping postal-code" placeholder="80516" value="'+esc(deliveryDraft.postal_code)+'"></label></div>'+
+    '</div><p id="bls-fulfillment-note" class="bls-note">'+(optionalShipping()?'Uncheck shipping to pick up in person. No shipping fee will be charged.':'Enter the delivery address before placing your order. $9.99 UPS 2-Day shipping is added to every order.')+'</p>'+
     '<div class="seclbl">Pay with</div><div class="bls-pays" id="bls-pays">'+(inlineSupported()?(SLUG==='gmahan'?['Apple Pay','Pay with card','Venmo','Cash App','Zelle']:['Apple Pay','Pay with card','Cash App','Venmo','Zelle']):['Cash App','Venmo','Zelle']).filter(function(m){return m!=='Apple Pay'||(window.ApplePaySession&&window.ApplePaySession.canMakePayments&&window.ApplePaySession.canMakePayments());}).map(function(m){return '<label class="bls-pay"><input type="radio" name="bls-pay" value="'+m+'"><span>'+m+'</span></label>';}).join('')+'</div><em class="bls-err" id="bls-payerr">Choose how you’ll pay.</em>'+
     (inlineSupported()?'<p class="bls-note">Apple Pay and card include a 3% fee.</p>':'')+
     '<div id="bls-card-total" class="bls-note" aria-live="polite"></div>'+
@@ -553,14 +569,12 @@ function renderCart(){
   h.innerHTML=o.join('');
   $('bls-form').onsubmit=submitOrder;
   $('bls-form').addEventListener('change',function(){refreshCheckoutAction();setupInlinePayment();});
-  if(optionalShipping()){
-    $('bls-ship-check').addEventListener('change',updateDeliveryUI);
-    ['line1','line2','city','state','postal_code'].forEach(function(k){
-      var field=$('bls-addr-'+k);if(!field)return;
-      field.addEventListener('input',function(){deliveryDraft[k]=field.value.trim();field.setCustomValidity('');inlineIntent=null;inlineIntentCart='';});
-    });
-    updateDeliveryUI();
-  }
+  if($('bls-ship-check')) $('bls-ship-check').addEventListener('change',updateDeliveryUI);
+  ['name','line1','line2','city','state','postal_code'].forEach(function(k){
+    var field=$('bls-addr-'+k);if(!field)return;
+    field.addEventListener('input',function(){deliveryDraft[k]=field.value.trim();field.setCustomValidity('');inlineIntent=null;inlineIntentCart='';});
+  });
+  updateDeliveryUI();
   refreshCheckoutAction();
 }
 function refreshCheckoutAction(){
@@ -578,8 +592,8 @@ function submitOrder(e){
   e.preventDefault(); if(submitted||inlineProcessing) return;
   var items=cartList(); if(!items.length) return;
   var name=$('bls-name').value.trim(), contact=$('bls-contact').value.trim(), pr=document.querySelector('input[name="bls-pay"]:checked'), ok=true;
-  $('bls-fn').classList.toggle('bad',!name); $('bls-fc').classList.toggle('bad',!contact); $('bls-payerr').classList.toggle('on',!pr);
-  if(!name||!contact||!pr) ok=false;
+  $('bls-fn').classList.toggle('bad',!name); $('bls-fc').classList.toggle('bad',!isEmail(contact)); $('bls-payerr').classList.toggle('on',!pr);
+  if(!name||!isEmail(contact)||!pr) ok=false;
   if(ok&&!checkDelivery())ok=false;
   if(!ok) return;
   var grand=grandTotal(), btn=$('bls-submit'); btn.disabled=true; var isCard=pr.value==='Apple Pay'||pr.value==='Pay with card'; btn.textContent=isCard?'Opening secure payment…':'Submitting order…';
@@ -605,10 +619,10 @@ function submitOrder(e){
     return;
   }
 
-  var body={name:name,contact:contact,payment:{method:pr.value},fulfillment:deliveryOrder(),items:items.map(function(i){return {name:i.name,qty:i.qty,price:i.price};})};
+  var body={name:name,contact:contact,client:SLUG,payment:{method:pr.value},fulfillment:deliveryOrder(),items:items.map(function(i){return {name:i.name,qty:i.qty,price:i.price};})};
   fetch(ORDER_FN,{method:'POST',headers:{'Content-Type':'application/json',apikey:ANON,Authorization:'Bearer '+ANON},body:JSON.stringify(body)})
   .then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json();})
-  .then(function(j){if(!j||!j.ok)throw new Error('bad');submitted=true;var st=Number(j.total);cart={};saveCart();renderBar();showConfirm(isFinite(st)?st:grand,j.client_email==='sent');})
+  .then(function(j){if(!j||!j.ok)throw new Error('bad');submitted=true;saveSavedCheckout(contact);var st=Number(j.total);cart={};saveCart();renderBar();showConfirm(isFinite(st)?st:grand,j.client_email==='sent');})
   .catch(function(){btn.disabled=false;refreshCheckoutAction();var s=$('bls-suberr');s.textContent='Something went wrong submitting your order. Please try again, or message us directly.';s.classList.add('on');});
 }
 function verifyStripeReturn(){
@@ -691,7 +705,7 @@ function init(){
   ['bls-dock','bls-paycta','v-web'].forEach(function(id){var x=$(id);if(x)x.remove();});
   document.querySelectorAll('.bls-herocta,.bls-navshop,.bls-order,.snav[data-v="shop"]').forEach(function(x){x.remove();});
   try{history.replaceState({blv:'proto'},'');}catch(e){}
-  renderShop(); renderCart(); renderBar(); loadCatalog(); verifyStripeReturn();
+  renderShop(); renderCart(); renderBar(); loadSavedCheckout();loadCatalog(); verifyStripeReturn();
   window.BLShop={open:openShop,hasCatalogQuote:hasCatalogQuote,addCatalogQuote:addCatalogQuote,addQuote:addPersonalQuote,cart:function(){return cartList();},products:function(){return products;},protocol:function(){return protocolList();},cycleTotals:function(){return CYCLES.map(function(c){return [c.name,cycleTotal(c)];});}};
 }
 if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init); else init();

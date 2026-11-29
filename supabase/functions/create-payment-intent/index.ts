@@ -91,12 +91,107 @@ function json(body: unknown, status: number, origin: string | null) {
   });
 }
 
+
+const SB = Deno.env.get("SUPABASE_URL") || "";
+const SR = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
+const FROM = "BioLinked Solutions <admin@biolinkedsolutions.com>";
+const PAY: Record<string, string> = { "Venmo": "@micahp20", "Cash App": "$micahpauldino", "Zelle": "720-938-0698" };
+const dbHeaders = () => ({ apikey: SR, Authorization: "Bearer " + SR, "Content-Type": "application/json" });
+const safe = (s: unknown, max = 200) => String(s ?? "").trim().slice(0, max);
+const esc = (s: unknown) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]!));
+const moneyDollars = (n: number) => "$" + Number(n || 0).toFixed(2);
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+type ShipAddr = { name: string; line1: string; line2: string; city: string; state: string; postal_code: string };
+type Fulfillment = { method: "pickup" } | { method: "shipping"; address: ShipAddr };
+function emailFrom(contact: string) { return EMAIL_RE.test(contact) ? contact : null; }
+function parseAddress(raw: any, fallbackName: string): ShipAddr | null {
+  const address: ShipAddr = {
+    name: safe(raw?.name || fallbackName, 200),
+    line1: safe(raw?.line1, 160), line2: safe(raw?.line2, 100),
+    city: safe(raw?.city, 100), state: safe(raw?.state, 2).toUpperCase(),
+    postal_code: safe(raw?.postal_code, 10),
+  };
+  if (!address.name || !address.line1 || !address.city || !/^[A-Z]{2}$/.test(address.state) || !/^\d{5}(-\d{4})?$/.test(address.postal_code)) return null;
+  return address;
+}
+function requireShipping(input: any, name: string): Fulfillment | null {
+  if (input?.method === "pickup") return null;
+  const address = parseAddress(input?.address, name);
+  return address ? { method: "shipping", address } : null;
+}
+function fulfillmentText(f: Fulfillment) {
+  if (f.method === "pickup") return "Local pickup — no shipping fee";
+  const a = f.address;
+  return "Ship to: " + [a.name, a.line1, a.line2, a.city, a.state, a.postal_code].filter(Boolean).join(", ");
+}
+function quoteItems(q: Quote, slug: string, quoteId: string) {
+  const c = CART_CLIENTS[slug];
+  let ids: string[];
+  if (quoteId.startsWith("cart:")) ids = quoteId.slice(5).split("+");
+  else if (/^cart-[1-9](?:-[1-9]){1,8}$/.test(quoteId)) ids = quoteId.slice(5).split("-").map((n) => `cycle-${n}`);
+  else ids = [quoteId];
+  const items: { name: string; qty: number; price: number }[] = [];
+  let shipping = 0;
+  if (c) {
+    const sel = ids.map((id) => c.quotes.find((x) => x.id === id)).filter(Boolean) as CartQuote[];
+    for (const row of sel) items.push({ name: row.label, qty: 1, price: row.merch / 100 });
+    if (sel.some((row) => row.bac)) items.push({ name: "BAC Water · 10 mL (one per order)", qty: 1, price: CART.standard_bac_cents / 100 });
+    if (sel.some((row) => row.ship)) shipping = CART.shipping_cents / 100;
+  } else {
+    items.push({ name: q.label, qty: 1, price: q.base / 100 });
+  }
+  return { items, subtotal: Math.round((q.base / 100 - shipping) * 100) / 100, shipping, total: q.base / 100 };
+}
+function appendStripeShipping(params: URLSearchParams, fulfillment: Fulfillment, receiptEmail: string | null) {
+  if (receiptEmail) params.set("receipt_email", receiptEmail);
+  if (fulfillment.method !== "shipping") return;
+  const a = fulfillment.address;
+  params.set("shipping[name]", a.name);
+  params.set("shipping[address][line1]", a.line1);
+  if (a.line2) params.set("shipping[address][line2]", a.line2);
+  params.set("shipping[address][city]", a.city);
+  params.set("shipping[address][state]", a.state);
+  params.set("shipping[address][postal_code]", a.postal_code);
+  params.set("shipping[address][country]", "US");
+}
+async function resendKey() {
+  const r = await fetch(SB + "/rest/v1/rpc/bl_resend_key", { method: "POST", headers: dbHeaders(), body: "{}" });
+  return r.ok ? await r.json() : null;
+}
+async function sendMail(k: string, to: string, subject: string, html: string) {
+  const r = await fetch("https://api.resend.com/emails", { method: "POST", headers: { Authorization: "Bearer " + k, "Content-Type": "application/json" }, body: JSON.stringify({ from: FROM, to: [to], reply_to: "admin@biolinkedsolutions.com", subject, html }) });
+  const j = await r.json().catch(() => ({}));
+  return r.ok ? { ok: true, id: j.id } : { ok: false, error: String(j.message || r.status).slice(0, 200) };
+}
+function clientEmailHtml(opts: { name: string; items: { name: string; qty: number; price: number }[]; shipping: number; total: number; method: string; fulfillment: Fulfillment; paid: boolean; test: boolean; handle?: string }) {
+  const rows = opts.items.map((i) => `<tr><td style="padding:6px 0;border-bottom:1px solid #eee">${i.qty} × ${esc(i.name)}</td><td align="right" style="padding:6px 0;border-bottom:1px solid #eee">${moneyDollars(i.qty * i.price)}</td></tr>`).join("");
+  const table = `<table width="100%" style="border-collapse:collapse;font-size:14px">${rows}<tr><td style="padding:6px 0">${opts.shipping ? "Shipping (2-Day UPS)" : (opts.fulfillment.method === "pickup" ? "Local pickup" : "Shipping included in quoted total")}</td><td align="right">${moneyDollars(opts.shipping)}</td></tr><tr><td style="padding:8px 0"><b>Total</b></td><td align="right"><b>${moneyDollars(opts.total)}</b></td></tr></table>`;
+  const T = opts.test ? "[TEST] " : "";
+  const paidLine = opts.paid
+    ? `<p>Payment method: <b>${esc(opts.method)}</b><br>Your payment of <b>${moneyDollars(opts.total)}</b> was received.</p>`
+    : `<p>Payment method: <b>${esc(opts.method)}</b>${opts.handle ? `<br>Send <b>${moneyDollars(opts.total)}</b> to ${esc(opts.handle)} on ${esc(opts.method)}.` : ""}</p><p style="background:#faf7ef;border-left:3px solid #7A6530;padding:10px 12px"><b>Your order is NOT confirmed until payment is received.</b></p>`;
+  return `<div style="font-family:Montserrat,Arial,sans-serif;color:#000;max-width:560px"><h2 style="font-family:Georgia,serif;color:#7A6530">${T}${opts.paid ? "Your BioLinked payment was received" : "We received your order"}</h2><p>Hi ${esc(opts.name)}, thanks for your order.</p>${table}<p>${esc(fulfillmentText(opts.fulfillment))}</p>${paidLine}<p style="color:#4a4a44;font-size:12px;margin-top:18px">For research use only. Not medical advice.</p></div>`;
+}
+async function sendClientEmail(orderId: string, row: any, paid: boolean, method: string, fulfillment: Fulfillment, handle?: string) {
+  if (row.emails?.client?.ok) return "sent";
+  if (!row.email) return "none";
+  const k = await resendKey();
+  const emails = { ...(row.emails || {}), fulfillment };
+  if (!k) emails.error = "no key";
+  else {
+    const T = row.is_test ? "[TEST] " : "";
+    emails.client = await sendMail(k, row.email, `${T}Your BioLinked order — ${moneyDollars(row.total)}`, clientEmailHtml({ name: row.name, items: row.items, shipping: Number(row.shipping || 0), total: Number(row.total || 0), method, fulfillment, paid, test: !!row.is_test, handle }));
+  }
+  await fetch(SB + "/rest/v1/site_orders?id=eq." + encodeURIComponent(orderId), { method: "PATCH", headers: dbHeaders(), body: JSON.stringify({ emails }) });
+  return emails.client?.ok ? "sent" : "failed";
+}
+
 Deno.serve(async (req: Request) => {
   const origin = req.headers.get("origin");
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors(origin) });
   if (req.method !== "POST") return json({ error: "method_not_allowed" }, 405, origin);
 
-  let body: { client?: string; quote?: string; cancel?: string } = {};
+  let body: any = {};
   try { body = await req.json(); } catch { return json({ error: "bad_json" }, 400, origin); }
 
   // Cancel an unpaid PaymentIntent that this function created (tests / abandoned sheets).
@@ -120,27 +215,83 @@ Deno.serve(async (req: Request) => {
     const cp = await c.json();
     return json({ id, status: cp.status || "error" }, c.ok ? 200 : 502, origin);
   }
+
+  if (body.action === "confirm") {
+    const id = safe(body.intent_id, 150);
+    if (!/^pi_[A-Za-z0-9]+$/.test(id)) return json({ error: "bad_id" }, 400, origin);
+    const key = Deno.env.get("STRIPE_SECRET_KEY");
+    if (!key || !SB || !SR) return json({ error: "not_configured" }, 503, origin);
+    const g = await fetch(`https://api.stripe.com/v1/payment_intents/${id}`, { headers: { Authorization: `Bearer ${key}` } });
+    const pi = await g.json();
+    if (!g.ok || pi?.metadata?.source !== "applepay-button" || pi.status !== "succeeded") return json({ paid: false }, 200, origin);
+    const rowsRes = await fetch(SB + "/rest/v1/site_orders?select=id,name,email,items,shipping,total,payment_method,is_test,shipping_address,emails,status&payment_handle=eq." + encodeURIComponent(id) + "&limit=1", { headers: dbHeaders() });
+    if (!rowsRes.ok) return json({ error: "order_lookup_failed" }, 500, origin);
+    const rows = await rowsRes.json();
+    if (rows.length !== 1) return json({ error: "order_missing" }, 404, origin);
+    if (rows[0].status === "new") {
+      const patched = await fetch(SB + "/rest/v1/site_orders?id=eq." + rows[0].id + "&status=eq.new", {
+        method: "PATCH", headers: dbHeaders(), body: JSON.stringify({ status: "paid" }),
+      });
+      if (!patched.ok) return json({ error: "order_update_failed" }, 500, origin);
+    }
+    const fulfillment = rows[0].emails?.fulfillment || (rows[0].shipping_address ? { method: "shipping", address: rows[0].shipping_address } : null);
+    const client_email = fulfillment ? await sendClientEmail(rows[0].id, rows[0], true, "Card / Apple Pay", fulfillment) : "none";
+    return json({ paid: true, client_email }, 200, origin);
+  }
+
   const slug = String(body.client || "").trim();
   const quoteId = String(body.quote || "").trim();
-  // Cart clients price from the shared config; everyone else from QUOTES.
   let q = cartQuote(slug, quoteId) ?? QUOTES[`${slug}/${quoteId}`];
   if (!q) return json({ error: "unknown_quote" }, 404, origin);
+
+  const name = safe(body.name);
+  const contact = safe(body.contact, 300);
+  const email = emailFrom(contact);
+  const fulfillment = requireShipping(body.fulfillment, name);
+  if (!name || !contact || !fulfillment) return json({ error: "invalid_shipping_address" }, 400, origin);
+  const priced = quoteItems(q, slug, quoteId);
+  const test = /^\[?test\b/i.test(name);
+
+  if (body.action === "record") {
+    const method = String(body.payment?.method || "");
+    const handle = PAY[method];
+    if (!handle) return json({ error: "invalid_payment_method" }, 400, origin);
+    if (!SB || !SR) return json({ error: "not_configured" }, 503, origin);
+    const orderId = crypto.randomUUID();
+    const ins = await fetch(SB + "/rest/v1/site_orders", {
+      method: "POST", headers: { ...dbHeaders(), Prefer: "return=representation" },
+      body: JSON.stringify({
+        id: orderId, name, contact, email, items: priced.items,
+        subtotal: priced.subtotal.toFixed(2), shipping: priced.shipping.toFixed(2), total: priced.total.toFixed(2),
+        payment_method: method, payment_handle: handle, status: "new", is_test: test,
+        shipping_address: fulfillment.address, emails: { fulfillment },
+      }),
+    });
+    if (!ins.ok) return json({ error: "order_save_failed" }, 500, origin);
+    const row = (await ins.json())[0];
+    const client_email = await sendClientEmail(row.id, { ...row, items: priced.items, shipping: priced.shipping, total: priced.total, is_test: test, email, name, emails: { fulfillment } }, false, method, fulfillment, handle);
+    return json({ ok: true, id: row.id, total: priced.total, client_email }, 200, origin);
+  }
 
   const key = Deno.env.get("STRIPE_SECRET_KEY");
   if (!key) return json({ error: "not_configured" }, 503, origin);
 
   const feeCents = q.charge - q.base;
-  const p = new URLSearchParams();
-  p.set("amount", String(q.charge));
-  p.set("currency", "usd");
-  p.append("payment_method_types[]", "card");
-  p.set("description", `BioLinked – ${q.client} – ${q.label} incl. 3% card fee`);
-  p.set("metadata[client]", slug);
-  p.set("metadata[client_name]", q.client);
-  p.set("metadata[quote]", quoteId);
-  p.set("metadata[base_amount]", (q.base / 100).toFixed(2));
-  p.set("metadata[card_fee]", (feeCents / 100).toFixed(2));
-  p.set("metadata[source]", "applepay-button");
+  const orderId = crypto.randomUUID();
+  const params = new URLSearchParams();
+  params.set("amount", String(q.charge));
+  params.set("currency", "usd");
+  params.append("payment_method_types[]", "card");
+  params.set("description", `BioLinked – ${q.client} – ${q.label} incl. 3% card fee`);
+  params.set("metadata[client]", slug);
+  params.set("metadata[client_name]", q.client);
+  params.set("metadata[quote]", quoteId);
+  params.set("metadata[order_id]", orderId);
+  params.set("metadata[base_amount]", (q.base / 100).toFixed(2));
+  params.set("metadata[card_fee]", (feeCents / 100).toFixed(2));
+  params.set("metadata[source]", "applepay-button");
+  params.set("metadata[fulfillment]", fulfillment.method);
+  appendStripeShipping(params, fulfillment, email);
 
   const r = await fetch("https://api.stripe.com/v1/payment_intents", {
     method: "POST",
@@ -148,11 +299,31 @@ Deno.serve(async (req: Request) => {
       Authorization: `Bearer ${key}`,
       "Content-Type": "application/x-www-form-urlencoded",
     },
-    body: p,
+    body: params,
   });
   const pi = await r.json();
   if (!r.ok || !pi.client_secret) {
     return json({ error: "stripe_error", message: pi?.error?.message || "PaymentIntent failed" }, 502, origin);
   }
-  return json({ client_secret: pi.client_secret, amount: q.charge, label: `${q.client} – ${q.label}` }, 200, origin);
+  if (SB && SR) {
+    const ins = await fetch(SB + "/rest/v1/site_orders", {
+      method: "POST", headers: { ...dbHeaders(), Prefer: "return=representation" },
+      body: JSON.stringify({
+        id: orderId, name, contact, email, items: priced.items,
+        subtotal: priced.subtotal.toFixed(2), shipping: priced.shipping.toFixed(2), total: priced.total.toFixed(2),
+        payment_method: "Stripe inline", payment_handle: pi.id, status: "new", is_test: test,
+        shipping_address: fulfillment.address,
+        emails: { stripe_intent: pi.id, fulfillment, checkout_status: "pending" },
+      }),
+    });
+    if (!ins.ok) {
+      await fetch(`https://api.stripe.com/v1/payment_intents/${pi.id}/cancel`, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/x-www-form-urlencoded" },
+        body: new URLSearchParams({ cancellation_reason: "abandoned" }),
+      }).catch(() => null);
+      return json({ error: "order_save_failed" }, 500, origin);
+    }
+  }
+  return json({ client_secret: pi.client_secret, amount: q.charge, label: `${q.client} – ${q.label}`, intent_id: pi.id }, 200, origin);
 });

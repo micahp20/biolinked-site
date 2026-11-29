@@ -5,6 +5,8 @@ const SR = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
 const STRIPE = Deno.env.get("STRIPE_SECRET_KEY") || "";
 const ORIGINS = ["https://biolinkedsolutions.com", "https://www.biolinkedsolutions.com"];
 const SHIPPING_CENTS = 999;
+const FROM = "BioLinked Solutions <admin@biolinkedsolutions.com>";
+const PICKUP = new Set(["mjohnson", "mberto", "gmahan"]);
 // Card + Apple Pay on every portal cart and on the /product-line/ store. Only NO_CARD clients are refused.
 const NO_CARD = new Set(["cassidy", "cpauldino"]);
 const validClient = (c: string) => /^[a-z0-9][a-z0-9-]{1,39}$/.test(c) && !NO_CARD.has(c);
@@ -14,9 +16,11 @@ const cors = (origin: string | null) => ({
   "Access-Control-Allow-Methods": "POST, OPTIONS", "Vary": "Origin",
 });
 const money = (cents: number) => (cents / 100).toFixed(2);
+const moneyDollars = (n: number) => "$" + Number(n || 0).toFixed(2);
 const reply = (data: unknown, status: number, origin: string | null) =>
   new Response(JSON.stringify(data), { status, headers: { ...cors(origin), "Content-Type": "application/json" } });
 const safe = (s: unknown, max = 200) => String(s ?? "").trim().slice(0, max);
+const esc = (s: unknown) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]!));
 const dbHeaders = { apikey: SR, Authorization: "Bearer " + SR, "Content-Type": "application/json" };
 async function stripe(path: string, body?: URLSearchParams) {
   const res = await fetch("https://api.stripe.com/v1/" + path, {
@@ -30,21 +34,83 @@ async function stripe(path: string, body?: URLSearchParams) {
 }
 const banned = (n: string) => ["cortexin", "dihexa", "ipamorelin", "shipping", "2-day ups"].some(x => n.toLowerCase().includes(x))
   || /(?:epitalon|epithalon).*10\s*mg/i.test(n);
-function validatedFulfillment(client: string, input: any) {
-  if (client !== "mjohnson" && client !== "mberto" && client !== "gmahan") return { method: "shipping" } as const;
-  if (!input || (input.method !== "pickup" && input.method !== "shipping")) return null;
-  if (input.method === "pickup") return { method: "pickup" } as const;
-  const raw = input.address || {};
-  const address = {
-    line1: safe(raw.line1, 160), line2: safe(raw.line2, 100),
-    city: safe(raw.city, 100), state: safe(raw.state, 2).toUpperCase(),
-    postal_code: safe(raw.postal_code, 10),
+type ShipAddr = { name: string; line1: string; line2: string; city: string; state: string; postal_code: string };
+type Fulfillment = { method: "pickup" } | { method: "shipping"; address: ShipAddr };
+function parseAddress(raw: any, fallbackName: string): ShipAddr | null {
+  const address: ShipAddr = {
+    name: safe(raw?.name || fallbackName, 200),
+    line1: safe(raw?.line1, 160), line2: safe(raw?.line2, 100),
+    city: safe(raw?.city, 100), state: safe(raw?.state, 2).toUpperCase(),
+    postal_code: safe(raw?.postal_code, 10),
   };
-  if (!address.line1 || !address.city || !/^[A-Z]{2}$/.test(address.state) || !/^\d{5}(-\d{4})?$/.test(address.postal_code)) return null;
-  return { method: "shipping", address } as const;
+  if (!address.name || !address.line1 || !address.city || !/^[A-Z]{2}$/.test(address.state) || !/^\d{5}(-\d{4})?$/.test(address.postal_code)) return null;
+  return address;
+}
+function validatedFulfillment(client: string, input: any, name: string): Fulfillment | null {
+  const method = input?.method === "pickup" ? "pickup" : "shipping";
+  if (method === "pickup") return PICKUP.has(client) ? { method: "pickup" } : null;
+  const address = parseAddress(input?.address, name);
+  return address ? { method: "shipping", address } : null;
 }
 function emailFrom(contact: string) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact) ? contact : null;
+}
+function fulfillmentText(f: Fulfillment) {
+  if (f.method === "pickup") return "Local pickup — no shipping fee";
+  const a = f.address;
+  return "Ship to: " + [a.name, a.line1, a.line2, a.city, a.state, a.postal_code].filter(Boolean).join(", ");
+}
+function appendStripeShipping(params: URLSearchParams, prefix: string, fulfillment: Fulfillment, receiptEmail: string | null) {
+  if (receiptEmail) params.set(prefix ? prefix + "[receipt_email]" : "receipt_email", receiptEmail);
+  if (fulfillment.method !== "shipping") return;
+  const p = prefix ? prefix + "[shipping]" : "shipping";
+  const a = fulfillment.address;
+  params.set(p + "[name]", a.name);
+  params.set(p + "[address][line1]", a.line1);
+  if (a.line2) params.set(p + "[address][line2]", a.line2);
+  params.set(p + "[address][city]", a.city);
+  params.set(p + "[address][state]", a.state);
+  params.set(p + "[address][postal_code]", a.postal_code);
+  params.set(p + "[address][country]", "US");
+}
+async function resendKey() {
+  const r = await fetch(SB + "/rest/v1/rpc/bl_resend_key", { method: "POST", headers: dbHeaders, body: "{}" });
+  return r.ok ? await r.json() : null;
+}
+async function sendMail(k: string, to: string, subject: string, html: string) {
+  const r = await fetch("https://api.resend.com/emails", { method: "POST", headers: { Authorization: "Bearer " + k, "Content-Type": "application/json" }, body: JSON.stringify({ from: FROM, to: [to], reply_to: "admin@biolinkedsolutions.com", subject, html }) });
+  const j = await r.json().catch(() => ({}));
+  return r.ok ? { ok: true, id: j.id } : { ok: false, error: String(j.message || r.status).slice(0, 200) };
+}
+function clientEmailHtml(row: any, paid: boolean) {
+  const items = Array.isArray(row.items) ? row.items : [];
+  const rows = items.map((i: any) => `<tr><td style="padding:6px 0;border-bottom:1px solid #eee">${esc(i.qty)} × ${esc(i.name)}</td><td align="right" style="padding:6px 0;border-bottom:1px solid #eee">${moneyDollars((+i.qty || 0) * (+i.price || 0))}</td></tr>`).join("");
+  const shipping = Number(row.shipping || 0), total = Number(row.total || 0);
+  const table = `<table width="100%" style="border-collapse:collapse;font-size:14px">${rows}<tr><td style="padding:6px 0">${shipping ? "Shipping (2-Day UPS)" : "Local pickup"}</td><td align="right">${moneyDollars(shipping)}</td></tr><tr><td style="padding:8px 0"><b>Total</b></td><td align="right"><b>${moneyDollars(total)}</b></td></tr></table>`;
+  const f = row.emails?.fulfillment || (row.shipping_address ? { method: "shipping", address: row.shipping_address } : { method: "pickup" });
+  const T = row.is_test ? "[TEST] " : "";
+  const paidLine = paid
+    ? `<p>Payment method: <b>Card / Apple Pay</b><br>Your payment of <b>${moneyDollars(total)}</b> was received.</p>`
+    : `<p>Payment method: <b>${esc(row.payment_method)}</b></p>`;
+  return `<div style="font-family:Montserrat,Arial,sans-serif;color:#000;max-width:560px"><h2 style="font-family:Georgia,serif;color:#7A6530">${T}${paid ? "Your BioLinked payment was received" : "We received your order"}</h2><p>Hi ${esc(row.name)}, thanks for your order.</p>${table}<p>${esc(fulfillmentText(f))}</p>${paidLine}<p style="color:#4a4a44;font-size:12px;margin-top:18px">For research use only. Not medical advice.</p></div>`;
+}
+async function sendClientConfirmation(orderId: string, paid: boolean) {
+  const res = await fetch(SB + "/rest/v1/site_orders?id=eq." + encodeURIComponent(orderId) + "&select=id,name,email,items,shipping,total,payment_method,is_test,shipping_address,emails&limit=1", { headers: dbHeaders });
+  if (!res.ok) return "failed";
+  const rows = await res.json();
+  if (rows.length !== 1) return "failed";
+  const row = rows[0];
+  if (row.emails?.client?.ok) return "sent";
+  if (!row.email) return "none";
+  const k = await resendKey();
+  const emails = { ...(row.emails || {}) };
+  if (!k) emails.error = "no key";
+  else {
+    const T = row.is_test ? "[TEST] " : "";
+    emails.client = await sendMail(k, row.email, `${T}Your BioLinked order — ${moneyDollars(row.total)}`, clientEmailHtml(row, paid));
+  }
+  await fetch(SB + "/rest/v1/site_orders?id=eq." + encodeURIComponent(orderId), { method: "PATCH", headers: dbHeaders, body: JSON.stringify({ emails }) });
+  return emails.client?.ok ? "sent" : (row.email ? "failed" : "none");
 }
 
 Deno.serve(async (req: Request) => {
@@ -73,7 +139,8 @@ Deno.serve(async (req: Request) => {
         });
         if (!patched.ok) throw new Error("order_update_failed");
       }
-      return reply({ paid: true }, 200, origin);
+      const client_email = await sendClientConfirmation(list[0].id, true);
+      return reply({ paid: true, client_email }, 200, origin);
     }
     if (body.action === "verify_intent") {
       const id = safe(body.intent_id, 150);
@@ -92,16 +159,20 @@ Deno.serve(async (req: Request) => {
         });
         if (!updated.ok) throw new Error("order_update_failed");
       }
-      return reply({ paid: true }, 200, origin);
+      const client_email = await sendClientConfirmation(orders[0].id, true);
+      return reply({ paid: true, client_email }, 200, origin);
     }
     if (body.action !== "create" && body.action !== "intent") return reply({ error: "action" }, 400, origin);
     const name = safe(body.name), contact = safe(body.contact, 300);
-    const fulfillment = validatedFulfillment(client, body.fulfillment);
+    const incoming = body.items;
+    // Empty/invalid carts are refused before fulfillment so a client-accepted
+    // probe with no items still returns invalid_order (never unsupported_portal).
+    if (!Array.isArray(incoming) || incoming.length < 1 || incoming.length > 50)
+      return reply({ error: "invalid_order" }, 400, origin);
+    if (!name || !contact) return reply({ error: "invalid_order" }, 400, origin);
+    const fulfillment = validatedFulfillment(client, body.fulfillment, name);
     if (!fulfillment) return reply({ error: "invalid_shipping_address" }, 400, origin);
     const shippingCents = fulfillment.method === "pickup" ? 0 : SHIPPING_CENTS;
-    const incoming = body.items;
-    if (!name || !contact || !Array.isArray(incoming) || incoming.length < 1 || incoming.length > 50)
-      return reply({ error: "invalid_order" }, 400, origin);
     const ids = new Set<number>();
     const quantities = new Map<number, number>();
     for (const row of incoming) {
@@ -154,6 +225,8 @@ Deno.serve(async (req: Request) => {
     const baseCents = subtotalCents + shippingCents;
     const feeCents = Math.round(baseCents * 0.03);
     if (baseCents < 500 || baseCents + feeCents > 2500000) return reply({ error: "total_out_of_range" }, 400, origin);
+    const email = emailFrom(contact);
+    const shipAddr = fulfillment.method === "shipping" ? fulfillment.address : null;
     if (body.action === "intent") {
       const orderId = crypto.randomUUID();
       const charge = baseCents + feeCents;
@@ -168,13 +241,15 @@ Deno.serve(async (req: Request) => {
       params.set("metadata[fee_cents]", String(feeCents));
       params.set("metadata[source]", "portal-cart-inline");
       params.set("metadata[fulfillment]", fulfillment.method);
+      appendStripeShipping(params, "", fulfillment, email);
       const pi = await stripe("payment_intents", params);
       const order = await fetch(SB + "/rest/v1/site_orders", {
         method: "POST", headers: { ...dbHeaders, Prefer: "return=representation" },
         body: JSON.stringify({
-          id: orderId, name, contact, email: emailFrom(contact), items,
+          id: orderId, name, contact, email, items,
           subtotal: money(subtotalCents), shipping: money(shippingCents), total: money(baseCents),
-          payment_method: "Stripe inline", payment_handle: pi.id, status: "new", is_test: false,
+          payment_method: "Stripe inline", payment_handle: pi.id, status: "new", is_test: /^\[?test\b/i.test(name),
+          shipping_address: shipAddr,
           emails: { stripe_intent: pi.id, fee: money(feeCents), checkout_status: "pending", fulfillment },
         }),
       });
@@ -196,8 +271,8 @@ Deno.serve(async (req: Request) => {
     params.set("metadata[base_cents]", String(baseCents));
     params.set("metadata[fee_cents]", String(feeCents));
     params.set("metadata[fulfillment]", fulfillment.method);
-    const email = emailFrom(contact);
     if (email) params.set("customer_email", email);
+    appendStripeShipping(params, "payment_intent_data", fulfillment, email);
     let index = 0;
     for (const p of items) {
       const k = index++;
@@ -221,7 +296,8 @@ Deno.serve(async (req: Request) => {
         id: orderId, name, contact, email, items, subtotal: money(subtotalCents),
         shipping: money(shippingCents), total: money(baseCents),
         payment_method: "Stripe Checkout", payment_handle: session.id,
-        status: "new", is_test: false,
+        status: "new", is_test: /^\[?test\b/i.test(name),
+        shipping_address: shipAddr,
         emails: { stripe_session: session.id, fee: money(feeCents), checkout_status: "pending", fulfillment },
       }),
     });
