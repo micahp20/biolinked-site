@@ -84,12 +84,16 @@
   var slug=location.pathname.split('/')[1];
   if(!slug || !document.getElementById('paylist')) return;
   fetch('/cart-config.json?v=1',{cache:'no-cache'}).then(function(r){return r.ok?r.json():null}).then(function(cfg){
-    var me=cfg&&cfg.clients&&cfg.clients[slug]; if(!me) return;
-    if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',function(){start(cfg,me)}); else start(cfg,me);
-  }).catch(function(){});
+    var me=cfg&&cfg.clients&&cfg.clients[slug];
+    var go=function(){start(cfg,me);};
+    if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',go); else go();
+  }).catch(function(){
+    var go=function(){start(null,null);};
+    if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',go); else go();
+  });
   function start(cfg,me){
-  var SHIP=cfg.shipping_cents, BAC=cfg.standard_bac_cents, FEE=cfg.card_fee_pct;
-  var byIndex={}; me.quotes.forEach(function(q){byIndex[q.i]=q});
+  var SHIP=cfg&&cfg.shipping_cents, BAC=cfg&&cfg.standard_bac_cents, FEE=cfg&&cfg.card_fee_pct;
+  var byIndex={}; if(me) me.quotes.forEach(function(q){byIndex[q.i]=q});
   var CPI_FN='https://bfjydzealeethhcpdfxl.supabase.co/functions/v1/create-payment-intent';
   var ADDRKEY='bl-quote-address-'+slug, CONTACTKEY='bl-quote-contact-'+slug, NAMEKEY='bl-quote-name-'+slug;
   var quoteRecording=false;
@@ -217,18 +221,31 @@
     });
   }
   document.addEventListener('click', interceptManualPay, true);
-  var single=me.quotes.length<2; /* one open quote: no checkbox, its Pay button opens the card / Apple Pay sheet directly */
-  if(me.card && !document.querySelector('script[src*="/applepay.js"]')){
-    var script=document.createElement('script'); script.src='/applepay.js?v=cart3'; document.head.append(script);
-    var css=document.createElement('link');css.rel='stylesheet';css.href='/applepay.css?v=3';document.head.append(css);
-  }
   var style=document.createElement('style');
   style.textContent='.bl-quote-details{margin:0 0 12px;padding:0 0 12px}.bl-quote-details .seclbl{font:700 11px/1.2 Montserrat,sans-serif;letter-spacing:.08em;text-transform:uppercase;margin:10px 0 6px}.bl-quote-details label{display:block;margin:8px 0;font:600 12px/1.3 Montserrat,sans-serif}.bl-quote-details input{width:100%;box-sizing:border-box;min-height:44px;margin-top:4px;padding:0 12px;border:1px solid #cfc8b8;border-radius:10px;font:16px Montserrat,sans-serif}.bl-quote-details .addr-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:10px}.bl-quote-details .bad input{border-color:#b42318}.cycle-pay{display:grid;gap:6px}.cycle-pay .paybtn{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:44px;border-radius:10px;background:#242424;color:#f6f3ea;border:1px solid #8b7335;font:inherit;cursor:pointer}.cycle-pay .paybtn[disabled]{opacity:.65;cursor:progress}.cycle-pay small{text-align:center}.cycle-pay .pay-amt{font-weight:700}'+
    '.bl-cart .invoice-pay-now{min-height:44px;min-width:44px}.cart-add input{width:20px;height:20px;margin:0}'+
    '@media (max-width:640px){.bl-cart{position:sticky;bottom:calc(8px + env(safe-area-inset-bottom));z-index:20;box-shadow:0 6px 24px rgba(0,0,0,.35)}}';
   document.head.append(style);
+  var prevOpen=window.openInv;
+  window.openInv=function(i){
+    if(prevOpen) prevOpen.apply(this, arguments);
+    var qid=(byIndex[i]&&byIndex[i].id)||currentQuoteId();
+    mountQuoteDetails(document.getElementById('i-pay'), qid);
+  };
+  var payHost=document.getElementById('i-pay');
+  if(payHost&&window.MutationObserver){
+    new MutationObserver(function(){
+      if(payHost.querySelector('a,button,.bl-applepay,.payrow,.cycle-pay') && !qel('bl-quote-details'))
+        mountQuoteDetails(payHost, currentQuoteId());
+    }).observe(payHost,{childList:true,subtree:true});
+  }
+  if(!me || !Array.isArray(window.INV)) return;
+  var single=me.quotes.length<2; /* one open quote: no checkbox, its Pay button opens the card / Apple Pay sheet directly */
+  if(me.card && !document.querySelector('script[src*="/applepay.js"]')){
+    var script=document.createElement('script'); script.src='/applepay.js?v=cart3'; document.head.append(script);
+    var css=document.createElement('link');css.rel='stylesheet';css.href='/applepay.css?v=3';document.head.append(css);
+  }
   var hero=document.getElementById('payhero'), choices=document.getElementById('paylist');
-  if(!Array.isArray(window.INV)) return;
   var panel=document.createElement('section');
   panel.className='ocard bl-cart';
   panel.innerHTML='<div class="irow tot"><span class="in" aria-live="polite"></span><button type="button" class="invoice-pay-now">View cart</button></div>';
@@ -324,12 +341,6 @@
     zelle.onclick=function(){var details='Zelle to '+PAY.zelle+' · '+m;var st=pay.querySelector('.cycle-pay > small[role=status]');st.textContent=details+(navigator.clipboard?' (copied)':'');if(navigator.clipboard)navigator.clipboard.writeText(details).catch(function(){})};
     sheet('inv');
   }
-  var prevOpen=window.openInv;
-  window.openInv=function(i){
-    if(prevOpen) prevOpen.apply(this, arguments);
-    if(!byIndex[i]) return;
-    mountQuoteDetails(document.getElementById('i-pay'), byIndex[i].id);
-  };
   refresh();
   }
 })();
