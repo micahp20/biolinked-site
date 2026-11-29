@@ -1,6 +1,6 @@
 ## 2026-11-28 — Jason (/jestrada/): Renewal Year added as Cycle 2 (owner: copy Chris Myers' 12-month protocol, no TRT)
 - New quote `Cycle 2 · The Renewal Year · 12 Months`, $1,359.94: HGH 24 IU ×22 @ $25, SS-31 50 mg ×3 @ $50, Glutathione 1500 mg ×6 @ $25, MOTS-c 40 mg ×3 @ $50, NAD+ 1000 mg ×4 @ $50, 5-Amino-1MQ 50 mg ×2 @ $50, BAC 30 mL ×5 @ $9.99 (140 mL needed), shipping $9.99. Doses, timing and vial counts copied from /cmyers/ (Master Dosing sell prices; NAD+ $50 matches the other NAD+ quotes, the sheet cell is blank).
-- Left out: Retatrutide and KLOW (already on Jason's Cycle 1 quote; not doubled). Chris's page has no TRT/testosterone item, so nothing TRT was copied. Cycle 1 quote ($989.95) untouched. Both quotes in the checkbox cart; shipping once. Card (3%) + Apple Pay via cart-config (`cycle-2`); create-payment-intent redeployed (v18).
+- Left out: Retatrutide and KLOW (already on Jason's Cycle 1 quote; not doubled). Chris's page has no TRT/testosterone item, so nothing TRT was copied. Cycle 1 quote ($989.95) untouched. Both quotes in the checkbox cart; shipping once (header total $2,339.90 for both). Card (3%) + Apple Pay via cart-config (`cycle-2`); create-payment-intent redeployed (v18).
 - `hgh` removed from the retired-rows list in the jestrada schedule migration (HGH is a real Cycle 2 row now). Cache suffix `-renewal1128`.
 
 ## 2026-11-28 — Compound definitions rewritten from the Skool Peptide Protocols course (owner: "please update all protocols")
