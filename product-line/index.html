@@ -173,6 +173,8 @@ a{color:inherit}
 .fld.bad input{border-color:var(--red)}
 .fld .er{display:none;color:var(--red);font-size:11px;margin-top:4px}
 .fld.bad .er{display:block}
+.addr-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:10px}
+@media(max-width:340px){.addr-row{grid-template-columns:1fr}}
 .payopts{display:flex;flex-direction:column;gap:8px}
 .pay{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:9px;padding:11px 12px;background:var(--panel)}
 .pay:hover{border-color:var(--gold-line)}
@@ -504,9 +506,41 @@ html[data-theme="dark"] .skel{background:#141416;border-color:rgba(255,255,255,0
         <div class="er">Please enter your name.</div>
       </div>
       <div class="fld" id="fldContact">
-        <label for="coContact">Phone or Email</label>
-        <input type="text" id="coContact" placeholder="So we can confirm your order">
-        <div class="er">Please enter a phone or email.</div>
+        <label for="coContact">Email</label>
+        <input type="email" id="coContact" autocomplete="email" inputmode="email" placeholder="We'll send your order confirmation here">
+        <div class="er">Please enter a valid email so we can confirm your order.</div>
+      </div>
+      <div class="seclbl" id="shipHead" style="font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:16px 0 8px">Shipping address</div>
+      <div class="fld" id="fldAddrName">
+        <label for="coAddrName">Ship-to name</label>
+        <input type="text" id="coAddrName" autocomplete="shipping name" placeholder="Full name">
+        <div class="er">Please enter the name for this shipment.</div>
+      </div>
+      <div class="fld" id="fldAddr1">
+        <label for="coAddrLine1">Street address</label>
+        <input type="text" id="coAddrLine1" autocomplete="shipping address-line1" placeholder="Street address">
+        <div class="er">Please enter a street address.</div>
+      </div>
+      <div class="fld" id="fldAddr2">
+        <label for="coAddrLine2">Apartment / suite (optional)</label>
+        <input type="text" id="coAddrLine2" autocomplete="shipping address-line2">
+      </div>
+      <div class="fld" id="fldAddrCity">
+        <label for="coAddrCity">City</label>
+        <input type="text" id="coAddrCity" autocomplete="shipping address-level2">
+        <div class="er">Please enter a city.</div>
+      </div>
+      <div class="addr-row" id="addrRow">
+        <div class="fld" id="fldAddrState">
+          <label for="coAddrState">State</label>
+          <input type="text" id="coAddrState" maxlength="2" autocomplete="shipping address-level1" placeholder="CO">
+          <div class="er">Use a 2-letter state code.</div>
+        </div>
+        <div class="fld" id="fldAddrZip">
+          <label for="coAddrPostal">ZIP code</label>
+          <input type="text" id="coAddrPostal" inputmode="numeric" autocomplete="shipping postal-code" placeholder="80516">
+          <div class="er">Enter a 5-digit ZIP code.</div>
+        </div>
       </div>
       <div class="fld" id="fldPay">
         <label>Payment Method <span style="text-transform:none;letter-spacing:0;font-weight:500">· tap one box to check it</span></label>
@@ -964,15 +998,55 @@ html[data-theme="dark"] .skel{background:#141416;border-color:rgba(255,255,255,0
   });
   if(window.ApplePaySession&&ApplePaySession.canMakePayments&&ApplePaySession.canMakePayments()){var apl=$('payApple');if(apl)apl.hidden=false;}
   function selectedPay(){var r=payOpts.querySelector('input[name="pay"]:checked');if(!r)return null;var l=r.closest('.pay');return {value:r.value,method:l.getAttribute('data-method'),handle:l.getAttribute('data-handle')};}
-  ['coName','coContact'].forEach(function(id){$(id).addEventListener('input',function(){this.closest('.fld').classList.remove('bad');});});
+  var ADDRKEY='bl-store-address-product-line', CONTACTKEY='bl-store-contact-product-line';
+  function isEmail(s){return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(s||'').trim());}
+  function readAddress(){
+    return {
+      name:($('coAddrName').value.trim()||$('coName').value.trim()),
+      line1:$('coAddrLine1').value.trim(),
+      line2:$('coAddrLine2').value.trim(),
+      city:$('coAddrCity').value.trim(),
+      state:$('coAddrState').value.trim().toUpperCase(),
+      postal_code:$('coAddrPostal').value.trim()
+    };
+  }
+  function validAddress(a){return !!(a.name&&a.line1&&a.city&&/^[A-Z]{2}$/.test(a.state)&&/^\d{5}(-\d{4})?$/.test(a.postal_code));}
+  function fulfillment(){return {method:'shipping',address:readAddress()};}
+  function loadSavedCheckout(){
+    try{
+      var a=JSON.parse(localStorage.getItem(ADDRKEY)||'');
+      if(a&&typeof a==='object'){
+        if(a.name)$('coAddrName').value=a.name;
+        if(a.line1)$('coAddrLine1').value=a.line1;
+        if(a.line2)$('coAddrLine2').value=a.line2;
+        if(a.city)$('coAddrCity').value=a.city;
+        if(a.state)$('coAddrState').value=a.state;
+        if(a.postal_code)$('coAddrPostal').value=a.postal_code;
+      }
+    }catch(e){}
+    try{ var c=localStorage.getItem(CONTACTKEY); if(c)$('coContact').value=c; }catch(e){}
+  }
+  function saveSavedCheckout(contact){
+    try{ localStorage.setItem(ADDRKEY, JSON.stringify(readAddress())); }catch(e){}
+    try{ if(contact) localStorage.setItem(CONTACTKEY, contact); }catch(e){}
+  }
+  loadSavedCheckout();
+  ['coName','coContact','coAddrName','coAddrLine1','coAddrCity','coAddrState','coAddrPostal'].forEach(function(id){$(id).addEventListener('input',function(){this.closest('.fld').classList.remove('bad');});});
 
   $('cform').addEventListener('submit',function(e){
     e.preventDefault();if(submitted)return;
     $('submitErr').classList.remove('on');
     var items=cartList();if(!items.length)return;
     var name=$('coName').value.trim(), contact=$('coContact').value.trim(), pay=selectedPay(), ok=true;
+    var addr=readAddress();
     if(!name){$('fldName').classList.add('bad');ok=false;}
-    if(!contact){$('fldContact').classList.add('bad');ok=false;}
+    if(!isEmail(contact)){$('fldContact').classList.add('bad');ok=false;}
+    if(!addr.name)$('fldAddrName').classList.add('bad');
+    if(!addr.line1)$('fldAddr1').classList.add('bad');
+    if(!addr.city)$('fldAddrCity').classList.add('bad');
+    if(!/^[A-Z]{2}$/.test(addr.state))$('fldAddrState').classList.add('bad');
+    if(!/^\d{5}(-\d{4})?$/.test(addr.postal_code))$('fldAddrZip').classList.add('bad');
+    if(!validAddress(addr)) ok=false;
     if(!pay){$('payErr').classList.add('on');ok=false;}
     if(!ok)return;
     var sub=subtotal(), grand=grandTotal();
@@ -981,16 +1055,16 @@ html[data-theme="dark"] .skel{background:#141416;border-color:rgba(255,255,255,0
     var btn=$('submitBtn');btn.disabled=true;btn.textContent='Submitting…';
     if(pay.method==='Apple Pay'||pay.method==='Pay with card'){
       btn.textContent='Opening secure payment…';
-      fetch(STRIPE_FN,{method:'POST',headers:{'Content-Type':'application/json',apikey:SUPABASE_ANON},body:JSON.stringify({action:'create',client:'product-line',name:name,contact:contact,items:items.map(function(it){return {id:Number(it.id),qty:it.qty};})})})
+      fetch(STRIPE_FN,{method:'POST',headers:{'Content-Type':'application/json',apikey:SUPABASE_ANON},body:JSON.stringify({action:'create',client:'product-line',name:name,contact:contact,fulfillment:fulfillment(),items:items.map(function(it){return {id:Number(it.id),qty:it.qty};})})})
         .then(function(r){return r.json().then(function(j){if(!r.ok||!j.url)throw new Error(j.error||'HTTP '+r.status);return j;});})
-        .then(function(j){window.location.href=j.url;})
+        .then(function(j){saveSavedCheckout(contact);window.location.href=j.url;})
         .catch(function(){btn.disabled=false;btn.textContent='Pay now securely';$('submitErr').textContent='Secure card payment could not start. Please try again, or choose Cash App, Venmo or Zelle.';$('submitErr').classList.add('on');});
       return;
     }
-    var body={name:name,contact:contact,payment:{method:pay.method},items:items.map(function(it){return {name:it.name,qty:it.qty,price:it.price};})};
+    var body={name:name,contact:contact,client:'product-line',payment:{method:pay.method},fulfillment:fulfillment(),items:items.map(function(it){return {name:it.name,qty:it.qty,price:it.price};})};
     fetch(ORDER_FN,{method:'POST',headers:{'Content-Type':'application/json',apikey:SUPABASE_ANON,Authorization:'Bearer '+SUPABASE_ANON},body:JSON.stringify(body)})
       .then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json();})
-      .then(function(j){if(!j||!j.ok)throw new Error('bad');submitted=true;var st=Number(j.total);showConfirm((isFinite(st)&&st>=SHIPPING)?st:grand,pay,j.client_email==='sent');})
+      .then(function(j){if(!j||!j.ok)throw new Error('bad');submitted=true;saveSavedCheckout(contact);var st=Number(j.total);showConfirm((isFinite(st)&&st>=SHIPPING)?st:grand,pay,j.client_email==='sent');})
       .catch(function(){btn.disabled=false;btn.textContent='Submit Order';$('submitErr').textContent='Something went wrong submitting your order. Please try again, or reach out to the owner directly.';$('submitErr').classList.add('on');});
   });
 
