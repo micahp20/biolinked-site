@@ -164,18 +164,35 @@ async function sendMail(k: string, to: string, subject: string, html: string) {
   const j = await r.json().catch(() => ({}));
   return r.ok ? { ok: true, id: j.id } : { ok: false, error: String(j.message || r.status).slice(0, 200) };
 }
-function clientEmailHtml(opts: { name: string; items: { name: string; qty: number; price: number }[]; shipping: number; total: number; method: string; fulfillment: Fulfillment; paid: boolean; test: boolean; handle?: string; orderId: string }) {
+function isCardMethod(method: string) {
+  return /card|apple pay|stripe/i.test(method || "");
+}
+function cardFeeAmount(total: number, stored?: unknown) {
+  const n = Number(stored);
+  if (Number.isFinite(n) && n > 0) return Math.round(n * 100) / 100;
+  return Math.round(Math.round(total * 100) * 0.03) / 100;
+}
+function chargedTotal(total: number, stored?: unknown) {
+  return Math.round((total + cardFeeAmount(total, stored)) * 100) / 100;
+}
+function quoteOrderTable(opts: { items: { name: string; qty: number; price: number }[]; shipping: number; total: number; fulfillment: Fulfillment; method: string; fee?: unknown }) {
   const rows = opts.items.map((i) => `<tr><td style="padding:6px 0;border-bottom:1px solid #eee">${i.qty} × ${esc(i.name)}</td><td align="right" style="padding:6px 0;border-bottom:1px solid #eee">${moneyDollars(i.qty * i.price)}</td></tr>`).join("");
-  const table = `<table width="100%" style="border-collapse:collapse;font-size:14px">${rows}<tr><td style="padding:6px 0">${opts.shipping ? "Shipping (2-Day UPS)" : (opts.fulfillment.method === "pickup" ? "Local pickup" : "Shipping included in quoted total")}</td><td align="right">${moneyDollars(opts.shipping)}</td></tr><tr><td style="padding:8px 0"><b>Total</b></td><td align="right"><b>${moneyDollars(opts.total)}</b></td></tr></table>`;
+  const feeRows = isCardMethod(opts.method)
+    ? `<tr><td style="padding:6px 0">Card fee (3%)</td><td align="right">${moneyDollars(cardFeeAmount(opts.total, opts.fee))}</td></tr><tr><td style="padding:8px 0"><b>Total charged</b></td><td align="right"><b>${moneyDollars(chargedTotal(opts.total, opts.fee))}</b></td></tr>`
+    : "";
+  return `<table width="100%" style="border-collapse:collapse;font-size:14px">${rows}<tr><td style="padding:6px 0">${opts.shipping ? "Shipping (2-Day UPS)" : (opts.fulfillment.method === "pickup" ? "Local pickup" : "Shipping included in quoted total")}</td><td align="right">${moneyDollars(opts.shipping)}</td></tr><tr><td style="padding:8px 0"><b>Total</b></td><td align="right"><b>${moneyDollars(opts.total)}</b></td></tr>${feeRows}</table>`;
+}
+function clientEmailHtml(opts: { name: string; items: { name: string; qty: number; price: number }[]; shipping: number; total: number; method: string; fulfillment: Fulfillment; paid: boolean; test: boolean; handle?: string; orderId: string; fee?: unknown }) {
+  const table = quoteOrderTable(opts);
   const T = opts.test ? "[TEST] " : "";
+  const received = isCardMethod(opts.method) ? chargedTotal(opts.total, opts.fee) : opts.total;
   const paidLine = opts.paid
-    ? `<p>Payment method: <b>${esc(opts.method)}</b><br>Your payment of <b>${moneyDollars(opts.total)}</b> was received.</p>`
+    ? `<p>Payment method: <b>${esc(opts.method)}</b><br>Your payment of <b>${moneyDollars(received)}</b> was received.</p>`
     : `<p>Payment method: <b>${esc(opts.method)}</b>${opts.handle ? `<br>Send <b>${moneyDollars(opts.total)}</b> to ${esc(opts.handle)} on ${esc(opts.method)}.` : ""}</p><p style="background:#faf7ef;border-left:3px solid #7A6530;padding:10px 12px"><b>Your order is NOT confirmed until payment is received.</b></p>`;
   return `<div style="font-family:Montserrat,Arial,sans-serif;color:#000;max-width:560px"><h2 style="font-family:Georgia,serif;color:#7A6530">${T}${opts.paid ? "Your BioLinked payment was received" : "We received your order"}</h2><p>Hi ${esc(opts.name)}, thanks for your order.</p>${table}<p>${esc(fulfillmentText(opts.fulfillment))}</p>${paidLine}<p>Order ID: ${esc(opts.orderId)}</p><p style="color:#4a4a44;font-size:12px;margin-top:18px">For research use only. Not medical advice.</p></div>`;
 }
-function ownerEmailHtml(opts: { name: string; contact?: string; items: { name: string; qty: number; price: number }[]; shipping: number; total: number; method: string; fulfillment: Fulfillment; paid: boolean; test: boolean; handle?: string; orderId: string }) {
-  const rows = opts.items.map((i) => `<tr><td style="padding:6px 0;border-bottom:1px solid #eee">${i.qty} × ${esc(i.name)}</td><td align="right" style="padding:6px 0;border-bottom:1px solid #eee">${moneyDollars(i.qty * i.price)}</td></tr>`).join("");
-  const table = `<table width="100%" style="border-collapse:collapse;font-size:14px">${rows}<tr><td style="padding:6px 0">${opts.shipping ? "Shipping (2-Day UPS)" : (opts.fulfillment.method === "pickup" ? "Local pickup" : "Shipping included in quoted total")}</td><td align="right">${moneyDollars(opts.shipping)}</td></tr><tr><td style="padding:8px 0"><b>Total</b></td><td align="right"><b>${moneyDollars(opts.total)}</b></td></tr></table>`;
+function ownerEmailHtml(opts: { name: string; contact?: string; items: { name: string; qty: number; price: number }[]; shipping: number; total: number; method: string; fulfillment: Fulfillment; paid: boolean; test: boolean; handle?: string; orderId: string; fee?: unknown }) {
+  const table = quoteOrderTable(opts);
   const T = opts.test ? "[TEST] " : "";
   return `<div style="font-family:Montserrat,Arial,sans-serif;color:#000;max-width:560px"><h2 style="font-family:Georgia,serif;color:#7A6530">${T}${opts.paid ? "Paid order" : "New order"}</h2><p><b>${esc(opts.name)}</b><br>Contact: ${esc(opts.contact || "")}<br>Payment: ${esc(opts.method)}${opts.handle ? " " + esc(opts.handle) : ""}<br>Fulfillment: ${esc(fulfillmentText(opts.fulfillment))}<br>Order ID: ${esc(opts.orderId)}</p>${table}<p style="color:#4a4a44;font-size:12px;margin-top:18px">For research use only. Not medical advice.</p></div>`;
 }
@@ -186,7 +203,7 @@ async function sendClientEmail(orderId: string, row: any, paid: boolean, method:
   if (!k) emails.error = "no key";
   else {
     const T = row.is_test ? "[TEST] " : "";
-    const opts = { name: row.name, contact: row.email || row.contact, items: row.items, shipping: Number(row.shipping || 0), total: Number(row.total || 0), method, fulfillment, paid, test: !!row.is_test, handle, orderId };
+    const opts = { name: row.name, contact: row.email || row.contact, items: row.items, shipping: Number(row.shipping || 0), total: Number(row.total || 0), method, fulfillment, paid, test: !!row.is_test, handle, orderId, fee: row.emails?.fee };
     if (!emails.owner?.ok) emails.owner = await sendMail(k, OWNER, `${T}New BioLinked Order — ${moneyDollars(row.total)} — ${row.name} — ${orderId}`, ownerEmailHtml(opts));
     if (!emails.client?.ok && row.email) emails.client = await sendMail(k, row.email, `${T}Your BioLinked order — ${moneyDollars(row.total)}`, clientEmailHtml(opts));
   }
@@ -319,7 +336,7 @@ Deno.serve(async (req: Request) => {
         subtotal: priced.subtotal.toFixed(2), shipping: priced.shipping.toFixed(2), total: priced.total.toFixed(2),
         payment_method: "Stripe inline", payment_handle: pi.id, status: "new", is_test: test,
         shipping_address: fulfillment.address,
-        emails: { stripe_intent: pi.id, fulfillment, checkout_status: "pending" },
+        emails: { stripe_intent: pi.id, fulfillment, checkout_status: "pending", fee: (feeCents / 100).toFixed(2) },
       }),
     });
     if (!ins.ok) {

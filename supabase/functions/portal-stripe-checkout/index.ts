@@ -83,18 +83,30 @@ async function sendMail(k: string, to: string, subject: string, html: string) {
   const j = await r.json().catch(() => ({}));
   return r.ok ? { ok: true, id: j.id } : { ok: false, error: String(j.message || r.status).slice(0, 200) };
 }
+function cardFeeAmount(total: number, stored?: unknown) {
+  const n = Number(stored);
+  if (Number.isFinite(n) && n > 0) return Math.round(n * 100) / 100;
+  return Math.round(Math.round(total * 100) * 0.03) / 100;
+}
+function chargedTotal(total: number, stored?: unknown) {
+  return Math.round((total + cardFeeAmount(total, stored)) * 100) / 100;
+}
+function cardFeeRows(total: number, stored?: unknown) {
+  const fee = cardFeeAmount(total, stored), charged = chargedTotal(total, stored);
+  return `<tr><td style="padding:6px 0">Card fee (3%)</td><td align="right">${moneyDollars(fee)}</td></tr><tr><td style="padding:8px 0"><b>Total charged</b></td><td align="right"><b>${moneyDollars(charged)}</b></td></tr>`;
+}
 function orderTable(row: any) {
   const items = Array.isArray(row.items) ? row.items : [];
   const rows = items.map((i: any) => `<tr><td style="padding:6px 0;border-bottom:1px solid #eee">${esc(i.qty)} × ${esc(i.name)}</td><td align="right" style="padding:6px 0;border-bottom:1px solid #eee">${moneyDollars((+i.qty || 0) * (+i.price || 0))}</td></tr>`).join("");
   const shipping = Number(row.shipping || 0), total = Number(row.total || 0);
-  return `<table width="100%" style="border-collapse:collapse;font-size:14px">${rows}<tr><td style="padding:6px 0">${shipping ? "Shipping (2-Day UPS)" : "Local pickup"}</td><td align="right">${moneyDollars(shipping)}</td></tr><tr><td style="padding:8px 0"><b>Total</b></td><td align="right"><b>${moneyDollars(total)}</b></td></tr></table>`;
+  return `<table width="100%" style="border-collapse:collapse;font-size:14px">${rows}<tr><td style="padding:6px 0">${shipping ? "Shipping (2-Day UPS)" : "Local pickup"}</td><td align="right">${moneyDollars(shipping)}</td></tr><tr><td style="padding:8px 0"><b>Total</b></td><td align="right"><b>${moneyDollars(total)}</b></td></tr>${cardFeeRows(total, row.emails?.fee)}</table>`;
 }
 function clientEmailHtml(row: any, paid: boolean) {
   const f = row.emails?.fulfillment || (row.shipping_address ? { method: "shipping", address: row.shipping_address } : { method: "pickup" });
   const T = row.is_test ? "[TEST] " : "";
   const total = Number(row.total || 0);
   const paidLine = paid
-    ? `<p>Payment method: <b>Card / Apple Pay</b><br>Your payment of <b>${moneyDollars(total)}</b> was received.</p>`
+    ? `<p>Payment method: <b>Card / Apple Pay</b><br>Your payment of <b>${moneyDollars(chargedTotal(total, row.emails?.fee))}</b> was received.</p>`
     : `<p>Payment method: <b>${esc(row.payment_method)}</b></p>`;
   return `<div style="font-family:Montserrat,Arial,sans-serif;color:#000;max-width:560px"><h2 style="font-family:Georgia,serif;color:#7A6530">${T}${paid ? "Your BioLinked payment was received" : "We received your order"}</h2><p>Hi ${esc(row.name)}, thanks for your order.</p>${orderTable(row)}<p>${esc(fulfillmentText(f))}</p>${paidLine}<p>Order ID: ${esc(row.id)}</p><p style="color:#4a4a44;font-size:12px;margin-top:18px">For research use only. Not medical advice.</p></div>`;
 }
