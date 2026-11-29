@@ -2310,14 +2310,15 @@ function schPaidMatch(itemName){
   }
   return best;
 }
-function schDefault(){
+var SCH_ON_REV=1;
+function schStartOrderOn(){
   /* Notes & Tips start order: Cycle 4 at night (Epithalon, Pinealon, DSIP)
      and Cycle 3 in the morning (HGH, Cortagen, FOXO4-DRI, Glutathione).
-     Selank, Cycle 2, and Cycle 1 stay off until added by hand. The day view
-     is not cycle-filtered, so a later add is not stripped. */
+     Selank, Cycle 2, and Cycle 1 stay off until added by hand. */
   var on={"HGH · 40 IU":1,"Cortagen · 20 mg":1,"FOXO4-DRI · 10 mg":1,"Glutathione · 1500 mg":1,"DSIP · 10 mg":1,"Epithalon · 50 mg":1,"Pinealon · 10 mg":1};
   var o={},i,n; for(i=0;i<CMP.length;i++){ n=CMP[i].n; if(on[n]) o[n]=1; } return o;
 }
+function schDefault(){ return schStartOrderOn(); }
 function schLoad(){
   try{
     var raw=localStorage.getItem(SCHKEY);
@@ -2329,7 +2330,24 @@ function schLoad(){
   }catch(e){ return schDefault(); }
 }
 function schGet(){ if(!schState) schState=schLoad(); return schState; }
-function schSave(){ try{ localStorage.setItem(SCHKEY,JSON.stringify({v:1,on:schGet(),blk:schBlkGet()})); }catch(e){} }
+function schSave(){ try{ localStorage.setItem(SCHKEY,JSON.stringify({v:1,on:schGet(),blk:schBlkGet(),onRev:SCH_ON_REV})); }catch(e){} }
+function schApplyStartOrderOnce(){
+  /* One-time reset for devices that saved the all-on list during the
+     2026-11-29 default-window. Only on/off is rewritten. AM/PM block,
+     day overrides, dose overrides, added compounds, and check-offs stay. */
+  try{
+    var raw=localStorage.getItem(SCHKEY);
+    if(!raw) return false;
+    var p=JSON.parse(raw);
+    if(!p||typeof p!=='object') return false;
+    if(p.onRev===SCH_ON_REV) return false;
+    schState=schStartOrderOn();
+    if(p.blk&&typeof p.blk==='object') schBlkState=p.blk;
+    schSave();
+    return true;
+  }catch(e){ return false; }
+}
+schApplyStartOrderOnce();
 var schBlkState=null;
 function schBlkLoad(){ try{ var raw=localStorage.getItem(SCHKEY); if(raw){ var p=JSON.parse(raw); if(p&&p.blk&&typeof p.blk==='object') return p.blk; } }catch(e){} return {}; }
 function schBlkGet(){ if(!schBlkState) schBlkState=schBlkLoad(); return schBlkState; }
@@ -5193,7 +5211,7 @@ function csToast(msg){
 /* ---- per-kind bridges to the three local stores --------------------- */
 function csRead(kind){
   try{
-    if(kind==='schedule') return {v:1, on:schGet(), blk:(typeof schBlkGet==='function'?schBlkGet():{})};
+    if(kind==='schedule') return {v:1, on:schGet(), blk:(typeof schBlkGet==='function'?schBlkGet():{}), onRev:SCH_ON_REV};
     if(kind==='nutrition'){
       var p=nLoad(NUT_CFG.STORE_PLAN), t=nLoad(NUT_CFG.STORE_TARGETS);
       if(p==null && t==null) return null;
@@ -5221,9 +5239,28 @@ function csApply(kind,payload){
     csApplying=true;
     if(kind==='schedule'){
       if(!payload.on || typeof payload.on!=='object'){ csApplying=false; return; }
-      schState=payload.on;
-      schBlkState=(payload.blk&&typeof payload.blk==='object')?payload.blk:{};
-      try{ localStorage.setItem(SCHKEY,JSON.stringify({v:1,on:schState,blk:schBlkState})); }catch(e){}
+      var already=false, stale=false;
+      try{
+        var prev=JSON.parse(localStorage.getItem(SCHKEY)||'null');
+        already=!!(prev&&prev.onRev===SCH_ON_REV);
+      }catch(e){}
+      if(payload.onRev===SCH_ON_REV){
+        schState=payload.on;
+        schBlkState=(payload.blk&&typeof payload.blk==='object')?payload.blk:{};
+        already=true;
+      } else if(already){
+        /* This device already ran the one-time start-order reset. A stale
+           cloud row without onRev must not turn everything back on. */
+        if(!schState) schState=schStartOrderOn();
+        stale=true;
+      } else {
+        schState=schStartOrderOn();
+        schBlkState=(payload.blk&&typeof payload.blk==='object')?payload.blk:{};
+        already=true;
+        stale=true;
+      }
+      try{ localStorage.setItem(SCHKEY,JSON.stringify({v:1,on:schState,blk:schBlkState,onRev:SCH_ON_REV})); }catch(e){}
+      if(stale){ try{ setTimeout(function(){ if(typeof csQueue==='function') csQueue('schedule'); },0); }catch(e){} }
       if(typeof renderDoses==='function') renderDoses();
       if(typeof renderAll==='function') renderAll();
       if(typeof renderSubline==='function') renderSubline();
