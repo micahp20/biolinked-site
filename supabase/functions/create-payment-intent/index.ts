@@ -125,6 +125,11 @@ function fulfillmentText(f: Fulfillment) {
   const a = f.address;
   return "Ship to: " + [a.name, a.line1, a.line2, a.city, a.state, a.postal_code].filter(Boolean).join(", ");
 }
+function shippingLine(fulfillment: Fulfillment, shipping: number) {
+  if (fulfillment.method === "pickup") return { label: "Local pickup", amount: 0 };
+  if (shipping > 0) return { label: "Shipping (2-Day UPS)", amount: shipping };
+  return { label: "Shipping included in quoted total", amount: 0 };
+}
 function quoteItems(q: Quote, slug: string, quoteId: string) {
   const c = CART_CLIENTS[slug];
   let ids: string[];
@@ -180,7 +185,8 @@ function quoteOrderTable(opts: { items: { name: string; qty: number; price: numb
   const feeRows = isCardMethod(opts.method)
     ? `<tr><td style="padding:6px 0">Card fee (3%)</td><td align="right">${moneyDollars(cardFeeAmount(opts.total, opts.fee))}</td></tr><tr><td style="padding:8px 0"><b>Total charged</b></td><td align="right"><b>${moneyDollars(chargedTotal(opts.total, opts.fee))}</b></td></tr>`
     : "";
-  return `<table width="100%" style="border-collapse:collapse;font-size:14px">${rows}<tr><td style="padding:6px 0">${opts.shipping ? "Shipping (2-Day UPS)" : (opts.fulfillment.method === "pickup" ? "Local pickup" : "Shipping included in quoted total")}</td><td align="right">${moneyDollars(opts.shipping)}</td></tr><tr><td style="padding:8px 0"><b>Total</b></td><td align="right"><b>${moneyDollars(opts.total)}</b></td></tr>${feeRows}</table>`;
+  const ship = shippingLine(opts.fulfillment, opts.shipping);
+  return `<table width="100%" style="border-collapse:collapse;font-size:14px">${rows}<tr><td style="padding:6px 0">${ship.label}</td><td align="right">${moneyDollars(ship.amount)}</td></tr><tr><td style="padding:8px 0"><b>Total</b></td><td align="right"><b>${moneyDollars(opts.total)}</b></td></tr>${feeRows}</table>`;
 }
 function clientEmailHtml(opts: { name: string; items: { name: string; qty: number; price: number }[]; shipping: number; total: number; method: string; fulfillment: Fulfillment; paid: boolean; test: boolean; handle?: string; orderId: string; fee?: unknown }) {
   const table = quoteOrderTable(opts);
