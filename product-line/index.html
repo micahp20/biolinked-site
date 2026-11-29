@@ -688,7 +688,7 @@ html[data-theme="dark"] .skel{background:#141416;border-color:rgba(255,255,255,0
 
   function isSellable(p){
     var sale=(typeof p.sale==='string')?parseFloat(p.sale):p.sale;
-    if(typeof sale!=='number'||isNaN(sale)||sale<5)return false;
+    if(typeof sale!=='number'||isNaN(sale)||(sale<5&&!/^BAC Water - 10ml$/i.test(String(p.name||''))))return false;
     var name=String(p.name||'').toLowerCase();
     for(var i=0;i<BLOCK.length;i++){if(name.indexOf(BLOCK[i])!==-1)return false;}
     if((name.indexOf('epitalon')!==-1||name.indexOf('epithalon')!==-1)&&name.indexOf('10mg')!==-1)return false;
@@ -711,6 +711,9 @@ html[data-theme="dark"] .skel{background:#141416;border-color:rgba(255,255,255,0
         var vials=ir?Number(ir.vials):0, status=ir?String(ir.status||'').toLowerCase():'';
         return {id:String(p.id),name:p.name,price:Number(p.sale),inStock:!!(ir&&!isNaN(vials)&&vials>0&&status!=='out'),cat:categorize(p.name)};
       });
+      /* 10 mL BAC is first choice; hide 3 mL unless 10 mL is out of stock. */
+      var bac10up=products.some(function(p){return /^BAC Water - 10ml$/i.test(p.name)&&p.inStock;});
+      if(bac10up) products=products.filter(function(p){return !/^BAC Water - 3ml$/i.test(p.name);});
       buildChips();
       render();
       renderCycles();

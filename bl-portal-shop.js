@@ -67,12 +67,17 @@ if(window.BLS_HIDE&&window.BLS_HIDE.length){CAT_RULES.forEach(function(r){if(r[0
 var CAT_ORDER=CAT_RULES.map(function(r){return r[0];});
 function categorize(name){var n=String(name||'').toLowerCase();for(var i=0;i<CAT_RULES.length;i++){var k=CAT_RULES[i][1];for(var j=0;j<k.length;j++){if(n.indexOf(k[j])!==-1)return CAT_RULES[i][0];}}return 'Other Research & Supplies';}
 function catLbl(c){return String(c||'').replace(/fat[\s-]*loss/i,'Stubborn Weight Loss').replace(/\bfat\b/i,'Stubborn Weight');}
-function isSellable(p){var s=(typeof p.sale==='string')?parseFloat(p.sale):p.sale;if(typeof s!=='number'||isNaN(s)||(s<5&&!((SLUG==='mberto'||SLUG==='gmahan')&&/^BAC Water - 10ml$/i.test(String(p.name||'')))))return false;var n=String(p.name||'').toLowerCase();for(var i=0;i<BLOCK.length;i++){if(n.indexOf(BLOCK[i])!==-1)return false;}if((n.indexOf('epitalon')!==-1||n.indexOf('epithalon')!==-1)&&n.indexOf('10mg')!==-1)return false;return true;}
+function isSellable(p){var s=(typeof p.sale==='string')?parseFloat(p.sale):p.sale;if(typeof s!=='number'||isNaN(s)||(s<5&&!isBac10ml(p.name)))return false;var n=String(p.name||'').toLowerCase();for(var i=0;i<BLOCK.length;i++){if(n.indexOf(BLOCK[i])!==-1)return false;}if((n.indexOf('epitalon')!==-1||n.indexOf('epithalon')!==-1)&&n.indexOf('10mg')!==-1)return false;return true;}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function money(n){return '$'+(Math.round(n*100)/100).toFixed(2);}
 function $(id){return document.getElementById(id);}
 function normName(n){return String(n||'').toLowerCase().replace(/\s+/g,' ').trim();}
 function isBac(n){return /\bbac\b|bacteriostatic/i.test(String(n||''));}
+function isBac10ml(n){return /^BAC Water - 10ml$/i.test(String(n||''));}
+function isBac3ml(n){return /^BAC Water - 3ml$/i.test(String(n||''));}
+function bac10InStock(list){for(var i=0;i<(list||[]).length;i++){if(isBac10ml(list[i].name)&&list[i].inStock)return true;}return false;}
+function hideBackupBac(list){return bac10InStock(list)?(list||[]).filter(function(p){return !isBac3ml(p.name);}):list;}
+
 function needsRecon(n){n=String(n||'').toLowerCase();return !isBac(n)&&!/testosterone|cypiomax|test blend|cyp\/|tablet|tesofensine/.test(n);}
 
 /* ---------- state ---------- */
@@ -139,6 +144,14 @@ function loadCatalog(){
     inv.forEach(function(r){im[String(r.id)]=r;});
     products=rows.filter(isSellable).map(function(p){var ir=p.inventory_id!=null?im[String(p.inventory_id)]:null;var v=ir?Number(ir.vials):0,st=ir?String(ir.status||'').toLowerCase():'';return {id:String(p.id),name:p.name,price:Number(p.sale),available:v,inStock:!!(ir&&!isNaN(v)&&v>0&&st!=='out'),cat:categorize(p.name)};});
     loaded=true;
+    if(bac10InStock(products)){
+      var ten=products.filter(function(p){return isBac10ml(p.name)&&p.inStock;})[0];
+      Object.keys(cart).forEach(function(id){
+        var line=cart[id], nm=(line&&line.name)||((productById(id)||{}).name);
+        if(ten&&isBac3ml(nm)){var q=line.qty;delete cart[id];setQtyQuiet(ten.id,Math.min(99,(cart[ten.id]?cart[ten.id].qty:0)+q));}
+      });
+    }
+    products=hideBackupBac(products);
     Object.keys(cart).forEach(function(id){var p=productById(id);if(!p)delete cart[id];else cart[id].price=p.price;});
     adjustStandardWater(); saveCart(); renderShop(); renderCart(); renderBar();
   }).catch(function(){failed=true;renderShop();renderCart();});
@@ -165,7 +178,9 @@ function setQty(id,n){
 }
 function addQty(id,d){var c=cart[id];setQty(id,(c?c.qty:0)+d);}
 function standardWater(){
-  return productByName('BAC Water - 10ml');
+  var ten=productByName('BAC Water - 10ml');
+  if(ten&&ten.inStock) return ten;
+  return productByName('BAC Water - 3ml');
 }
 function adjustStandardWater(){
   if(SLUG!=='gmahan'||!loaded) return;

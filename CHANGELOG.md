@@ -1,3 +1,9 @@
+## 2026-11-29 — BAC 10 mL is first choice on every client order screen (owner: hide the tiny 3 mL unless 10 mL is out)
+- Client-facing Shop / Order and the /product-line/ store now offer **BAC Water - 10ml** as the default size. **BAC Water - 3ml** is hidden unless 10 mL is out of stock, then it appears as the backup. 30 mL is unchanged.
+- Cause: 10 mL is priced at $4.99, and both catalogs hid anything under $5, so clients only saw the $5 3 mL vial. The $4.99 price is unchanged; 10 mL is now allowed through that filter, and `portal-stripe-checkout` accepts it for every client (not just mberto/gmahan) so card and Apple Pay still work.
+- Checkout still refuses a 3 mL line when 10 mL is in stock. Existing invoices and quotes, inventory counts, and the P/L are untouched. Vanessa's and Roman Terry's page files were not edited; they load the same shared shop script.
+- `bl-portal-shop.js?v=18→19`; client service-worker caches suffixed `-bac10first1129` (except the two pages above).
+
 ## 2026-11-29 — BioLinked health-check fixes (owner: "Fix all of them")
 - Peptide Index dedupe: mergeCheatSheet now skips appending a card when the same name is already listed in that category. Removes exactly the duplicate 5-Amino-1MQ (1 mg) card in Energy/NAD+: Index 118 → 117 entries, Energy/NAD+ 4 → 3, unique names stay 112. Cross-listings (GHK-Cu, MOTS-c, Thymalin, Thymagen) kept as deliberate.
 - Homepage: duplicate "Skip to content" link removed (site-wide .gold-skip from public-nav.js remains); "02 · Cheat Sheet" card retitled "Reference Figures" and step 2 now points to the Peptide Index, since /cheat-sheet is an intentional redirect to /index/ (kept — ~119 client pages link to it).

@@ -128,10 +128,24 @@ Deno.serve(async (req: Request) => {
       const cents = Math.round(Number(p.sale) * 100);
       const qty = quantities.get(Number(p.id)) || 0;
       const inventory = stockById.get(Number(p.inventory_id)) as { vials: number; status: string } | undefined;
-      if (!Number.isInteger(cents) || (cents < 500 && !((client === "mberto" || client === "gmahan") && /^BAC Water - 10ml$/i.test(p.name))) || banned(p.name) || !inventory || inventory.status === "out" || Number(inventory.vials) < qty)
+      const allowUnderMin = /^BAC Water - 10ml$/i.test(p.name);
+      if (!Number.isInteger(cents) || (cents < 500 && !allowUnderMin) || banned(p.name) || !inventory || inventory.status === "out" || Number(inventory.vials) < qty)
         return reply({ error: "item_unavailable", item: p.name }, 409, origin);
       items.push({ name: p.name, qty, price: cents / 100 });
       subtotalCents += cents * qty;
+    }
+    if (products.some((p: { name: string }) => /^BAC Water - 3ml$/i.test(p.name))) {
+      const tenRes = await fetch(SB + "/rest/v1/pl_products?select=id,name,inventory_id&name=eq." + encodeURIComponent("BAC Water - 10ml"), { headers: dbHeaders });
+      if (!tenRes.ok) throw new Error("product_lookup_failed");
+      const tenRows = await tenRes.json();
+      const tenInvId = tenRows[0] && tenRows[0].inventory_id;
+      if (tenInvId != null) {
+        const tenStockRes = await fetch(SB + "/rest/v1/inventory?select=id,vials,status&id=eq." + tenInvId, { headers: dbHeaders });
+        if (!tenStockRes.ok) throw new Error("stock_lookup_failed");
+        const tenStock = (await tenStockRes.json())[0];
+        if (tenStock && String(tenStock.status || "").toLowerCase() !== "out" && Number(tenStock.vials) > 0)
+          return reply({ error: "item_unavailable", item: "BAC Water - 3ml" }, 409, origin);
+      }
     }
     if (client === "gmahan" && (products.some((p: { name: string }) => /testosterone/i.test(p.name))
         || !items.some(i => /^BAC Water - 10ml$/i.test(i.name) && i.qty === 1))) {
