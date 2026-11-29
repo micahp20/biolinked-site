@@ -75,6 +75,19 @@ async function sendClientConfirmation(orderId: string, paid: boolean) {
   return emails.client?.ok ? "sent" : (row.email ? "failed" : "none");
 }
 
+function appendStripeShipping(params: URLSearchParams, prefix: string, fulfillment: Fulfillment) {
+  if (fulfillment.method !== "shipping") return;
+  const p = prefix ? prefix + "[shipping]" : "shipping";
+  const a = fulfillment.address;
+  params.set(p + "[name]", a.name);
+  params.set(p + "[address][line1]", a.line1);
+  if (a.line2) params.set(p + "[address][line2]", a.line2);
+  params.set(p + "[address][city]", a.city);
+  params.set(p + "[address][state]", a.state);
+  params.set(p + "[address][postal_code]", a.postal_code);
+  params.set(p + "[address][country]", "US");
+}
+
 Deno.serve(async (req: Request) => {
   const origin = req.headers.get("origin");
   if (req.method === "OPTIONS") return new Response(null, { headers: cors(origin) });
@@ -196,7 +209,7 @@ Deno.serve(async (req: Request) => {
       params.set("amount", String(charge));
       params.set("currency", "usd");
       params.append("payment_method_types[]", "card");
-      params.set("description", "BioLinked portal cart · " + client + " · includes 3% card fee");
+      params.set("description", "BioLinked Solutions");
       params.set("metadata[client]", client);
       params.set("metadata[order_id]", orderId);
       params.set("metadata[base_cents]", String(baseCents));
@@ -234,13 +247,13 @@ Deno.serve(async (req: Request) => {
     params.set("metadata[fee_cents]", String(feeCents));
     params.set("metadata[fulfillment]", fulfillment.method);
     if (email) params.set("customer_email", email);
-    params.set("payment_intent_data[description]", "BioLinked portal cart · " + client + " · includes 3% card fee");
+    params.set("payment_intent_data[description]", "BioLinked Solutions");
     appendStripeShipping(params, "payment_intent_data", fulfillment);
     // One generic line item only — never put product names, doses, or item lists in Stripe.
     params.set("line_items[0][quantity]", "1");
     params.set("line_items[0][price_data][currency]", "usd");
     params.set("line_items[0][price_data][unit_amount]", String(baseCents + feeCents));
-    params.set("line_items[0][price_data][product_data][name]", "BioLinked portal cart");
+    params.set("line_items[0][price_data][product_data][name]", "BioLinked Solutions");
     const session = await stripe("checkout/sessions", params);
     const order = await fetch(SB + "/rest/v1/site_orders", {
       method: "POST", headers: { ...dbHeaders, Prefer: "return=representation" },
