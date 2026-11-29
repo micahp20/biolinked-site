@@ -24,7 +24,7 @@ Rules (AGENTS.md "Invoice cycle selection" + "Standard quote and order charges")
 import json, pathlib, re, sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-LEGACY = ['dbarajas', 'lprice', 'eprice', 'jemery']
+LEGACY = ['dbarajas', 'eprice', 'jemery']
 NO_CARD = {'cassidy', 'cpauldino'}                         # never charged by card: left out of the config entirely
 OWN_CARD = {'bcrider', 'jbrown', 'ngillan', 'rgreen', 'jesse'}  # own Apple Pay sheet + QUOTES allowlist
 OWN_SHEET = ['dbarajas']                                   # single quote opens the page's own sheet
