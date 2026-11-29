@@ -1,3 +1,8 @@
+## 2026-11-29 (stripe generic, itemized email)
+
+- Stripe PaymentIntents, Checkout line items, metadata, and descriptions are generic only (client slug, order_id, amounts, source). Product names, doses, and item lists are not sent to Stripe. Stripe customer receipts are not requested (receipt_email off).
+- Itemized confirmation (items, quantities, totals, payment method, shipping address, order ID) is emailed by Resend to the client and a copy to admin@biolinkedsolutions.com for Shop/store, quote Pay now, and manual-pay orders.
+
 ## 2026-11-29 (stripe payment description)
 
 - PaymentIntent description and metadata now include the item list (name × qty) and ship-to address (or pickup) for Shop/store inline card, Stripe Checkout, and quote Pay now / Apple Pay, so Stripe's payment email to admin@ shows what was ordered.
