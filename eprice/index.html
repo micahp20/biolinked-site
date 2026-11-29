@@ -2310,7 +2310,14 @@ function schPaidMatch(itemName){
   }
   return best;
 }
-function schDefault(){ var o={}; for(var i=0;i<CMP.length;i++) o[CMP[i].n]=1; return o; }
+function schDefault(){
+  /* Notes & Tips start order: Cycle 4 at night (Epithalon, Pinealon, DSIP)
+     and Cycle 3 in the morning (HGH, Cortagen, FOXO4-DRI, Glutathione).
+     Selank, Cycle 2, and Cycle 1 stay off until added by hand. The day view
+     is not cycle-filtered, so a later add is not stripped. */
+  var on={"HGH · 40 IU":1,"Cortagen · 20 mg":1,"FOXO4-DRI · 10 mg":1,"Glutathione · 1500 mg":1,"DSIP · 10 mg":1,"Epithalon · 50 mg":1,"Pinealon · 10 mg":1};
+  var o={},i,n; for(i=0;i<CMP.length;i++){ n=CMP[i].n; if(on[n]) o[n]=1; } return o;
+}
 function schLoad(){
   try{
     var raw=localStorage.getItem(SCHKEY);
@@ -2375,8 +2382,8 @@ function cycHas(c,n){
   if(cycIsBase(c)) return true;
   var names=cycNames(c);
   if(n && names.indexOf(n)>=0) return true;
-  /* She paid for every cycle on this page. When the schedule filters by one
-     current cycle, compounds from the other current cycles still show. */
+  /* Kept for protocol-tab grouping. The day view does not use a current-cycle
+     filter; start order is schDefault, and manual adds stay visible. */
   if(n && cycIsCurrent(n)){
     for(var i=0;i<names.length;i++){ if(cycIsCurrent(names[i])) return true; }
   }
@@ -2405,9 +2412,9 @@ function cycList(){
 }
 var CYCS=[];
 function cycCurrent(){
-  var L=cycOn(); if(!L) return null;
-  for(var i=0;i<L.length;i++){ if(!L[i].future && !L[i].arch) return L[i].n; }
-  return L[0].n;
+  /* Do not limit the day view to one cycle. Start order is applied only
+     through schDefault (on/off). A compound added later must stay visible. */
+  return null;
 }
 function cycOn(){return (typeof CYCS!=='undefined'&&CYCS&&CYCS.length)?CYCS:null;}
 var CYCABOUT={"Cycle 1 · Sexual Health & Hormonal Balance":{"t":"Hormonal balance and sexual health: a steadier mood and a healthy sex drive while you are in what you think is perimenopause, alongside the testosterone cream and estrogen you already use.","s":"Kisspeptin-10 supports natural hormone signalling and libido. Oxytocin supports connection, intimacy and calm. PT-141 (bremelanotide) boosts desire and arousal.","w":"Kisspeptin-10 works upstream, on the brain signal that tells the body to make its own reproductive hormones, while Oxytocin works on mood and closeness and PT-141 works on desire in the brain. These are different roles, not stacked doses of one thing. They sit alongside the testosterone cream and estrogen you already use and do not replace them. Testosterone is left out of this cycle because the saved cycle lists it as male-only.","timingReference":"Kisspeptin-10 Mon/Wed/Fri PM, 500 mcg. Oxytocin and PT-141 only when needed, 30 to 60 minutes before activity or date night."},"Cycle 2 · Energy Optimizer":{"t":"Energy and drive: you told us you want to feel energized but don't have the drive to do anything right now. This cycle is aimed at steadier cellular energy, with an as-needed morning tablet for the days you need a lift.","s":"MOTS-c boosts energy and insulin sensitivity. SS-31 (elamipretide) supports mitochondrial energy. Armodafinil is the wakefulness and focus medicine.","w":"MOTS-c and SS-31 both concern cellular energy, from two different directions: MOTS-c as a fuel-use signal and SS-31 at the mitochondrial membrane. Armodafinil is a different kind of tool altogether: a wakefulness tablet you take only when you need a lift, in the morning. The two peptides are meant to be the steady, background part of the plan and the tablet the on-demand part.","timingReference":"MOTS-c Mon/Wed/Fri AM. SS-31 Mon–Fri AM. Armodafinil only when needed, AM only; half tablet for the first 5 to 10 doses; max 5 days in a row, then a 48-hour break."},"Cycle 3 · Longevity & Anti-Aging":{"t":"Healthy aging at 47: antioxidant support and overall well-being.","s":"Cortagen supports brain and nerve tissue. FOXO4-DRI clears senescent cells for healthy aging. Glutathione provides antioxidant and detox support.","w":"Cortagen concerns brain and nerve tissue. FOXO4-DRI is a different idea, studied for clearing worn-out aging cells, and Glutathione supports the body's antioxidant chemistry. HGH runs alongside every cycle as its own growth-hormone component.","timingReference":"HGH Monday through Friday in the morning, before food, year-round. Cortagen every morning until empty. FOXO4-DRI every other morning until empty. Glutathione Monday, Wednesday, and Friday in the morning."},"Cycle 4 · Sleep & Stress":{"t":"About 8 hours of sleep but quality 2 out of 5, with stress at 3 out of 5. This evening block aims at deeper, more restful sleep and a calmer wind-down.","s":"DSIP supports deep, restorative sleep. Epithalon supports healthy aging and sleep rhythm. Pinealon supports brain health and sleep. Selank calms stress while keeping you sharp.","w":"DSIP aims at deep sleep, Epithalon and Pinealon at the pineal gland and night-time rhythm, and N-Acetyl Selank Amidate at the stress side. The whole cycle is taken in the evening.","timingReference":"Epithalon and Pinealon every night for 20 days. DSIP only when needed, 1 to 3 hours before bed. N-Acetyl Selank only when needed; hold for later."}};
