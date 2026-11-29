@@ -142,6 +142,36 @@ function quoteItems(q: Quote, slug: string, quoteId: string) {
   }
   return { items, subtotal: Math.round((q.base / 100 - shipping) * 100) / 100, shipping, total: q.base / 100 };
 }
+
+function clip(s: string, n: number) {
+  const t = String(s || "").replace(/\s+/g, " ").trim();
+  return t.length <= n ? t : t.slice(0, Math.max(0, n - 1)) + "…";
+}
+function itemSummary(items: { name: string; qty: number }[], fulfillment: Fulfillment, shippingCents = 0) {
+  const parts = items.map((i) => `${i.name} ×${i.qty}`);
+  if (fulfillment.method === "pickup") parts.push("Pickup");
+  else if (shippingCents > 0) parts.push("Shipping ×1");
+  return parts.join(", ");
+}
+function shipSummary(fulfillment: Fulfillment) {
+  if (fulfillment.method === "pickup") return "Local pickup";
+  const a = fulfillment.address;
+  return [a.name, a.line1, a.line2, a.city, a.state, a.postal_code].filter(Boolean).join(", ");
+}
+/** Puts the item list and ship-to on the PaymentIntent (or payment_intent_data) so Stripe's payment email shows the order. */
+function applyStripeOrderText(params: URLSearchParams, prefix: string, opts: { who: string; items: { name: string; qty: number }[]; fulfillment: Fulfillment; shippingCents?: number }) {
+  const items = itemSummary(opts.items, opts.fulfillment, opts.shippingCents || 0);
+  const ship = shipSummary(opts.fulfillment);
+  const descKey = prefix ? prefix + "[description]" : "description";
+  const meta = (k: string) => prefix ? `${prefix}[metadata][${k}]` : `metadata[${k}]`;
+  let desc = `BioLinked · ${opts.who} · ${items}`;
+  if (ship) desc += opts.fulfillment.method === "pickup" ? " · " + ship : " · Ship to: " + ship;
+  desc += " · includes 3% card fee";
+  params.set(descKey, clip(desc, 1000));
+  params.set(meta("items"), clip(items, 500));
+  params.set(meta("ship_to"), clip(ship, 500));
+}
+
 function appendStripeShipping(params: URLSearchParams, fulfillment: Fulfillment, receiptEmail: string | null) {
   if (receiptEmail) params.set("receipt_email", receiptEmail);
   if (fulfillment.method !== "shipping") return;
@@ -282,7 +312,6 @@ Deno.serve(async (req: Request) => {
   params.set("amount", String(q.charge));
   params.set("currency", "usd");
   params.append("payment_method_types[]", "card");
-  params.set("description", `BioLinked – ${q.client} – ${q.label} incl. 3% card fee`);
   params.set("metadata[client]", slug);
   params.set("metadata[client_name]", q.client);
   params.set("metadata[quote]", quoteId);
@@ -291,6 +320,7 @@ Deno.serve(async (req: Request) => {
   params.set("metadata[card_fee]", (feeCents / 100).toFixed(2));
   params.set("metadata[source]", "applepay-button");
   params.set("metadata[fulfillment]", fulfillment.method);
+  applyStripeOrderText(params, "", { who: name + " (" + q.client + ")", items: priced.items, fulfillment, shippingCents: Math.round(priced.shipping * 100) });
   appendStripeShipping(params, fulfillment, email);
 
   const r = await fetch("https://api.stripe.com/v1/payment_intents", {

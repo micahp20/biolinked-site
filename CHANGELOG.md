@@ -1,3 +1,7 @@
+## 2026-11-29 (stripe payment description)
+
+- PaymentIntent description and metadata now include the item list (name × qty) and ship-to address (or pickup) for Shop/store inline card, Stripe Checkout, and quote Pay now / Apple Pay, so Stripe's payment email to admin@ shows what was ordered.
+
 ## 2026-11-29 (shipaddr own-sheet fix)
 
 - Quote Pay now shipping-address form now mounts on pages that are not in cart-config.json (own-sheet Pay now, e.g. bcrider, jbrown, rgreen). The form already existed for checkbox-cart clients.
