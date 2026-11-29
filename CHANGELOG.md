@@ -1,3 +1,7 @@
+## 2026-11-29 (card fee on confirmation emails)
+
+- Card and Apple Pay confirmation emails (client and admin@) now include a "Card fee (3%)" line and a "Total charged" line under the order total. Venmo, Cash App and Zelle emails are unchanged.
+
 ## 2026-11-29 (stripe generic, itemized email)
 
 - Stripe PaymentIntents, Checkout line items, metadata, and descriptions are generic only (client slug, order_id, amounts, source). Product names, doses, and item lists are not sent to Stripe. Stripe customer receipts are not requested (receipt_email off).
