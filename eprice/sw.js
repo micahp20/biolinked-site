@@ -1,6 +1,6 @@
 // BioLinked client protocol service worker — network-first so the protocol is
 // never stale. Scoped to /eprice/.
-const CACHE = 'eprice-no-phases-20261128-v1-card3-defs1128-cartcard1128-sched1129-paid1129';
+const CACHE = 'eprice-no-phases-20261128-v1-card3-defs1128-cartcard1128-sched1129-paid1129-labels1129';
 const ASSETS = [
   '/portal-extras.css?v=1',
   '/portal-extras.js?v=3',
