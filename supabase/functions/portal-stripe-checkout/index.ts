@@ -6,6 +6,7 @@ const STRIPE = Deno.env.get("STRIPE_SECRET_KEY") || "";
 const ORIGINS = ["https://biolinkedsolutions.com", "https://www.biolinkedsolutions.com"];
 const SHIPPING_CENTS = 999;
 const FROM = "BioLinked Solutions <admin@biolinkedsolutions.com>";
+const OWNER = "admin@biolinkedsolutions.com";
 const PICKUP = new Set(["mjohnson", "mberto", "gmahan"]);
 // Card + Apple Pay on every portal cart and on the /product-line/ store. Only NO_CARD clients are refused.
 const NO_CARD = new Set(["cassidy", "cpauldino"]);
@@ -61,37 +62,7 @@ function fulfillmentText(f: Fulfillment) {
   return "Ship to: " + [a.name, a.line1, a.line2, a.city, a.state, a.postal_code].filter(Boolean).join(", ");
 }
 
-function clip(s: string, n: number) {
-  const t = String(s || "").replace(/\s+/g, " ").trim();
-  return t.length <= n ? t : t.slice(0, Math.max(0, n - 1)) + "…";
-}
-function itemSummary(items: { name: string; qty: number }[], fulfillment: Fulfillment, shippingCents = 0) {
-  const parts = items.map((i) => `${i.name} ×${i.qty}`);
-  if (fulfillment.method === "pickup") parts.push("Pickup");
-  else if (shippingCents > 0) parts.push("Shipping ×1");
-  return parts.join(", ");
-}
-function shipSummary(fulfillment: Fulfillment) {
-  if (fulfillment.method === "pickup") return "Local pickup";
-  const a = fulfillment.address;
-  return [a.name, a.line1, a.line2, a.city, a.state, a.postal_code].filter(Boolean).join(", ");
-}
-/** Puts the item list and ship-to on the PaymentIntent (or payment_intent_data) so Stripe's payment email shows the order. */
-function applyStripeOrderText(params: URLSearchParams, prefix: string, opts: { who: string; items: { name: string; qty: number }[]; fulfillment: Fulfillment; shippingCents?: number }) {
-  const items = itemSummary(opts.items, opts.fulfillment, opts.shippingCents || 0);
-  const ship = shipSummary(opts.fulfillment);
-  const descKey = prefix ? prefix + "[description]" : "description";
-  const meta = (k: string) => prefix ? `${prefix}[metadata][${k}]` : `metadata[${k}]`;
-  let desc = `BioLinked · ${opts.who} · ${items}`;
-  if (ship) desc += opts.fulfillment.method === "pickup" ? " · " + ship : " · Ship to: " + ship;
-  desc += " · includes 3% card fee";
-  params.set(descKey, clip(desc, 1000));
-  params.set(meta("items"), clip(items, 500));
-  params.set(meta("ship_to"), clip(ship, 500));
-}
-
-function appendStripeShipping(params: URLSearchParams, prefix: string, fulfillment: Fulfillment, receiptEmail: string | null) {
-  if (receiptEmail) params.set(prefix ? prefix + "[receipt_email]" : "receipt_email", receiptEmail);
+function appendStripeShipping(params: URLSearchParams, prefix: string, fulfillment: Fulfillment) {
   if (fulfillment.method !== "shipping") return;
   const p = prefix ? prefix + "[shipping]" : "shipping";
   const a = fulfillment.address;
@@ -112,17 +83,26 @@ async function sendMail(k: string, to: string, subject: string, html: string) {
   const j = await r.json().catch(() => ({}));
   return r.ok ? { ok: true, id: j.id } : { ok: false, error: String(j.message || r.status).slice(0, 200) };
 }
-function clientEmailHtml(row: any, paid: boolean) {
+function orderTable(row: any) {
   const items = Array.isArray(row.items) ? row.items : [];
   const rows = items.map((i: any) => `<tr><td style="padding:6px 0;border-bottom:1px solid #eee">${esc(i.qty)} × ${esc(i.name)}</td><td align="right" style="padding:6px 0;border-bottom:1px solid #eee">${moneyDollars((+i.qty || 0) * (+i.price || 0))}</td></tr>`).join("");
   const shipping = Number(row.shipping || 0), total = Number(row.total || 0);
-  const table = `<table width="100%" style="border-collapse:collapse;font-size:14px">${rows}<tr><td style="padding:6px 0">${shipping ? "Shipping (2-Day UPS)" : "Local pickup"}</td><td align="right">${moneyDollars(shipping)}</td></tr><tr><td style="padding:8px 0"><b>Total</b></td><td align="right"><b>${moneyDollars(total)}</b></td></tr></table>`;
+  return `<table width="100%" style="border-collapse:collapse;font-size:14px">${rows}<tr><td style="padding:6px 0">${shipping ? "Shipping (2-Day UPS)" : "Local pickup"}</td><td align="right">${moneyDollars(shipping)}</td></tr><tr><td style="padding:8px 0"><b>Total</b></td><td align="right"><b>${moneyDollars(total)}</b></td></tr></table>`;
+}
+function clientEmailHtml(row: any, paid: boolean) {
   const f = row.emails?.fulfillment || (row.shipping_address ? { method: "shipping", address: row.shipping_address } : { method: "pickup" });
   const T = row.is_test ? "[TEST] " : "";
+  const total = Number(row.total || 0);
   const paidLine = paid
     ? `<p>Payment method: <b>Card / Apple Pay</b><br>Your payment of <b>${moneyDollars(total)}</b> was received.</p>`
     : `<p>Payment method: <b>${esc(row.payment_method)}</b></p>`;
-  return `<div style="font-family:Montserrat,Arial,sans-serif;color:#000;max-width:560px"><h2 style="font-family:Georgia,serif;color:#7A6530">${T}${paid ? "Your BioLinked payment was received" : "We received your order"}</h2><p>Hi ${esc(row.name)}, thanks for your order.</p>${table}<p>${esc(fulfillmentText(f))}</p>${paidLine}<p style="color:#4a4a44;font-size:12px;margin-top:18px">For research use only. Not medical advice.</p></div>`;
+  return `<div style="font-family:Montserrat,Arial,sans-serif;color:#000;max-width:560px"><h2 style="font-family:Georgia,serif;color:#7A6530">${T}${paid ? "Your BioLinked payment was received" : "We received your order"}</h2><p>Hi ${esc(row.name)}, thanks for your order.</p>${orderTable(row)}<p>${esc(fulfillmentText(f))}</p>${paidLine}<p>Order ID: ${esc(row.id)}</p><p style="color:#4a4a44;font-size:12px;margin-top:18px">For research use only. Not medical advice.</p></div>`;
+}
+function ownerEmailHtml(row: any, paid: boolean) {
+  const f = row.emails?.fulfillment || (row.shipping_address ? { method: "shipping", address: row.shipping_address } : { method: "pickup" });
+  const T = row.is_test ? "[TEST] " : "";
+  const method = paid ? "Card / Apple Pay" : String(row.payment_method || "");
+  return `<div style="font-family:Montserrat,Arial,sans-serif;color:#000;max-width:560px"><h2 style="font-family:Georgia,serif;color:#7A6530">${T}${paid ? "Paid order" : "New order"}</h2><p><b>${esc(row.name)}</b><br>Contact: ${esc(row.email || "")}<br>Payment: ${esc(method)}<br>Fulfillment: ${esc(fulfillmentText(f))}<br>Order ID: ${esc(row.id)}</p>${orderTable(row)}<p style="color:#4a4a44;font-size:12px;margin-top:18px">For research use only. Not medical advice.</p></div>`;
 }
 async function sendClientConfirmation(orderId: string, paid: boolean) {
   const res = await fetch(SB + "/rest/v1/site_orders?id=eq." + encodeURIComponent(orderId) + "&select=id,name,email,items,shipping,total,payment_method,is_test,shipping_address,emails&limit=1", { headers: dbHeaders });
@@ -130,14 +110,14 @@ async function sendClientConfirmation(orderId: string, paid: boolean) {
   const rows = await res.json();
   if (rows.length !== 1) return "failed";
   const row = rows[0];
-  if (row.emails?.client?.ok) return "sent";
-  if (!row.email) return "none";
-  const k = await resendKey();
   const emails = { ...(row.emails || {}) };
+  if (emails.client?.ok && emails.owner?.ok) return "sent";
+  const k = await resendKey();
   if (!k) emails.error = "no key";
   else {
     const T = row.is_test ? "[TEST] " : "";
-    emails.client = await sendMail(k, row.email, `${T}Your BioLinked order — ${moneyDollars(row.total)}`, clientEmailHtml(row, paid));
+    if (!emails.owner?.ok) emails.owner = await sendMail(k, OWNER, `${T}New BioLinked Order — ${moneyDollars(row.total)} — ${row.name} — ${row.id}`, ownerEmailHtml(row, paid));
+    if (!emails.client?.ok && row.email) emails.client = await sendMail(k, row.email, `${T}Your BioLinked order — ${moneyDollars(row.total)}`, clientEmailHtml(row, paid));
   }
   await fetch(SB + "/rest/v1/site_orders?id=eq." + encodeURIComponent(orderId), { method: "PATCH", headers: dbHeaders, body: JSON.stringify({ emails }) });
   return emails.client?.ok ? "sent" : (row.email ? "failed" : "none");
@@ -264,14 +244,14 @@ Deno.serve(async (req: Request) => {
       params.set("amount", String(charge));
       params.set("currency", "usd");
       params.append("payment_method_types[]", "card");
+      params.set("description", "BioLinked portal cart · " + client + " · includes 3% card fee");
       params.set("metadata[client]", client);
       params.set("metadata[order_id]", orderId);
       params.set("metadata[base_cents]", String(baseCents));
       params.set("metadata[fee_cents]", String(feeCents));
       params.set("metadata[source]", "portal-cart-inline");
       params.set("metadata[fulfillment]", fulfillment.method);
-      applyStripeOrderText(params, "", { who: name + " (" + client + ")", items, fulfillment, shippingCents });
-      appendStripeShipping(params, "", fulfillment, email);
+      appendStripeShipping(params, "", fulfillment);
       const pi = await stripe("payment_intents", params);
       const order = await fetch(SB + "/rest/v1/site_orders", {
         method: "POST", headers: { ...dbHeaders, Prefer: "return=representation" },
@@ -302,26 +282,13 @@ Deno.serve(async (req: Request) => {
     params.set("metadata[fee_cents]", String(feeCents));
     params.set("metadata[fulfillment]", fulfillment.method);
     if (email) params.set("customer_email", email);
-    applyStripeOrderText(params, "payment_intent_data", { who: name + " (" + client + ")", items, fulfillment, shippingCents });
-    params.set("metadata[items]", params.get("payment_intent_data[metadata][items]") || "");
-    params.set("metadata[ship_to]", params.get("payment_intent_data[metadata][ship_to]") || "");
-    appendStripeShipping(params, "payment_intent_data", fulfillment, email);
-    let index = 0;
-    for (const p of items) {
-      const k = index++;
-      params.set("line_items[" + k + "][quantity]", String(p.qty));
-      params.set("line_items[" + k + "][price_data][currency]", "usd");
-      params.set("line_items[" + k + "][price_data][unit_amount]", String(Math.round(p.price * 100)));
-      params.set("line_items[" + k + "][price_data][product_data][name]", p.name);
-    }
-    for (const [label, amount] of [["Shipping · UPS 2-Day", shippingCents], ["Card / Apple Pay fee (3%)", feeCents]] as const) {
-      if (!amount) continue;
-      const k = index++;
-      params.set("line_items[" + k + "][quantity]", "1");
-      params.set("line_items[" + k + "][price_data][currency]", "usd");
-      params.set("line_items[" + k + "][price_data][unit_amount]", String(amount));
-      params.set("line_items[" + k + "][price_data][product_data][name]", label);
-    }
+    params.set("payment_intent_data[description]", "BioLinked portal cart · " + client + " · includes 3% card fee");
+    appendStripeShipping(params, "payment_intent_data", fulfillment);
+    // One generic line item only — never put product names, doses, or item lists in Stripe.
+    params.set("line_items[0][quantity]", "1");
+    params.set("line_items[0][price_data][currency]", "usd");
+    params.set("line_items[0][price_data][unit_amount]", String(baseCents + feeCents));
+    params.set("line_items[0][price_data][product_data][name]", "BioLinked portal cart");
     const session = await stripe("checkout/sessions", params);
     const order = await fetch(SB + "/rest/v1/site_orders", {
       method: "POST", headers: { ...dbHeaders, Prefer: "return=representation" },
