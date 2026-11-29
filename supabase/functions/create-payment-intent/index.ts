@@ -120,6 +120,25 @@ function requireShipping(input: any, name: string): Fulfillment | null {
   const address = parseAddress(input?.address, name);
   return address ? { method: "shipping", address } : null;
 }
+function quoteItems(q: Quote, slug: string, quoteId: string) {
+  const c = CART_CLIENTS[slug];
+  let ids: string[];
+  if (quoteId.startsWith("cart:")) ids = quoteId.slice(5).split("+");
+  else if (/^cart-[1-9](?:-[1-9]){1,8}$/.test(quoteId)) ids = quoteId.slice(5).split("-").map((n) => `cycle-${n}`);
+  else ids = [quoteId];
+  const items: { name: string; qty: number; price: number }[] = [];
+  let shipping = 0;
+  if (c) {
+    const sel = ids.map((id) => c.quotes.find((x) => x.id === id)).filter(Boolean) as CartQuote[];
+    for (const row of sel) items.push({ name: row.label, qty: 1, price: row.merch / 100 });
+    if (sel.some((row) => row.bac)) items.push({ name: "BAC Water · 10 mL (one per order)", qty: 1, price: CART.standard_bac_cents / 100 });
+    if (sel.some((row) => row.ship)) shipping = CART.shipping_cents / 100;
+  } else {
+    items.push({ name: q.label, qty: 1, price: q.base / 100 });
+  }
+  return { items, subtotal: Math.round((q.base / 100 - shipping) * 100) / 100, shipping, total: q.base / 100 };
+}
+
 function appendStripeShipping(params: URLSearchParams, fulfillment: Fulfillment) {
   if (fulfillment.method !== "shipping") return;
   const a = fulfillment.address;
@@ -250,7 +269,7 @@ Deno.serve(async (req: Request) => {
   params.set("amount", String(q.charge));
   params.set("currency", "usd");
   params.append("payment_method_types[]", "card");
-  params.set("description", "BioLinked portal cart · " + slug + " · includes 3% card fee");
+  params.set("description", "BioLinked Solutions");
   params.set("metadata[client]", slug);
   params.set("metadata[order_id]", orderId);
   params.set("metadata[base_amount]", (q.base / 100).toFixed(2));
