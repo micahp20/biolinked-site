@@ -1,3 +1,8 @@
+## 2026-11-29 (shipaddr own-sheet fix)
+
+- Quote Pay now shipping-address form now mounts on pages that are not in cart-config.json (own-sheet Pay now, e.g. bcrider, jbrown, rgreen). The form already existed for checkbox-cart clients.
+- portal-extras.js?v=5. Vanessa and Roman Terry pages were not bumped.
+
 ## 2026-11-29 — Order confirmation email and shipping address at checkout (owner: collect address when shipping is selected, email what they ordered)
 - Every checkout that includes shipping now requires a shipping address (name, street, city, state, ZIP) before paying with card, Apple Pay, Venmo, Cash App or Zelle: the invoice/quote Pay now sheet, the in-portal Order/Shop cart, and the /product-line/ store. Pickup remains available only for the three existing pickup clients, and unchecking shipping hides the address fields.
 - Confirmation emails are sent automatically to the client (from BioLinked Solutions <admin@biolinkedsolutions.com> via the existing Resend hook already used by order-confirm). The email lists items, quantities, prices, shipping, total, payment method, and shipping address. Card / Apple Pay also set Stripe receipt_email and the Stripe shipping object. Manual Shop/store orders still copy Micah on the existing owner notification; new owner mail was not added for quote-cart or Stripe payments.
