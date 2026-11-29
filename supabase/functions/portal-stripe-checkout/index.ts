@@ -1,5 +1,6 @@
 // BioLinked portal cart Stripe Checkout. No browser-supplied prices are trusted.
 // Hosted Checkout supports cards and Apple Pay on eligible devices.
+import { clientEmailHtml, ownerEmailHtml, clientSubject, ownerSubject, fromSiteOrder } from "../_shared/order-email.ts";
 const SB = Deno.env.get("SUPABASE_URL") || "";
 const SR = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
 const STRIPE = Deno.env.get("STRIPE_SECRET_KEY") || "";
@@ -17,7 +18,6 @@ const cors = (origin: string | null) => ({
   "Access-Control-Allow-Methods": "POST, OPTIONS", "Vary": "Origin",
 });
 const money = (cents: number) => (cents / 100).toFixed(2);
-const moneyDollars = (n: number) => "$" + Number(n || 0).toFixed(2);
 const reply = (data: unknown, status: number, origin: string | null) =>
   new Response(JSON.stringify(data), { status, headers: { ...cors(origin), "Content-Type": "application/json" } });
 const safe = (s: unknown, max = 200) => String(s ?? "").trim().slice(0, max);
@@ -56,80 +56,6 @@ function validatedFulfillment(client: string, input: any, name: string): Fulfill
 function emailFrom(contact: string) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact) ? contact : null;
 }
-function fulfillmentText(f: Fulfillment) {
-  if (f.method === "pickup") return "Local pickup — no shipping fee";
-  const a = f.address;
-  return "Ship to: " + [a.name, a.line1, a.line2, a.city, a.state, a.postal_code].filter(Boolean).join(", ");
-}
-function shippingLine(fulfillment: Fulfillment, shipping: number) {
-  if (fulfillment.method === "pickup") return { label: "Local pickup", amount: 0 };
-  if (shipping > 0) return { label: "Shipping (2-Day UPS)", amount: shipping };
-  return { label: "Shipping included in quoted total", amount: 0 };
-}
-function resolveFulfillment(row: any): Fulfillment {
-  const f = row?.emails?.fulfillment;
-  if (f?.method === "pickup" || f?.method === "shipping") return f as Fulfillment;
-  if (row?.shipping_address) return { method: "shipping", address: row.shipping_address };
-  if (Number(row?.shipping || 0) > 0) return { method: "shipping", address: row?.shipping_address || { name: "", line1: "", city: "", state: "", postal_code: "" } };
-  return { method: "pickup" };
-}
-
-function appendStripeShipping(params: URLSearchParams, prefix: string, fulfillment: Fulfillment) {
-  if (fulfillment.method !== "shipping") return;
-  const p = prefix ? prefix + "[shipping]" : "shipping";
-  const a = fulfillment.address;
-  params.set(p + "[name]", a.name);
-  params.set(p + "[address][line1]", a.line1);
-  if (a.line2) params.set(p + "[address][line2]", a.line2);
-  params.set(p + "[address][city]", a.city);
-  params.set(p + "[address][state]", a.state);
-  params.set(p + "[address][postal_code]", a.postal_code);
-  params.set(p + "[address][country]", "US");
-}
-async function resendKey() {
-  const r = await fetch(SB + "/rest/v1/rpc/bl_resend_key", { method: "POST", headers: dbHeaders, body: "{}" });
-  return r.ok ? await r.json() : null;
-}
-async function sendMail(k: string, to: string, subject: string, html: string) {
-  const r = await fetch("https://api.resend.com/emails", { method: "POST", headers: { Authorization: "Bearer " + k, "Content-Type": "application/json" }, body: JSON.stringify({ from: FROM, to: [to], reply_to: "admin@biolinkedsolutions.com", subject, html }) });
-  const j = await r.json().catch(() => ({}));
-  return r.ok ? { ok: true, id: j.id } : { ok: false, error: String(j.message || r.status).slice(0, 200) };
-}
-function cardFeeAmount(total: number, stored?: unknown) {
-  const n = Number(stored);
-  if (Number.isFinite(n) && n > 0) return Math.round(n * 100) / 100;
-  return Math.round(Math.round(total * 100) * 0.03) / 100;
-}
-function chargedTotal(total: number, stored?: unknown) {
-  return Math.round((total + cardFeeAmount(total, stored)) * 100) / 100;
-}
-function cardFeeRows(total: number, stored?: unknown) {
-  const fee = cardFeeAmount(total, stored), charged = chargedTotal(total, stored);
-  return `<tr><td style="padding:6px 0">Card fee (3%)</td><td align="right">${moneyDollars(fee)}</td></tr><tr><td style="padding:8px 0"><b>Total charged</b></td><td align="right"><b>${moneyDollars(charged)}</b></td></tr>`;
-}
-function orderTable(row: any) {
-  const items = Array.isArray(row.items) ? row.items : [];
-  const rows = items.map((i: any) => `<tr><td style="padding:6px 0;border-bottom:1px solid #eee">${esc(i.qty)} × ${esc(i.name)}</td><td align="right" style="padding:6px 0;border-bottom:1px solid #eee">${moneyDollars((+i.qty || 0) * (+i.price || 0))}</td></tr>`).join("");
-  const f = resolveFulfillment(row);
-  const ship = shippingLine(f, Number(row.shipping || 0));
-  const total = Number(row.total || 0);
-  return `<table width="100%" style="border-collapse:collapse;font-size:14px">${rows}<tr><td style="padding:6px 0">${ship.label}</td><td align="right">${moneyDollars(ship.amount)}</td></tr><tr><td style="padding:8px 0"><b>Total</b></td><td align="right"><b>${moneyDollars(total)}</b></td></tr>${cardFeeRows(total, row.emails?.fee)}</table>`;
-}
-function clientEmailHtml(row: any, paid: boolean) {
-  const f = resolveFulfillment(row);
-  const T = row.is_test ? "[TEST] " : "";
-  const total = Number(row.total || 0);
-  const paidLine = paid
-    ? `<p>Payment method: <b>Card / Apple Pay</b><br>Your payment of <b>${moneyDollars(chargedTotal(total, row.emails?.fee))}</b> was received.</p>`
-    : `<p>Payment method: <b>${esc(row.payment_method)}</b></p>`;
-  return `<div style="font-family:Montserrat,Arial,sans-serif;color:#000;max-width:560px"><h2 style="font-family:Georgia,serif;color:#7A6530">${T}${paid ? "Your BioLinked payment was received" : "We received your order"}</h2><p>Hi ${esc(row.name)}, thanks for your order.</p>${orderTable(row)}<p>${esc(fulfillmentText(f))}</p>${paidLine}<p>Order ID: ${esc(row.id)}</p><p style="color:#4a4a44;font-size:12px;margin-top:18px">For research use only. Not medical advice.</p></div>`;
-}
-function ownerEmailHtml(row: any, paid: boolean) {
-  const f = resolveFulfillment(row);
-  const T = row.is_test ? "[TEST] " : "";
-  const method = paid ? "Card / Apple Pay" : String(row.payment_method || "");
-  return `<div style="font-family:Montserrat,Arial,sans-serif;color:#000;max-width:560px"><h2 style="font-family:Georgia,serif;color:#7A6530">${T}${paid ? "Paid order" : "New order"}</h2><p><b>${esc(row.name)}</b><br>Contact: ${esc(row.email || "")}<br>Payment: ${esc(method)}<br>Fulfillment: ${esc(fulfillmentText(f))}<br>Order ID: ${esc(row.id)}</p>${orderTable(row)}<p style="color:#4a4a44;font-size:12px;margin-top:18px">For research use only. Not medical advice.</p></div>`;
-}
 async function sendClientConfirmation(orderId: string, paid: boolean) {
   const res = await fetch(SB + "/rest/v1/site_orders?id=eq." + encodeURIComponent(orderId) + "&select=id,name,email,items,shipping,total,payment_method,is_test,shipping_address,emails&limit=1", { headers: dbHeaders });
   if (!res.ok) return "failed";
@@ -141,9 +67,9 @@ async function sendClientConfirmation(orderId: string, paid: boolean) {
   const k = await resendKey();
   if (!k) emails.error = "no key";
   else {
-    const T = row.is_test ? "[TEST] " : "";
-    if (!emails.owner?.ok) emails.owner = await sendMail(k, OWNER, `${T}New BioLinked Order — ${moneyDollars(row.total)} — ${row.name} — ${row.id}`, ownerEmailHtml(row, paid));
-    if (!emails.client?.ok && row.email) emails.client = await sendMail(k, row.email, `${T}Your BioLinked order — ${moneyDollars(row.total)}`, clientEmailHtml(row, paid));
+    const mail = fromSiteOrder(row, paid);
+    if (!emails.owner?.ok) emails.owner = await sendMail(k, OWNER, ownerSubject(mail), ownerEmailHtml(mail));
+    if (!emails.client?.ok && row.email) emails.client = await sendMail(k, row.email, clientSubject(mail), clientEmailHtml(mail));
   }
   await fetch(SB + "/rest/v1/site_orders?id=eq." + encodeURIComponent(orderId), { method: "PATCH", headers: dbHeaders, body: JSON.stringify({ emails }) });
   return emails.client?.ok ? "sent" : (row.email ? "failed" : "none");
