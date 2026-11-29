@@ -40,9 +40,15 @@ function fulfillmentText(f: Fulfillment) {
   const a = f.address;
   return "Ship to: " + [a.name, a.line1, a.line2, a.city, a.state, a.postal_code].filter(Boolean).join(", ");
 }
-function itemsTable(items: { name: string; qty: number; price: number }[], shipping: number, total: number) {
+function shippingLine(fulfillment: Fulfillment, shipping: number) {
+  if (fulfillment.method === "pickup") return { label: "Local pickup", amount: 0 };
+  if (shipping > 0) return { label: "Shipping (2-Day UPS)", amount: shipping };
+  return { label: "Shipping included in quoted total", amount: 0 };
+}
+function itemsTable(items: { name: string; qty: number; price: number }[], fulfillment: Fulfillment, shipping: number, total: number) {
   const rows = items.map((i) => `<tr><td style="padding:6px 0;border-bottom:1px solid #eee">${i.qty} × ${esc(i.name)}</td><td align="right" style="padding:6px 0;border-bottom:1px solid #eee">${money(i.qty * i.price)}</td></tr>`).join("");
-  return `<table width="100%" style="border-collapse:collapse;font-size:14px">${rows}<tr><td style="padding:6px 0">${shipping ? "Shipping (2-Day UPS)" : "Local pickup"}</td><td align="right">${money(shipping)}</td></tr><tr><td style="padding:8px 0"><b>Total</b></td><td align="right"><b>${money(total)}</b></td></tr></table>`;
+  const ship = shippingLine(fulfillment, shipping);
+  return `<table width="100%" style="border-collapse:collapse;font-size:14px">${rows}<tr><td style="padding:6px 0">${ship.label}</td><td align="right">${money(ship.amount)}</td></tr><tr><td style="padding:8px 0"><b>Total</b></td><td align="right"><b>${money(total)}</b></td></tr></table>`;
 }
 const wrap = (h: string) => `<div style="font-family:Montserrat,Arial,sans-serif;color:#000;max-width:560px">${h}<p style="color:#4a4a44;font-size:12px;margin-top:18px">For research use only. Not medical advice.</p></div>`;
 async function key() { const r = await fetch(`${SB}/rest/v1/rpc/bl_resend_key`, { method: "POST", headers: H, body: "{}" }); return r.ok ? await r.json() : null; }
@@ -71,7 +77,7 @@ Deno.serve(async (req) => {
   if (!ins.ok) return out({ error: "save failed" }, 500);
   const row = (await ins.json())[0];
   const T = test ? "[TEST] " : "";
-  const table = itemsTable(items, shipping, total);
+  const table = itemsTable(items, fulfillment, shipping, total);
   const shipLine = fulfillmentText(fulfillment);
   const k = await key(); const emails: Record<string, unknown> = {};
   if (!k) emails.error = "no key";
