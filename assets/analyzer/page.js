@@ -256,13 +256,13 @@
     return lines.join('\n');
   }
 
-  window.bwExplain = async function () {
-    if (!$('ai-consent') || !$('ai-consent').checked) { toast('Consent is required before an explanation is sent'); return; }
-    var payload = E.buildExplainPayload('blood', summaryText());
-    var out = $('ai-out');
-    if (!payload.ok) { out.textContent = payload.reason; out.style.display = 'block'; return; }
-    out.textContent = 'Writing the explanation…';
-    out.style.display = 'block';
+  async function explainSummary(summary, box, consent) {
+    if (!consent || !consent.checked) { toast('Consent is required before an explanation is sent'); return; }
+    var payload = E.buildExplainPayload('explain', summary);
+    if (!box) return;
+    if (!payload.ok) { box.textContent = payload.reason; box.style.display = 'block'; return; }
+    box.textContent = 'Writing the explanation…';
+    box.style.display = 'block';
     var ctrl = new AbortController();
     var timer = setTimeout(function () { ctrl.abort(); }, 45000);
     try {
@@ -276,12 +276,33 @@
       if (!resp.ok || !data.content) throw new Error((data.error && data.error.message) || 'The service did not return an explanation');
       var text = data.content.filter(function (b) { return b.type === 'text'; }).map(function (b) { return b.text; }).join('\n');
       if (!text) throw new Error('empty explanation');
-      out.innerHTML = E.renderSafe(text);
+      box.innerHTML = E.renderSafe(text);
     } catch (err) {
-      out.textContent = E.aiFailureMessage(err);
+      box.textContent = E.aiFailureMessage(err);
     } finally {
       clearTimeout(timer);
     }
+  }
+
+  window.bwExplain = function () { explainSummary(summaryText(), $('ai-out'), $('ai-consent')); };
+
+  function dnaSummary() {
+    if (!state.dna) return '';
+    var d = state.dna;
+    var lines = [d.found + ' of ' + d.total + ' markers called.'];
+    if (d.apoe) lines.push(d.apoe.called ? 'APOE ' + d.apoe.type + '. ' + d.apoe.text : d.apoe.text);
+    d.rows.filter(function (r) { return r.call && (r.call.level === 'notable' || r.call.level === 'pharmacogene'); }).forEach(function (r) {
+      lines.push((r.gene || '') + ' ' + r.rsid + ' ' + (r.geno || '') + ' ' + r.call.title);
+    });
+    lines.push('Do not recommend a compound or a dose.');
+    return lines.join('\n');
+  }
+
+  window.dnaExplain = function () { explainSummary(dnaSummary(), $('dna-ai'), $('dna-consent')); };
+  window.comboExplain = function () {
+    var lines = [summaryText(), dnaSummary()];
+    if (state.combo) state.combo.sections.forEach(function (s) { lines.push(s.title + ': ' + s.relation); });
+    explainSummary(lines.join('\n'), $('combo-ai'), $('combo-consent'));
   };
 
   function downloadPdf(name, bytes) {
@@ -478,6 +499,9 @@
       html += '</div></details>';
     });
     html += '<p class="note-line">Pharmacogene notes are for the person who prescribes a drug. This page does not give a dose and does not recommend a compound from a genotype.</p>';
+    html += '<label class="consent"><input type="checkbox" id="dna-consent"><span>I agree to send this short genetic summary, not the raw file, for an explanation.</span></label>';
+    html += '<button class="ai-protocol-btn" type="button" onclick="dnaExplain()">Explain these findings</button>';
+    html += '<div id="dna-ai" class="ai-output"></div>';
     html += '<button class="download-btn" style="display:flex" type="button" onclick="dnaPrint()">Download DNA PDF</button>';
     col.innerHTML = html;
   }
@@ -540,6 +564,9 @@
     html += '<div class="card"><div class="card-body"><h2 class="score-name">Questions for a clinician</h2><ul>';
     combo.clinician.forEach(function (q) { html += '<li>' + esc(q) + '</li>'; });
     html += '</ul><p class="note-line">Lifestyle notes that already have broad support, such as activity, sleep, and a dietary pattern a clinician agrees with, are not a personal prescription. This page does not select peptides or doses from DNA or from an abnormal lab.</p></div></div>';
+    html += '<label class="consent"><input type="checkbox" id="combo-consent"><span>I agree to send this combined summary, not the raw files, for an explanation.</span></label>';
+    html += '<button class="ai-protocol-btn" type="button" onclick="comboExplain()">Explain this comparison</button>';
+    html += '<div id="combo-ai" class="ai-output"></div>';
     html += '<button class="download-btn" style="display:flex" type="button" onclick="comboPrint()">Download combined PDF</button>';
     col.innerHTML = html;
     state.combo = combo;
