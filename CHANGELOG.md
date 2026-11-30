@@ -1,3 +1,7 @@
+## 2026-11-30 (DNA citations)
+
+- Twenty genetic findings now show a PubMed number whose title was checked against that variant. Variants without a confirmed paper still show the finding and the limitation, with no citation rather than a wrong one.
+
 ## 2026-11-30 (analyzer history and PDF lines)
 
 - A saved draw on this device is compared marker by marker with the current result. An identical save is not treated as a change.

@@ -47,7 +47,7 @@
         AG: g('moderate', 'One G', 'One copy of A2756G.'),
         GG: g('moderate', 'Two copies of G', 'Two copies of A2756G.')
       } },
-    { rsid: 'rs4680', gene: 'COMT', name: 'Val158Met', pathway: 'cognitive', evidence: 'established', pmid: '',
+    { rsid: 'rs4680', gene: 'COMT', name: 'Val158Met', pathway: 'cognitive', evidence: 'established', pmid: '8807664',
       alleles: ['A', 'G'],
       limitation: 'G is valine (faster breakdown of dopamine and related chemicals) and A is methionine (slower). Neither is a disorder.',
       calls: {
@@ -183,7 +183,7 @@
         CG: g('moderate', 'Pro/Ala', 'One alanine.'),
         GG: g('moderate', 'Ala/Ala', 'Two copies of alanine.')
       } },
-    { rsid: 'rs5219', gene: 'KCNJ11', name: 'E23K', pathway: 'metabolic', evidence: 'moderate', pmid: '',
+    { rsid: 'rs5219', gene: 'KCNJ11', name: 'E23K', pathway: 'metabolic', evidence: 'moderate', pmid: '35305868',
       alleles: ['A', 'G'],
       limitation: 'A is lysine. It has a small association with type 2 diabetes. Glucose is the measurement.',
       calls: {
@@ -215,7 +215,7 @@
         CT: g('moderate', 'Pro/Leu', 'One leucine.'),
         TT: g('moderate', 'Leu/Leu', 'Two copies of leucine.')
       } },
-    { rsid: 'rs662799', gene: 'APOA5', name: '−1131T>C', pathway: 'cardiovascular', evidence: 'moderate', pmid: '',
+    { rsid: 'rs662799', gene: 'APOA5', name: '−1131T>C', pathway: 'cardiovascular', evidence: 'moderate', pmid: '12615678',
       alleles: ['C', 'T'],
       limitation: 'C is associated with higher triglycerides. A fasting triglyceride measurement is the result that matters.',
       calls: {
@@ -223,7 +223,7 @@
         CT: g('moderate', 'One C', 'One copy.'),
         CC: g('notable', 'Two copies of C', 'Two copies.')
       } },
-    { rsid: 'rs328', gene: 'LPL', name: 'S447X', pathway: 'cardiovascular', evidence: 'moderate', pmid: '',
+    { rsid: 'rs328', gene: 'LPL', name: 'S447X', pathway: 'cardiovascular', evidence: 'moderate', pmid: '16574898',
       alleles: ['C', 'G'],
       limitation: 'G creates a slightly shorter lipase protein and is associated with lower triglycerides in many studies.',
       calls: {
@@ -255,7 +255,7 @@
         CT: g('informational', 'One T', 'One copy. The evidence is preliminary.'),
         TT: g('informational', 'Two copies of T', 'Two copies. The evidence is preliminary.')
       } },
-    { rsid: 'rs601338', gene: 'FUT2', name: 'Secretor', pathway: 'nutrients', evidence: 'moderate', pmid: '',
+    { rsid: 'rs601338', gene: 'FUT2', name: 'Secretor', pathway: 'nutrients', evidence: 'moderate', pmid: '18776911',
       alleles: ['A', 'G'],
       limitation: 'A is a stop codon (non-secretor). Non-secretors have had lower B12 in several studies. A B12 level answers the practical question.',
       calls: {
@@ -295,7 +295,7 @@
         CT: g('informational', 'One T', 'One copy.'),
         TT: g('informational', 'Two copies of T', 'Two copies.')
       } },
-    { rsid: 'rs174537', gene: 'FADS1', name: 'Fatty-acid conversion', pathway: 'nutrients', evidence: 'preliminary', pmid: '',
+    { rsid: 'rs174537', gene: 'FADS1', name: 'Fatty-acid conversion', pathway: 'nutrients', evidence: 'preliminary', pmid: '42808684',
       alleles: ['G', 'T'],
       limitation: 'G has been associated with higher arachidonic acid and more conversion of plant omega-3 fats. An omega-3 index is the blood measurement.',
       calls: {
@@ -311,7 +311,7 @@
         AG: g('moderate', 'One A', 'One copy.'),
         AA: g('moderate', 'Two copies of A', 'Two copies.')
       } },
-    { rsid: 'rs4880', gene: 'SOD2', name: 'Val16Ala', pathway: 'mitochondria', evidence: 'preliminary', pmid: '',
+    { rsid: 'rs4880', gene: 'SOD2', name: 'Val16Ala', pathway: 'mitochondria', evidence: 'preliminary', pmid: '38522064',
       alleles: ['A', 'G'],
       limitation: 'On the plus strand, G is valine and A is alanine. Papers disagree about which form has more enzyme activity, so no risk call is made.',
       calls: {
@@ -319,7 +319,7 @@
         AG: g('informational', 'Val/Ala', 'One of each. Reported without a risk label.'),
         AA: g('informational', 'Ala/Ala', 'Two copies of alanine. Reported without a risk label.')
       } },
-    { rsid: 'rs1050450', gene: 'GPX1', name: 'Pro198Leu', pathway: 'mitochondria', evidence: 'preliminary', pmid: '',
+    { rsid: 'rs1050450', gene: 'GPX1', name: 'Pro198Leu', pathway: 'mitochondria', evidence: 'preliminary', pmid: '20306294',
       alleles: ['C', 'T'],
       limitation: 'T is leucine. Some studies found lower glutathione-peroxidase activity. Results have not been consistent.',
       calls: {
@@ -327,7 +327,7 @@
         CT: g('informational', 'Pro/Leu', 'One leucine.'),
         TT: g('informational', 'Leu/Leu', 'Two copies of leucine.')
       } },
-    { rsid: 'rs1695', gene: 'GSTP1', name: 'Ile105Val', pathway: 'mitochondria', evidence: 'preliminary', pmid: '',
+    { rsid: 'rs1695', gene: 'GSTP1', name: 'Ile105Val', pathway: 'mitochondria', evidence: 'preliminary', pmid: '38428950',
       alleles: ['A', 'G'],
       limitation: 'G is valine. Studies of detoxification and cancer risk have been inconsistent, so this is reported without a risk label.',
       calls: {
@@ -351,7 +351,7 @@
         CT: g('informational', 'One T', 'One copy. Evidence is preliminary.'),
         TT: g('informational', 'Two copies of T', 'Two copies. Evidence is preliminary.')
       } },
-    { rsid: 'rs1800012', gene: 'COL1A1', name: 'Sp1 site', pathway: 'exercise', evidence: 'preliminary', pmid: '',
+    { rsid: 'rs1800012', gene: 'COL1A1', name: 'Sp1 site', pathway: 'exercise', evidence: 'preliminary', pmid: '11285309',
       alleles: ['G', 'T'],
       limitation: 'T at this Sp1 site has been studied in bone density. Findings depend on the population and on age. This is not a fracture diagnosis.',
       calls: {
@@ -367,7 +367,7 @@
         AC: g('moderate', 'One *1F', 'Intermediate in the caffeine studies.'),
         CC: g('typical', 'Slower form', 'The form associated with slower caffeine metabolism in those studies.')
       } },
-    { rsid: 'rs5751876', gene: 'ADORA2A', name: 'Caffeine and anxiety', pathway: 'sleep', evidence: 'preliminary', pmid: '',
+    { rsid: 'rs5751876', gene: 'ADORA2A', name: 'Caffeine and anxiety', pathway: 'sleep', evidence: 'preliminary', pmid: '22940476',
       alleles: ['C', 'T'],
       limitation: 'Some small studies linked T with more anxiety after caffeine. The finding is not strong enough to set a caffeine limit.',
       calls: {
@@ -383,7 +383,7 @@
         AG: g('notable', '*1/*2', 'One less-active copy. Many people with this genotype flush after alcohol.'),
         AA: g('notable', '*2/*2', 'Both copies are the less-active form. Alcohol tolerance is typically very low.')
       } },
-    { rsid: 'rs1229984', gene: 'ADH1B', name: 'Alcohol metabolism', pathway: 'metabolic', evidence: 'established', pmid: '',
+    { rsid: 'rs1229984', gene: 'ADH1B', name: 'Alcohol metabolism', pathway: 'metabolic', evidence: 'established', pmid: '21497796',
       alleles: ['A', 'G'],
       limitation: 'A is histidine, a faster alcohol dehydrogenase. It is associated with flushing and with lower rates of heavy drinking in several populations.',
       calls: {
@@ -399,7 +399,7 @@
         AG: g('typical', 'One persistence allele', 'Usually enough for adult lactase in the European studies.'),
         GG: g('moderate', 'Non-persistence genotype', 'No copy of this persistence allele. Many adults with GG digest lactose less well. Other genetic forms of persistence are not tested here.')
       } },
-    { rsid: 'rs1800795', gene: 'IL6', name: '−174G>C', pathway: 'inflammation', evidence: 'preliminary', pmid: '',
+    { rsid: 'rs1800795', gene: 'IL6', name: '−174G>C', pathway: 'inflammation', evidence: 'preliminary', pmid: '9769329',
       alleles: ['C', 'G'],
       limitation: 'Studies of which allele raises IL-6 disagree, so no risk call is made.',
       calls: {
@@ -407,7 +407,7 @@
         CG: g('informational', 'C/G', 'Reported without a risk label.'),
         CC: g('informational', 'C/C', 'Reported without a risk label.')
       } },
-    { rsid: 'rs1800629', gene: 'TNF', name: '−308G>A', pathway: 'inflammation', evidence: 'moderate', pmid: '',
+    { rsid: 'rs1800629', gene: 'TNF', name: '−308G>A', pathway: 'inflammation', evidence: 'moderate', pmid: '19242354',
       alleles: ['A', 'G'],
       limitation: 'A has raised TNF transcription in cell studies. Disease associations are inconsistent. This is not an inflammation diagnosis. CRP is the blood marker.',
       calls: {
@@ -415,7 +415,7 @@
         AG: g('moderate', 'One A', 'One copy.'),
         AA: g('moderate', 'Two copies of A', 'Two copies. This genotype is uncommon.')
       } },
-    { rsid: 'rs1143634', gene: 'IL1B', name: '+3954', pathway: 'inflammation', evidence: 'preliminary', pmid: '',
+    { rsid: 'rs1143634', gene: 'IL1B', name: '+3954', pathway: 'inflammation', evidence: 'preliminary', pmid: '24465880',
       alleles: ['C', 'T'],
       limitation: 'T has been associated with higher IL-1β production in some laboratory studies. Clinical associations are mixed.',
       calls: {
@@ -423,7 +423,7 @@
         CT: g('informational', 'One T', 'One copy.'),
         TT: g('informational', 'Two copies of T', 'Two copies.')
       } },
-    { rsid: 'rs1800896', gene: 'IL10', name: '−1082A>G', pathway: 'inflammation', evidence: 'preliminary', pmid: '',
+    { rsid: 'rs1800896', gene: 'IL10', name: '−1082A>G', pathway: 'inflammation', evidence: 'preliminary', pmid: '33402922',
       alleles: ['A', 'G'],
       limitation: 'Studies of IL-10 production at this site are mixed, so no risk call is made.',
       calls: {
@@ -447,7 +447,7 @@
         AG: g('pharmacogene', 'One *3', 'One loss-of-function copy.'),
         AA: g('pharmacogene', 'Two *3 copies', 'Two loss-of-function copies.')
       } },
-    { rsid: 'rs12248560', gene: 'CYP2C19', name: '*17', pathway: 'pharmacogenomics', evidence: 'pharmacogene', pmid: '',
+    { rsid: 'rs12248560', gene: 'CYP2C19', name: '*17', pathway: 'pharmacogenomics', evidence: 'pharmacogene', pmid: '16413245',
       pharmacogene: 'CYP2C19', alleles: ['C', 'T'],
       limitation: 'T is the *17 increased-function allele. CPIC uses it with *2 and *3. This report does not state a drug dose.',
       calls: {
@@ -463,7 +463,7 @@
         CT: g('pharmacogene', 'One *2', 'One decreased-function copy.'),
         TT: g('pharmacogene', 'Two *2 copies', 'Two decreased-function copies.')
       } },
-    { rsid: 'rs1057910', gene: 'CYP2C9', name: '*3', pathway: 'pharmacogenomics', evidence: 'pharmacogene', pmid: '',
+    { rsid: 'rs1057910', gene: 'CYP2C9', name: '*3', pathway: 'pharmacogenomics', evidence: 'pharmacogene', pmid: '9352571',
       pharmacogene: 'CYP2C9', alleles: ['A', 'C'],
       limitation: 'C is CYP2C9*3, a stronger decreased-function allele than *2. This report does not calculate a dose.',
       calls: {
@@ -495,7 +495,7 @@
         CT: g('pharmacogene', 'One *3', 'One copy.'),
         TT: g('pharmacogene', 'Two *3 copies', 'Two copies.')
       } },
-    { rsid: 'rs3918290', gene: 'DPYD', name: '*2A', pathway: 'pharmacogenomics', evidence: 'pharmacogene', pmid: '',
+    { rsid: 'rs3918290', gene: 'DPYD', name: '*2A', pathway: 'pharmacogenomics', evidence: 'pharmacogene', pmid: '23930673',
       pharmacogene: 'DPYD', alleles: ['A', 'G'],
       limitation: 'A is the *2A no-function allele, relevant to fluoropyrimidine chemotherapy. Do not change a cancer medicine from this report. Other DPYD alleles are not tested here.',
       calls: {
@@ -623,7 +623,7 @@
         CG: g('informational', 'Gln/Glu', 'Reported without a recommendation.'),
         GG: g('informational', 'Glu/Glu', 'Reported without a recommendation.')
       } },
-    { rsid: 'rs662', gene: 'PON1', name: 'Q192R', pathway: 'cardiovascular', evidence: 'preliminary', pmid: '',
+    { rsid: 'rs662', gene: 'PON1', name: 'Q192R', pathway: 'cardiovascular', evidence: 'preliminary', pmid: '37148265',
       alleles: ['A', 'G'],
       limitation: 'A is glutamine and G is arginine. Studies of heart disease at this site have not agreed, so no risk call is made.',
       calls: {
