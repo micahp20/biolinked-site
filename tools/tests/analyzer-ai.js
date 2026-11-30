@@ -22,7 +22,8 @@ const puppeteer = require('/tmp/pptr/node_modules/puppeteer-core');
     return box && box.textContent.indexOf('did not come back') >= 0;
   }, { timeout: 8000 });
   const still = await page.evaluate(function () {
-    return document.body.innerText.indexOf('Potassium') >= 0 && document.body.innerText.indexOf('Where your information goes') >= 0;
+    var note = document.getElementById('azPrivacy');
+    return document.body.innerText.indexOf('Potassium') >= 0 && document.body.innerText.indexOf('Your privacy') >= 0 && note && !note.open && note.textContent.indexOf('not a HIPAA service') >= 0;
   });
   if (!still) throw new Error('score or privacy notice disappeared after the AI failure');
   console.log('PASS AI failure keeps the calculated result and the privacy notice');

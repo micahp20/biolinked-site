@@ -1,3 +1,7 @@
+## 2026-11-30 (privacy chip)
+
+- The analyzer no longer opens with a block of privacy text above the hero. A “Your privacy” lock chip beside the upload and the explanation consent opens the same disclosure, closed until asked. The consent checkbox stays next to Explain.
+
 ## 2026-11-30 (DNA citations and star alleles)
 
 - The seven genetic findings that had no paper now cite a PubMed record whose title or abstract names that variant. Ten array SNPs were added only where the plus-strand base matches dbSNP and a paper: CYP3A5*3, CYP2B6 516G>T, CYP2D6*4 and *41, CYP3A4*22, TPMT*3B and *3C, DPYD 2846A>T, ABCG2 Q141K, and OPRM1 A118G. CYP2D6, CYP2C9, CYP3A5, and TPMT summaries tell a prescriber what was read and say they are not a dose. Alleles that could not be checked, including CYP2D6*10, TPMT*2, and CYP2C19*4, were left out.
