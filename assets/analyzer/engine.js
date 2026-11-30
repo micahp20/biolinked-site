@@ -308,24 +308,31 @@
       .trim();
   }
 
-  function findMarker(line) {
+  var SHORT_ALIAS = { inr: 1, tsh: 1, alt: 1, ast: 1, ggt: 1, ck: 1, ldh: 1, bun: 1, psa: 1, crp: 1, rdw: 1, mcv: 1, mch: 1, plt: 1, wbc: 1, rbc: 1, hgb: 1, hct: 1 };
+
+  function findMarkers(line) {
     var lower = normLine(line);
-    var best = null;
-    var bestLen = 0;
-    var bestAlias = '';
+    var hits = [];
     catalog().MARKERS.forEach(function (m) {
       m.aliases.forEach(function (a) {
         var alias = normLine(a);
-        if (alias.length < 3 && alias !== 'inr' && alias !== 'tsh' && alias !== 'alt' && alias !== 'ast' && alias !== 'ggt' && alias !== 'ck' && alias !== 'ldh' && alias !== 'bun' && alias !== 'psa' && alias !== 'crp' && alias !== 'rdw' && alias !== 'mcv' && alias !== 'mch' && alias !== 'plt' && alias !== 'wbc' && alias !== 'rbc' && alias !== 'hgb' && alias !== 'hct') return;
-        var re = new RegExp('(^|[^a-z0-9])' + alias.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '([^a-z0-9]|$)', 'i');
-        if (re.test(lower) && alias.length > bestLen) {
-          best = m;
-          bestLen = alias.length;
-          bestAlias = alias;
+        if (alias.length < 3 && !SHORT_ALIAS[alias]) return;
+        var re = new RegExp('(^|[^a-z0-9])' + alias.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?=[^a-z0-9]|$)', 'ig');
+        var match;
+        while ((match = re.exec(lower))) {
+          hits.push({ marker: m, alias: alias, index: match.index + match[1].length, line: lower });
+          if (match.index === re.lastIndex) re.lastIndex++;
         }
       });
     });
-    return best ? { marker: best, alias: bestAlias, line: lower } : null;
+    hits.sort(function (a, b) { return a.index - b.index || b.alias.length - a.alias.length; });
+    var kept = [];
+    hits.forEach(function (h) {
+      var last = kept[kept.length - 1];
+      if (last && h.index < last.index + last.alias.length) return;
+      kept.push(h);
+    });
+    return kept;
   }
 
   function parseRangeToken(text) {
@@ -348,29 +355,30 @@
         if (panels[panels.length - 1].rows.length) panels.push({ date: date[1], rows: [] });
         else panels[panels.length - 1].date = date[1];
       }
-      var found = findMarker(line);
-      if (!found) return;
-      var marker = found.marker;
-      var rest = found.line.replace(found.alias, ' ');
-      rest = rest.replace(/\b25\s*oh\b/g, ' ').replace(/\ba1c\b/g, ' ').replace(/\bhs\b/g, ' ');
-      var range = parseRangeToken(rest);
-      var restForValue = range ? rest.replace(range.raw, ' ') : rest;
-      var unitMatch = rest.match(/\b(mg\/dL|mg\/L|g\/dL|g\/L|mmol\/L|µmol\/L|umol\/L|nmol\/L|ng\/mL|ng\/dL|pg\/mL|µg\/dL|ug\/dL|mIU\/L|uIU\/mL|µIU\/mL|%|U\/L|fL|pg|10\^3\/µL|10\^3\/uL|mL\/min\/1\.73m2|mm\/hr|sec|ratio|ng\/L)\b/i);
-      var nums = restForValue.match(/\d+(?:\.\d+)?/g) || [];
-      /* Drop the leading token if it is clearly part of the test code, keep the first plausible result. */
-      if (!nums.length) return;
-      var value = Number(nums[0]);
-      if (!isFinite(value)) return;
-      var key = (panels.length - 1) + ':' + marker.id;
-      if (seen[key]) return;
-      seen[key] = true;
-      panels[panels.length - 1].rows.push({
-        id: marker.id,
-        name: marker.name,
-        value: value,
-        unit: unitMatch ? unitMatch[1] : marker.unit,
-        labRef: range ? { low: range.low, high: range.high, raw: range.raw } : null,
-        sourceLine: line.trim()
+      var found = findMarkers(line);
+      found.forEach(function (hit, idx) {
+        var marker = hit.marker;
+        var end = found[idx + 1] ? found[idx + 1].index : hit.line.length;
+        var rest = hit.line.slice(hit.index + hit.alias.length, end);
+        rest = rest.replace(/\b25\s*oh\b/g, ' ').replace(/\ba1c\b/g, ' ').replace(/\bhs\b/g, ' ');
+        var range = parseRangeToken(rest);
+        var restForValue = range ? rest.replace(range.raw, ' ') : rest;
+        var unitMatch = rest.match(/\b(mg\/dl|mg\/l|g\/dl|g\/l|mmol\/l|umol\/l|nmol\/l|ng\/ml|ng\/dl|pg\/ml|ug\/dl|miu\/l|uiu\/ml|%|u\/l|fl|pg|sec|ratio|ng\/l)\b/i);
+        var nums = restForValue.match(/\d+(?:\.\d+)?/g) || [];
+        if (!nums.length) return;
+        var value = Number(nums[0]);
+        if (!isFinite(value)) return;
+        var key = (panels.length - 1) + ':' + marker.id;
+        if (seen[key]) return;
+        seen[key] = true;
+        panels[panels.length - 1].rows.push({
+          id: marker.id,
+          name: marker.name,
+          value: value,
+          unit: unitMatch ? unitMatch[1] : marker.unit,
+          labRef: range ? { low: range.low, high: range.high, raw: range.raw } : null,
+          sourceLine: line.trim()
+        });
       });
     });
     panels = panels.filter(function (p) { return p.rows.length; });
@@ -727,6 +735,24 @@
     };
   }
 
+  function compareDraws(currentRows, prior) {
+    if (!prior || !prior.rows) return [];
+    var old = {};
+    prior.rows.forEach(function (r) { old[r.id] = r; });
+    return (currentRows || []).filter(function (r) { return r && r.scored && old[r.id] && isFinite(old[r.id].value); }).map(function (r) {
+      var prev = Number(old[r.id].value);
+      return {
+        id: r.id,
+        name: r.name,
+        value: r.value,
+        prior: prev,
+        unit: r.unit || old[r.id].unit || '',
+        delta: Math.round((r.value - prev) * 100) / 100,
+        date: prior.date || ''
+      };
+    });
+  }
+
   function buildExplainPayload(kind, summary) {
     var text = String(summary || '');
     var rsLines = text.split('\n').filter(function (l) { return /^\s*rs\d+/.test(l); }).length;
@@ -813,6 +839,7 @@
     hfePattern: hfePattern,
     cyp2c19: cyp2c19,
     combine: combine,
+    compareDraws: compareDraws,
     buildExplainPayload: buildExplainPayload,
     aiFailureMessage: aiFailureMessage,
     reportHtml: reportHtml,
