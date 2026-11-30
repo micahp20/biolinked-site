@@ -1,3 +1,7 @@
+## 2026-11-30 (analyzer privacy and explanations)
+
+- The analyzer page states where a file is read, when a summary is sent, and that saved draws stay on the device. DNA and combined results can request an explanation only after the same consent checkbox. If that request fails, the calculated result stays on the page.
+
 ## 2026-11-30 (combined blood and DNA notes)
 
 - Each combined section now says whether the link is established or preliminary, and adds a plain note for a clinician about food, activity, or the blood test that matters. None of those notes is a dose or a compound.
