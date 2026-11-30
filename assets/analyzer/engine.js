@@ -854,7 +854,18 @@
       .replace(/\)/g, '\\)');
   }
 
-  function buildPdf(doc) {
+  function buildPdf(doc, fonts) {
+    if (fonts && fonts.display && fonts.body) {
+      var api = (typeof globalThis !== 'undefined' && globalThis.BLPdf) ? globalThis.BLPdf : null;
+      if (!api && typeof require === 'function') {
+        try { api = require('./pdf.js'); } catch (e) { api = null; }
+      }
+      if (api && api.build) return api.build(doc, fonts);
+    }
+    return buildPdfPlain(doc);
+  }
+
+  function buildPdfPlain(doc) {
     doc = doc || {};
     var pages = [];
     var cmds = [];
