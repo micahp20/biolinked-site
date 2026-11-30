@@ -47,10 +47,25 @@ export function chargedTotal(total: number, stored?: unknown) {
   return Math.round((total + cardFeeAmount(total, stored)) * 100) / 100;
 }
 
+export function cityLine(a: { city?: string; state?: string; postal_code?: string }) {
+  const city = String(a.city || "").trim();
+  const stateZip = [String(a.state || "").trim(), String(a.postal_code || "").trim()].filter(Boolean).join(" ");
+  return [city, stateZip].filter(Boolean).join(", ");
+}
+export function formatItemName(name: string) {
+  let s = esc(name);
+  // Keep dose/strength tokens together when the item name wraps on a phone.
+  s = s.replace(
+    /(\d[\d,]*(?:\.\d+)?)\s+((?:mg|mcg|ug|µg|g|mL|ml|IU|iu)(?:\s*\/\s*(?:mL|ml|mg))?)/g,
+    "$1&nbsp;$2",
+  );
+  s = s.replace(/([—–·])\s+(?=\d)/g, "$1&nbsp;");
+  return s;
+}
 export function fulfillmentText(f: Fulfillment) {
   if (f.method === "pickup") return "Local pickup — no shipping fee";
   const a = f.address || { name: "", line1: "", city: "", state: "", postal_code: "" };
-  return "Ship to: " + [a.name, a.line1, a.line2, a.city, a.state, a.postal_code].filter(Boolean).join(", ");
+  return "Ship to: " + [a.name, a.line1, a.line2, cityLine(a)].filter(Boolean).join(", ");
 }
 export function shippingLine(fulfillment: Fulfillment, shipping: number) {
   if (fulfillment.method === "pickup") return { label: "Local pickup", amount: 0, show: false };
@@ -143,9 +158,9 @@ function itemTable(o: OrderEmail) {
   const rows = o.items.map((i) => {
     const qty = Number(i.qty || 0), price = Number(i.price || 0);
     return `<tr class="bl-line">
-      <td class="bl-ink" style="padding:11px 0;border-bottom:1px solid #e6dfcf;font-family:Montserrat,Arial,Helvetica,sans-serif;font-size:14px;color:#242729;">${esc(i.name)}</td>
-      <td class="bl-ink" align="center" style="padding:11px 8px;border-bottom:1px solid #e6dfcf;font-family:Montserrat,Arial,Helvetica,sans-serif;font-size:14px;color:#242729;white-space:nowrap;">${esc(qty)}</td>
-      <td class="bl-ink" align="right" style="padding:11px 0;border-bottom:1px solid #e6dfcf;font-family:Montserrat,Arial,Helvetica,sans-serif;font-size:14px;color:#242729;white-space:nowrap;">${moneyDollars(qty * price)}</td>
+      <td class="bl-ink" style="padding:11px 12px 11px 0;border-bottom:1px solid #e6dfcf;font-family:Montserrat,Arial,Helvetica,sans-serif;font-size:14px;color:#242729;line-height:1.45;word-break:normal;overflow-wrap:break-word;">${formatItemName(i.name)}</td>
+      <td class="bl-ink" align="center" width="44" style="width:44px;padding:11px 8px;border-bottom:1px solid #e6dfcf;font-family:Montserrat,Arial,Helvetica,sans-serif;font-size:14px;color:#242729;white-space:nowrap;vertical-align:top;">${esc(qty)}</td>
+      <td class="bl-ink" align="right" width="76" style="width:76px;padding:11px 0;border-bottom:1px solid #e6dfcf;font-family:Montserrat,Arial,Helvetica,sans-serif;font-size:14px;color:#242729;white-space:nowrap;vertical-align:top;">${moneyDollars(qty * price)}</td>
     </tr>`;
   }).join("");
   const shipRow = ship.show
@@ -166,11 +181,11 @@ function itemTable(o: OrderEmail) {
     : "";
   const totalBg = card ? "" : ` class="bl-total"`;
   const totalBgcolor = card ? "" : ` bgcolor="#f3efe4"`;
-  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;">
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;width:100%;">
     <tr class="bl-line">
-      <th class="bl-th" align="left" style="padding:0 0 8px;border-bottom:1px solid #C9AE6A;font-family:Montserrat,Arial,Helvetica,sans-serif;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#7A6530;font-weight:600;">Item</th>
-      <th class="bl-th" align="center" style="padding:0 8px 8px;border-bottom:1px solid #C9AE6A;font-family:Montserrat,Arial,Helvetica,sans-serif;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#7A6530;font-weight:600;">Qty</th>
-      <th class="bl-th" align="right" style="padding:0 0 8px;border-bottom:1px solid #C9AE6A;font-family:Montserrat,Arial,Helvetica,sans-serif;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#7A6530;font-weight:600;">Amount</th>
+      <th class="bl-th" align="left" style="padding:0 12px 8px 0;border-bottom:1px solid #C9AE6A;font-family:Montserrat,Arial,Helvetica,sans-serif;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#7A6530;font-weight:600;">Item</th>
+      <th class="bl-th" align="center" width="44" style="width:44px;padding:0 8px 8px;border-bottom:1px solid #C9AE6A;font-family:Montserrat,Arial,Helvetica,sans-serif;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#7A6530;font-weight:600;white-space:nowrap;">Qty</th>
+      <th class="bl-th" align="right" width="76" style="width:76px;padding:0 0 8px;border-bottom:1px solid #C9AE6A;font-family:Montserrat,Arial,Helvetica,sans-serif;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#7A6530;font-weight:600;white-space:nowrap;">Amount</th>
     </tr>
     ${rows}
     <tr>
@@ -197,7 +212,7 @@ function fulfillmentBlock(o: OrderEmail) {
     </table>`;
   }
   const a = f.address || { name: "", line1: "", city: "", state: "", postal_code: "" };
-  const lines = [esc(a.name), esc(a.line1), a.line2 ? esc(a.line2) : "", [esc(a.city), esc(a.state), esc(a.postal_code)].filter(Boolean).join(", ")].filter(Boolean).join("<br>");
+  const lines = [esc(a.name), esc(a.line1), a.line2 ? esc(a.line2) : "", esc(cityLine(a))].filter(Boolean).join("<br>");
   return `<table role="presentation" width="100%" class="bl-box" bgcolor="#f3efe4" cellpadding="0" cellspacing="0" style="border:1px solid #e6dfcf;border-radius:8px;">
     <tr><td style="padding:14px 16px;font-family:Montserrat,Arial,Helvetica,sans-serif;font-size:14px;color:#242729;line-height:1.55;" class="bl-ink">
       <div class="bl-th" style="font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#7A6530;font-weight:600;margin:0 0 6px 0;">Ship to</div>
