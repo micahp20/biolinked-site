@@ -333,6 +333,12 @@ test('report contains the required sections and escapes values', () => {
   assert.ok(html.indexOf('not a clinical risk score') >= 0);
 });
 
+test('verified citations are attached to the variants they describe', () => {
+  ['rs4680', 'rs12248560', 'rs601338', 'rs1229984', 'rs662799', 'rs328', 'rs1800629', 'rs1800795', 'rs1057910', 'rs1050450', 'rs1800012', 'rs5751876', 'rs3918290', 'rs4880', 'rs1695', 'rs1143634', 'rs1800896', 'rs662', 'rs174537', 'rs5219'].forEach(function (rs) {
+    assert.ok(/^\d{7,8}$/.test(V.BY_RS[rs].pmid), rs + ' ' + V.BY_RS[rs].pmid);
+  });
+});
+
 test('variant table does not label every genotype typical by default', () => {
   assert.ok(V.count >= 70);
   V.SNPS.forEach(s => {
