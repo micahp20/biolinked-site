@@ -64,9 +64,6 @@ const QUOTES: Record<string, Quote> = {
   "vbernal-quintana/hgh-remaining-20261119": {
     client: "Valeria Bernal-Quintana", label: "HGH quote remaining balance", base: 22098, charge: 22761,
   },
-  "bcrider/trt-hgh-20261123": {
-    client: "Bryce Crider", label: "TRT + HGH quote", base: 118500, charge: 122055,
-  },
   "ngillan/holy-trinity-20261124": {
     client: "Nic Gillan", label: "Holy Trinity + Tadalafil quote", base: 154497, charge: 159132,
   },
