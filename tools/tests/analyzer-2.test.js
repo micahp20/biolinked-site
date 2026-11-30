@@ -394,7 +394,22 @@ test('expanded star alleles use the checked plus-strand base', () => {
     assert.notStrictEqual(s.calls[key].level, 'typical', rs);
     assert.ok(/not a dose|not a gout diagnosis|not an addiction/i.test(s.limitation), rs);
   });
-  assert.ok(V.count >= 87, 'count ' + V.count);
+  assert.ok(V.count >= 93, 'count ' + V.count);
+});
+
+test('category expansion uses the checked plus-strand base', () => {
+  const alt = {
+    rs2236225: 'A', rs1801198: 'G', rs5186: 'C', rs4994: 'G', rs8192678: 'T', rs1042522: 'C'
+  };
+  Object.keys(alt).forEach(function (rs) {
+    const s = V.BY_RS[rs];
+    assert.ok(s, rs);
+    assert.ok(/^\d{7,8}$/.test(s.pmid), rs);
+    assert.ok(s.alleles.indexOf(alt[rs]) >= 0, rs);
+    const key = alt[rs] + alt[rs];
+    assert.ok(s.calls[key], rs + ' ' + key);
+  });
+  assert.strictEqual(V.count, 93);
 });
 
 test('CYP2D6, CYP3A5, TPMT, and CYP2C9 summaries are not doses', () => {
