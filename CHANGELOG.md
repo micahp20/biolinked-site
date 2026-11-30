@@ -1,3 +1,7 @@
+## 2026-11-30 (explanation limit)
+
+- If the explanation quota table cannot be read or written, the function no longer allows unlimited requests. It allows a few explanations an hour in memory on that server instance, then refuses. Turning every request away when the table is down would take the explainer offline, so the limit shrinks instead.
+
 ## 2026-11-30 (branded reports)
 
 - Blood, DNA, and combined PDFs now embed Cormorant Garamond and Montserrat, draw the gold hexagon, and use gold rules and bars. Blood reports chart category scores and each scored marker, and still include the earlier draw, evidence, clinician questions, and references.
