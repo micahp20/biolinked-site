@@ -31,13 +31,13 @@
         AC: g('moderate', 'One C', 'One copy of the A1298C change. Enzyme studies show a modest effect.'),
         CC: g('notable', 'Two copies of C', 'Two copies of A1298C. This is not a diagnosis, and it is read together with C677T and with homocysteine.')
       } },
-    { rsid: 'rs1801394', gene: 'MTRR', name: 'A66G', pathway: 'methylation', evidence: 'moderate', pmid: '',
+    { rsid: 'rs1801394', gene: 'MTRR', name: 'A66G', pathway: 'methylation', evidence: 'moderate', pmid: '10444342',
       alleles: ['A', 'G'],
-      limitation: 'Associations with homocysteine are modest. The blood level is the useful measurement.',
+      limitation: 'G is 66A>G. In the study that described it, that allele raised the chance of a neural-tube defect when B12 was low. It is not a diagnosis. Homocysteine and B12 are the blood checks.',
       calls: {
         AA: g('typical', 'Common genotype', 'Two copies of the common base.'),
         AG: g('moderate', 'One G', 'One copy of A66G.'),
-        GG: g('moderate', 'Two copies of G', 'Two copies of A66G. Studies of B12 recycling are mixed in size of effect.')
+        GG: g('moderate', 'Two copies of G', 'Two copies of A66G. The published association showed up when B12 was low. It is not a diagnosis.')
       } },
     { rsid: 'rs1805087', gene: 'MTR', name: 'A2756G', pathway: 'methylation', evidence: 'moderate', pmid: '10323741',
       alleles: ['A', 'G'],
@@ -135,7 +135,7 @@
         AG: g('moderate', 'One G', 'One copy of an allele associated with higher Lp(a).'),
         GG: g('notable', 'Two copies of G', 'Two copies. A lipoprotein(a) blood test is the way to see the level.')
       } },
-    { rsid: 'rs3798220', gene: 'LPA', name: 'Ile4399Met', pathway: 'cardiovascular', evidence: 'moderate', pmid: '',
+    { rsid: 'rs3798220', gene: 'LPA', name: 'Ile4399Met', pathway: 'cardiovascular', evidence: 'moderate', pmid: '19880117',
       alleles: ['C', 'T'],
       limitation: 'C is the methionine change associated with higher Lp(a) in several studies. The blood level is decisive.',
       calls: {
@@ -175,9 +175,9 @@
         CT: g('moderate', 'One C', 'One copy.'),
         CC: g('moderate', 'Two copies of C', 'Two copies.')
       } },
-    { rsid: 'rs1801282', gene: 'PPARG', name: 'Pro12Ala', pathway: 'metabolic', evidence: 'moderate', pmid: '',
+    { rsid: 'rs1801282', gene: 'PPARG', name: 'Pro12Ala', pathway: 'metabolic', evidence: 'moderate', pmid: '22619290',
       alleles: ['C', 'G'],
-      limitation: 'G is alanine. Several studies found a slightly lower rate of type 2 diabetes with alanine. The effect is small.',
+      limitation: 'Plus-strand G is alanine (Pro12Ala). A meta-analysis found that form associated with a lower rate of diabetic kidney disease. The shift is small, and it is not a diagnosis.',
       calls: {
         CC: g('typical', 'Pro/Pro', 'Two copies of proline, the common form.'),
         CG: g('moderate', 'Pro/Ala', 'One alanine.'),
@@ -343,9 +343,9 @@
         CT: g('typical', 'R/X', 'One working copy. Muscle still makes the protein.'),
         TT: g('moderate', 'X/X', 'No alpha-actinin-3 from this gene. About one person in five in many European groups has this genotype.')
       } },
-    { rsid: 'rs12722', gene: 'COL5A1', name: 'Tendon studies', pathway: 'exercise', evidence: 'preliminary', pmid: '',
+    { rsid: 'rs12722', gene: 'COL5A1', name: 'Tendon studies', pathway: 'exercise', evidence: 'preliminary', pmid: '18443036',
       alleles: ['C', 'T'],
-      limitation: 'Some sports-medicine studies associated T with Achilles tendon injury. The studies are not large enough to guide training. This is not a reason to avoid exercise.',
+      limitation: 'In an Australian group, CC at this site was less common among people with chronic Achilles tendinopathy. The studies are not large enough to guide training. This is not a reason to avoid exercise.',
       calls: {
         CC: g('informational', 'Common genotype', 'No copy of the T allele from those studies.'),
         CT: g('informational', 'One T', 'One copy. Evidence is preliminary.'),
@@ -375,7 +375,7 @@
         CT: g('informational', 'One T', 'One copy.'),
         TT: g('informational', 'Two copies of T', 'Two copies.')
       } },
-    { rsid: 'rs671', gene: 'ALDH2', name: 'Alcohol flush', pathway: 'metabolic', evidence: 'established', pmid: '',
+    { rsid: 'rs671', gene: 'ALDH2', name: 'Alcohol flush', pathway: 'metabolic', evidence: 'established', pmid: '2562960',
       alleles: ['A', 'G'],
       limitation: 'A is the *2 allele that makes aldehyde dehydrogenase less active. It is common in East Asian populations. Flushing and a higher acetaldehyde exposure are the studied effects. This is not a prescription about drinking.',
       calls: {
@@ -455,7 +455,7 @@
         CT: g('pharmacogene', 'One *17', 'One increased-function copy.'),
         TT: g('pharmacogene', 'Two *17 copies', 'Two increased-function copies.')
       } },
-    { rsid: 'rs1799853', gene: 'CYP2C9', name: '*2', pathway: 'pharmacogenomics', evidence: 'pharmacogene', pmid: '',
+    { rsid: 'rs1799853', gene: 'CYP2C9', name: '*2', pathway: 'pharmacogenomics', evidence: 'pharmacogene', pmid: '8004131',
       pharmacogene: 'CYP2C9', alleles: ['C', 'T'],
       limitation: 'T is CYP2C9*2, a decreased-function allele used in warfarin guidelines. This report does not calculate a warfarin dose.',
       calls: {
@@ -527,6 +527,86 @@
         GT: g('pharmacogene', 'One G', 'One copy.'),
         GG: g('pharmacogene', 'Two copies of G', 'Two copies.')
       } },
+    { rsid: 'rs776746', gene: 'CYP3A5', name: '*3', pathway: 'pharmacogenomics', evidence: 'pharmacogene', pmid: '11279519',
+      pharmacogene: 'CYP3A5', alleles: ['C', 'T'],
+      limitation: 'Plus-strand C is *3. Papers call the same change 6986A>G because the gene faces the other way. Two C copies are the non-expressor pattern at this site. Other CYP3A5 alleles were not tested. This is not a dose.',
+      calls: {
+        TT: g('pharmacogene', 'No *3', 'No copy of *3 at this site. Other alleles were not tested.'),
+        CT: g('pharmacogene', 'One *3', 'One *3 copy. Expression is usually lower than with no *3.'),
+        CC: g('pharmacogene', 'Two *3 copies', 'The non-expressor pattern at the site that was tested.')
+      } },
+    { rsid: 'rs3745274', gene: 'CYP2B6', name: '516G>T', pathway: 'pharmacogenomics', evidence: 'pharmacogene', pmid: '31636355',
+      pharmacogene: 'CYP2B6', alleles: ['G', 'T'],
+      limitation: 'Plus-strand T is 516G>T, the base a meta-analysis tied to efavirenz side effects. The *6 allele also needs a second site that is not read here, so this is not a complete star call. This is not a dose.',
+      calls: {
+        GG: g('pharmacogene', 'No 516T', 'No copy of 516T.'),
+        GT: g('pharmacogene', 'One 516T', 'One copy of the base studied with efavirenz.'),
+        TT: g('pharmacogene', 'Two 516T copies', 'Two copies. This is still not a full *6 call.')
+      } },
+    { rsid: 'rs3892097', gene: 'CYP2D6', name: '*4', pathway: 'pharmacogenomics', evidence: 'pharmacogene', pmid: '1978251',
+      pharmacogene: 'CYP2D6', alleles: ['C', 'T'],
+      limitation: 'Plus-strand T is the splice-defect allele (*4). Papers often print 1846G>A because CYP2D6 faces the other way. A consumer array does not read gene copies. This is not a dose.',
+      calls: {
+        CC: g('pharmacogene', 'No *4', 'No copy of the splice-defect allele. Other CYP2D6 alleles were not tested.'),
+        CT: g('pharmacogene', 'One *4', 'One no-function copy at this site.'),
+        TT: g('pharmacogene', 'Two *4 copies', 'Two no-function copies at this site. Copy number was not tested.')
+      } },
+    { rsid: 'rs28371725', gene: 'CYP2D6', name: '*41', pathway: 'pharmacogenomics', evidence: 'pharmacogene', pmid: '15289790',
+      pharmacogene: 'CYP2D6', alleles: ['C', 'T'],
+      limitation: 'Plus-strand T is 2988G>A (*41), a decreased-function allele. Papers print G>A because the gene faces the other way. This is not a dose.',
+      calls: {
+        CC: g('pharmacogene', 'No *41', 'No copy of *41.'),
+        CT: g('pharmacogene', 'One *41', 'One decreased-function copy.'),
+        TT: g('pharmacogene', 'Two *41 copies', 'Two decreased-function copies at this site.')
+      } },
+    { rsid: 'rs35599367', gene: 'CYP3A4', name: '*22', pathway: 'pharmacogenomics', evidence: 'pharmacogene', pmid: '20386561',
+      pharmacogene: 'CYP3A4', alleles: ['A', 'G'],
+      limitation: 'Plus-strand A is the reduced-expression allele at rs35599367. The paper prints it as C>T because the gene faces the other way. Carriers in that study needed lower statin doses. This is not a dose.',
+      calls: {
+        GG: g('pharmacogene', 'No *22', 'No copy of *22.'),
+        AG: g('pharmacogene', 'One *22', 'One reduced-expression copy.'),
+        AA: g('pharmacogene', 'Two *22 copies', 'Two reduced-expression copies.')
+      } },
+    { rsid: 'rs1800460', gene: 'TPMT', name: '*3B', pathway: 'pharmacogenomics', evidence: 'pharmacogene', pmid: '9246020',
+      pharmacogene: 'TPMT', alleles: ['C', 'T'],
+      limitation: 'Plus-strand T is c.460G>A, one of the two changes in the common low-activity *3A allele. *2 was not tested. Do not change a thiopurine from this report. This is not a dose.',
+      calls: {
+        CC: g('pharmacogene', 'No *3B', 'No copy of the 460 change.'),
+        CT: g('pharmacogene', 'One *3B', 'One copy of the 460 change.'),
+        TT: g('pharmacogene', 'Two *3B copies', 'Two copies of the 460 change.')
+      } },
+    { rsid: 'rs1142345', gene: 'TPMT', name: '*3C', pathway: 'pharmacogenomics', evidence: 'pharmacogene', pmid: '9246020',
+      pharmacogene: 'TPMT', alleles: ['C', 'T'],
+      limitation: 'Plus-strand C is c.719A>G. That is *3C by itself, and it is also the second change in *3A. An array cannot tell whether it sits on the same copy as the 460 change. This is not a dose.',
+      calls: {
+        TT: g('pharmacogene', 'No *3C', 'No copy of the 719 change.'),
+        CT: g('pharmacogene', 'One *3C', 'One copy of the 719 change.'),
+        CC: g('pharmacogene', 'Two *3C copies', 'Two copies of the 719 change.')
+      } },
+    { rsid: 'rs67376798', gene: 'DPYD', name: '2846A>T', pathway: 'pharmacogenomics', evidence: 'pharmacogene', pmid: '23930673',
+      pharmacogene: 'DPYD', alleles: ['A', 'T'],
+      limitation: 'Plus-strand A is the 2846T allele. A meta-analysis associated that allele with severe fluoropyrimidine toxicity. Do not change a cancer medicine from this report. *2A is a separate site. This is not a dose.',
+      calls: {
+        TT: g('pharmacogene', 'No 2846T', 'No copy of 2846T. This does not clear *2A.'),
+        AT: g('pharmacogene', 'One 2846T', 'One decreased-function copy. A prescriber should see this before a fluoropyrimidine.'),
+        AA: g('pharmacogene', 'Two 2846T copies', 'Two decreased-function copies. This is a medication-safety result for a prescriber.')
+      } },
+    { rsid: 'rs2231142', gene: 'ABCG2', name: 'Q141K', pathway: 'pharmacogenomics', evidence: 'pharmacogene', pmid: '24777469',
+      pharmacogene: 'ABCG2', alleles: ['G', 'T'],
+      limitation: 'Plus-strand T is the allele a gout meta-analysis associated with higher risk. It is not a gout diagnosis and it is not a dose.',
+      calls: {
+        GG: g('pharmacogene', 'No T', 'No copy of the gout-associated allele.'),
+        GT: g('pharmacogene', 'One T', 'One copy.'),
+        TT: g('pharmacogene', 'Two copies of T', 'Two copies.')
+      } },
+    { rsid: 'rs1799971', gene: 'OPRM1', name: 'A118G', pathway: 'pharmacogenomics', evidence: 'pharmacogene', pmid: '9689128',
+      pharmacogene: 'OPRM1', alleles: ['A', 'G'],
+      limitation: 'Plus-strand G is A118G. The original study found a difference in how the receptor binds a natural opioid peptide. It is not an addiction diagnosis and it is not a pain dose.',
+      calls: {
+        AA: g('pharmacogene', 'No G', 'No copy of A118G.'),
+        AG: g('pharmacogene', 'One G', 'One copy of A118G.'),
+        GG: g('pharmacogene', 'Two copies of G', 'Two copies of A118G.')
+      } },
     { rsid: 'rs16969968', gene: 'CHRNA5', name: 'Nicotinic receptor', pathway: 'pharmacogenomics', evidence: 'established', pmid: '18385739',
       alleles: ['A', 'G'],
       limitation: 'A is associated with heavier smoking among people who smoke. It does not mean a person will smoke, and it is not a diagnosis.',
@@ -535,7 +615,7 @@
         AG: g('moderate', 'One A', 'One copy.'),
         AA: g('moderate', 'Two copies of A', 'Two copies.')
       } },
-    { rsid: 'rs2802292', gene: 'FOXO3', name: 'Longevity studies', pathway: 'longevity', evidence: 'preliminary', pmid: '',
+    { rsid: 'rs2802292', gene: 'FOXO3', name: 'Longevity studies', pathway: 'longevity', evidence: 'preliminary', pmid: '42582819',
       alleles: ['G', 'T'],
       limitation: 'G has been associated with reaching older ages in some populations, especially in studies from Hawaii and later replications. It is not a prediction of lifespan.',
       calls: {

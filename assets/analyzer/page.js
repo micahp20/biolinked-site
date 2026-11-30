@@ -569,6 +569,10 @@
     }
     if (d.hfe) html += '<div class="card"><div class="card-body"><h2 class="score-name">HFE</h2><p class="note-line">' + esc(d.hfe.text) + '</p></div></div>';
     if (d.cyp2c19) html += '<div class="card"><div class="card-body"><h2 class="score-name">CYP2C19, for a prescriber</h2><p class="note-line">' + esc(d.cyp2c19.phenotype) + '</p></div></div>';
+    if (d.cyp2d6) html += '<div class="card"><div class="card-body"><h2 class="score-name">CYP2D6, for a prescriber</h2><p class="note-line">' + esc(d.cyp2d6.phenotype) + '</p></div></div>';
+    if (d.cyp2c9) html += '<div class="card"><div class="card-body"><h2 class="score-name">CYP2C9, for a prescriber</h2><p class="note-line">' + esc(d.cyp2c9.phenotype) + '</p></div></div>';
+    if (d.cyp3a5) html += '<div class="card"><div class="card-body"><h2 class="score-name">CYP3A5, for a prescriber</h2><p class="note-line">' + esc(d.cyp3a5.text) + '</p></div></div>';
+    if (d.tpmt) html += '<div class="card"><div class="card-body"><h2 class="score-name">TPMT, for a prescriber</h2><p class="note-line">' + esc(d.tpmt.text) + '</p></div></div>';
     var groups = {};
     d.rows.forEach(function (r) {
       var key = r.pathway || (r.snp && r.snp.pathway) || 'other';
@@ -608,6 +612,7 @@
       sections: [
         { heading: 'Summary', lines: [d.found + ' of ' + d.total + ' curated markers were called. Format: ' + (d.format || '') + '.'] },
         { heading: 'APOE', lines: [d.apoe && d.apoe.called ? d.apoe.type + '. ' + d.apoe.text : (d.apoe ? d.apoe.text : 'Not called.')] },
+        { heading: 'Pharmacogenes', lines: [d.cyp2c19, d.cyp2d6, d.cyp2c9, d.cyp3a5, d.tpmt].filter(Boolean).map(function (x) { return x.phenotype || x.text; }).concat(['A pharmacogene note is for a prescriber. It is not a dose.']) },
         { heading: 'Findings', lines: findings.length ? findings : ['No called markers.'] },
         { heading: 'Evidence', lines: ['Established, moderate, preliminary, and pharmacogene labels are on each finding. A pharmacogene note is for a prescriber. It is not a dose.'] },
         { heading: 'Questions for a clinician', lines: ['Does any pharmacogene here affect a medicine already prescribed?', 'Which follow-up blood test, if any, fits these findings?'] },
