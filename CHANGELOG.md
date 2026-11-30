@@ -1,3 +1,7 @@
+## 2026-11-30 (combined blood and DNA notes)
+
+- Each combined section now says whether the link is established or preliminary, and adds a plain note for a clinician about food, activity, or the blood test that matters. None of those notes is a dose or a compound.
+
 ## 2026-11-30 (analyzer PDF reports)
 
 - Blood, DNA, and combined analyses each download a PDF. The blood report has the score, category scores, critical results, a simple bar for each marker, an earlier draw when one is saved, clinician questions, and the PhenoAge citation.

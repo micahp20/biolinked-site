@@ -523,6 +523,7 @@
       html += '<div class="card"><div class="card-body"><h2 class="score-name">' + esc(s.title) + '</h2>';
       html += '<p class="note-line">' + esc(s.established ? 'Established association. ' : 'Preliminary or smaller association. ') + esc(s.pathway) + '</p>';
       html += '<p class="note-line"><strong>' + esc(s.relation) + '</strong></p>';
+      if (s.consider) html += '<p class="note-line">' + esc(s.consider) + '</p>';
       if (s.genes.length) html += '<p class="note-line">Genes flagged: ' + esc(s.genes.join(', ')) + '</p>';
       if (s.measured.length) {
         html += '<ul>';
