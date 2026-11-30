@@ -1,3 +1,9 @@
+## 2026-11-30 (Analyzer 2.0 and phone layout)
+
+- The blood and DNA analyzer scores 212 markers with the 4/3/1 wellness score, uses Levine PhenoAge only when the nine published inputs are present, and reads 23andMe, Ancestry, MyHeritage, FamilyTreeDNA, and zip files in the browser. Unknown genotypes are not called typical. APOE needs both SNPs. Abnormal labs and DNA do not generate a compound or a dose.
+- The analyzer layout is mobile-first: one column at phone width, stacked review cards, collapsible result sections, and a sticky Analyze button. Desktop keeps two columns.
+- The Claude explanation function now refuses raw genotype dumps, caps requests, and rate-limits by a hashed hourly bucket. The retired Netlify app link on the legacy cheat sheet now points at the site home.
+
 ## 2026-11-29 (card fee on confirmation emails)
 
 - Card and Apple Pay confirmation emails (client and admin@) now include a "Card fee (3%)" line and a "Total charged" line under the order total. Venmo, Cash App and Zelle emails are unchanged.

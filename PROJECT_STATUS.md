@@ -1,3 +1,11 @@
+## 2026-11-30 — Blood and DNA Analyzer 2.0
+- Request: owner spec for Analyzer 2.0, plus a mobile-first cleanup of the blood and DNA screens (iPhone width first).
+- Paths: `bl-tools-access.html`, `assets/analyzer/` (catalog, variants, engine, page, layout), `tools/tests/analyzer-2.test.js`, `tools/tests/analyzer-layout.js`, `sw.js`, `supabase/functions/claude/index.ts`, `cheat-sheet-legacy.html` (removed the retired Netlify app link).
+- Behavior: 212 markers scored 4/3/1 out of 100; Levine PhenoAge only when all nine inputs exist; DNA zip/5-column/strand/APOE fixes; no automatic compound or dose from labs or DNA; AI text escaped and sent only after consent. Phone layout is one column, stacked review cards, collapsible findings, sticky Analyze button.
+- Checks: `node tools/tests/analyzer-2.test.js` 28 passed; `node tools/tests/analyzer-layout.js` phone 390 and desktop 1280 passed with no sideways scroll. Screenshots in the agent artifacts folder.
+- Not in this entry: client portal pages, Vanessa, prices, Stripe product names. Claude edge function version 3 was deployed to project bfjydzealeethhcpdfxl (rate limit table `analyzer_ai_quota`, raw genotype dumps rejected). Page publish follows the GitHub Pages merge.
+- Next: merge the branch and cache-bust the live analyzer URL.
+
 ## 2026-11-29 — BAC 10 mL first choice, 3 mL backup only when 10 mL is out
 - Request: owner (Micah) said clients ordering through the app should not see the tiny 3 mL BAC; 10 mL is first choice and 3 mL is the backup when 10 mL is out of stock.
 - Paths: `bl-portal-shop.js` (in-portal Order / Shop cart), `product-line/index.html` (store catalog), `supabase/functions/portal-stripe-checkout/index.ts` (server pricing). Shop script `?v=19`; sw.js caches `-bac10first1129` on client pages except `/vbernal-quintana/` and `/rterry/`.
