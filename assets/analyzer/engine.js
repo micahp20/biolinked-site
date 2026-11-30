@@ -586,6 +586,10 @@
       apoe: apoeType(parsed.map),
       hfe: hfePattern(parsed.map),
       cyp2c19: cyp2c19(parsed.map),
+      cyp2d6: cyp2d6(parsed.map),
+      cyp2c9: cyp2c9(parsed.map),
+      cyp3a5: cyp3a5(parsed.map),
+      tpmt: tpmt(parsed.map),
       notable: notable,
       moderate: moderate,
       unrecognized: unrecognized,
@@ -667,6 +671,56 @@
     else if (loss === 0 && gain === 2) phenotype = 'Ultrarapid pattern (*17/*17) if no loss-of-function allele is present. Not a dose.';
     else if (loss === 0 && gain === 1) phenotype = 'Rapid pattern (one *17) if no loss-of-function allele is present. Not a dose.';
     return { phenotype: phenotype, star2: s2, star3: s3, star17: s17 };
+  }
+
+  function cyp2d6(map) {
+    var s4 = alleleCall(map, 'rs3892097');
+    var s41 = alleleCall(map, 'rs28371725');
+    if (!s4 && !s41) return null;
+    var n4 = countAllele(s4, 'T') || 0;
+    var n41 = countAllele(s41, 'T') || 0;
+    var phenotype = 'No *4 or *41 was found at the sites that were tested. Copy number and other CYP2D6 alleles were not tested, so this is not a metabolizer type and not a dose.';
+    if (n4 >= 2) phenotype = 'Two copies of *4, a no-function allele, at the splice site that was tested. Copy number was not read. A pharmacist uses the full genotype. This is not a dose.';
+    else if (n4 === 1 && n41 >= 1) phenotype = 'One *4 and at least one *41. An array cannot phase them or see extra copies. The metabolizer status is left for a pharmacist. This is not a dose.';
+    else if (n4 === 1) phenotype = 'One *4 no-function allele. No *41 at the other site. Copy number and other alleles were not tested. This is not a dose.';
+    else if (n41 >= 1) phenotype = (n41 === 2 ? 'Two copies of *41' : 'One *41') + ', a decreased-function allele. No *4 at the splice site. Copy number was not tested. This is not a dose.';
+    return { phenotype: phenotype, star4: s4, star41: s41 };
+  }
+
+  function cyp2c9(map) {
+    var s2 = alleleCall(map, 'rs1799853');
+    var s3 = alleleCall(map, 'rs1057910');
+    if (!s2 && !s3) return null;
+    var n2 = countAllele(s2, 'T') || 0;
+    var n3 = countAllele(s3, 'C') || 0;
+    var phenotype = 'No *2 or *3 was found at the sites that were tested. Other CYP2C9 alleles were not tested. This is not a warfarin dose.';
+    if (n2 + n3 >= 2) phenotype = 'Two decreased-function copies at *2 and *3 combined. Other alleles were not tested. This report does not calculate a warfarin dose.';
+    else if (n3 === 1) phenotype = 'One *3, the stronger of the two decreased-function alleles tested here. Other alleles were not tested. This is not a dose.';
+    else if (n2 === 1) phenotype = 'One *2 decreased-function allele. No *3 at the other site. Other alleles were not tested. This is not a dose.';
+    return { phenotype: phenotype, star2: s2, star3: s3 };
+  }
+
+  function cyp3a5(map) {
+    var geno = alleleCall(map, 'rs776746');
+    if (!geno) return null;
+    var n = countAllele(geno, 'C') || 0;
+    var text = 'No *3 at rs776746. Other CYP3A5 alleles were not tested. This is not a dose.';
+    if (n === 2) text = 'Two copies of *3. This is the non-expressor pattern at the site that was tested. Other alleles were not tested. This is not a dose.';
+    else if (n === 1) text = 'One *3. Expression is usually reduced but not absent. Other alleles were not tested. This is not a dose.';
+    return { text: text, geno: geno };
+  }
+
+  function tpmt(map) {
+    var b = alleleCall(map, 'rs1800460');
+    var c = alleleCall(map, 'rs1142345');
+    if (!b && !c) return null;
+    var nB = countAllele(b, 'T') || 0;
+    var nC = countAllele(c, 'C') || 0;
+    var text = 'No *3B or *3C was found at the two sites that were tested. *2 and other TPMT alleles were not tested. This is not a dose.';
+    if (nB && nC) text = 'Both the 460 site (*3B) and the 719 site (*3C) show a variant allele. Together those two changes are the usual *3A allele, but an array cannot prove they sit on the same copy. A prescriber should see this before a thiopurine. This is not a dose.';
+    else if (nC) text = 'The 719 site (*3C) has a variant allele. *2 was not tested. This is not a dose.';
+    else if (nB) text = 'The 460 site (*3B) has a variant allele. *2 was not tested. This is not a dose.';
+    return { text: text, star3b: b, star3c: c };
   }
 
   var COMBINE = [
@@ -941,6 +995,10 @@
     apoeType: apoeType,
     hfePattern: hfePattern,
     cyp2c19: cyp2c19,
+    cyp2d6: cyp2d6,
+    cyp2c9: cyp2c9,
+    cyp3a5: cyp3a5,
+    tpmt: tpmt,
     combine: combine,
     compareDraws: compareDraws,
     buildExplainPayload: buildExplainPayload,

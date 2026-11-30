@@ -370,9 +370,56 @@ test('report contains the required sections and escapes values', () => {
 });
 
 test('verified citations are attached to the variants they describe', () => {
-  ['rs4680', 'rs12248560', 'rs601338', 'rs1229984', 'rs662799', 'rs328', 'rs1800629', 'rs1800795', 'rs1057910', 'rs1050450', 'rs1800012', 'rs5751876', 'rs3918290', 'rs4880', 'rs1695', 'rs1143634', 'rs1800896', 'rs662', 'rs174537', 'rs5219'].forEach(function (rs) {
+  ['rs4680', 'rs12248560', 'rs601338', 'rs1229984', 'rs662799', 'rs328', 'rs1800629', 'rs1800795', 'rs1057910', 'rs1050450', 'rs1800012', 'rs5751876', 'rs3918290', 'rs4880', 'rs1695', 'rs1143634', 'rs1800896', 'rs662', 'rs174537', 'rs5219',
+    'rs1801394', 'rs3798220', 'rs1801282', 'rs12722', 'rs671', 'rs1799853', 'rs2802292'].forEach(function (rs) {
     assert.ok(/^\d{7,8}$/.test(V.BY_RS[rs].pmid), rs + ' ' + V.BY_RS[rs].pmid);
   });
+  V.SNPS.forEach(function (s) {
+    assert.ok(/^\d{7,8}$/.test(s.pmid), s.rsid + ' missing pmid');
+    s.alleles.forEach(function (a) { assert.ok('ACGT'.indexOf(a) >= 0, s.rsid); });
+  });
+});
+
+test('expanded star alleles use the checked plus-strand base', () => {
+  const alt = {
+    rs776746: 'C', rs3745274: 'T', rs3892097: 'T', rs28371725: 'T', rs35599367: 'A',
+    rs1800460: 'T', rs1142345: 'C', rs67376798: 'A', rs2231142: 'T', rs1799971: 'G'
+  };
+  Object.keys(alt).forEach(function (rs) {
+    const s = V.BY_RS[rs];
+    assert.ok(s, rs);
+    assert.ok(s.alleles.indexOf(alt[rs]) >= 0, rs);
+    const key = alt[rs] + alt[rs];
+    assert.ok(s.calls[key], rs + ' ' + key);
+    assert.notStrictEqual(s.calls[key].level, 'typical', rs);
+    assert.ok(/not a dose|not a gout diagnosis|not an addiction/i.test(s.limitation), rs);
+  });
+  assert.ok(V.count >= 87, 'count ' + V.count);
+});
+
+test('CYP2D6, CYP3A5, TPMT, and CYP2C9 summaries are not doses', () => {
+  const map = {
+    rs3892097: { raw: 'TT', status: 'present' },
+    rs28371725: { raw: 'CC', status: 'present' },
+    rs776746: { raw: 'CC', status: 'present' },
+    rs1800460: { raw: 'CT', status: 'present' },
+    rs1142345: { raw: 'CT', status: 'present' },
+    rs1799853: { raw: 'CT', status: 'present' },
+    rs1057910: { raw: 'AA', status: 'present' }
+  };
+  const d6 = E.cyp2d6(map);
+  assert.ok(/\*4/.test(d6.phenotype) && /not a dose/i.test(d6.phenotype));
+  const a5 = E.cyp3a5(map);
+  assert.ok(/non-expressor/i.test(a5.text) && /not a dose/i.test(a5.text));
+  const tp = E.tpmt(map);
+  assert.ok(/same copy/i.test(tp.text) && /not a dose/i.test(tp.text));
+  const c9 = E.cyp2c9(map);
+  assert.ok(/\*2/.test(c9.phenotype) && /not a dose/i.test(c9.phenotype));
+  const clear = E.cyp2d6({
+    rs3892097: { raw: 'CC', status: 'present' },
+    rs28371725: { raw: 'CC', status: 'present' }
+  });
+  assert.ok(/not a metabolizer type/i.test(clear.phenotype));
 });
 
 test('variant table does not label every genotype typical by default', () => {
