@@ -6,7 +6,7 @@
 - Not in this entry: client portal pages, Vanessa, prices, Stripe product names. Claude edge function version 3 was deployed to project bfjydzealeethhcpdfxl (rate limit table `analyzer_ai_quota`, raw genotype dumps rejected). Page publish follows the GitHub Pages merge.
 - 2026-11-30 follow-up: marker history comparison and multi-marker PDF lines. Browser test `tools/tests/analyzer-extract.js` passed on a synthetic Quest PDF (value 108 held for review, no auto-score).
 
-- Follow-up PRs after #354: history and PDF lines, checked PubMed numbers, downloadable PDFs, combined clinician notes, the privacy/explanation pass, and lab-photo reading. Photo OCR was checked with a synthetic straight PNG and a skewed JPEG. DNA citations and the array-callable star alleles that could be checked against dbSNP plus a paper are in the DNA expansion pass. PDF files still use Helvetica. The explanation quota still allows requests through when the quota table errors.
+- Follow-up PRs after #354: history and PDF lines, checked PubMed numbers, downloadable PDFs, combined clinician notes, the privacy/explanation pass, lab-photo reading, and DNA citations with checked star alleles. The privacy disclosure moved off the top of the page into a closed “Your privacy” chip. PDF files still use Helvetica. The explanation quota still allows requests through when the quota table errors.
 
 ## 2026-11-29 — BAC 10 mL first choice, 3 mL backup only when 10 mL is out
 - Request: owner (Micah) said clients ordering through the app should not see the tiny 3 mL BAC; 10 mL is first choice and 3 mL is the backup when 10 mL is out of stock.

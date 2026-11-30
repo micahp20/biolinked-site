@@ -8,6 +8,12 @@
 
   function $(id) { return document.getElementById(id); }
   function esc(s) { return E.escapeHtml(s); }
+
+  function privacyChip() {
+    return '<button type="button" class="az-privacy-chip" onclick="document.getElementById(\'azPrivacy\').showModal()">' +
+      '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg>' +
+      'Your privacy</button>';
+  }
   function toast(msg) {
     var t = $('toast');
     if (!t) return;
@@ -234,6 +240,7 @@
     html += '<p class="note-line">No compound and no dose is chosen from these numbers. A clinician decides whether a result should change a plan.</p>';
     html += '<button class="btn-primary" type="button" onclick="bwSaveHistory()">Save this draw on this device</button>';
     html += '<button class="btn-demo" type="button" onclick="bwClearHistory()">Delete on-device history</button>';
+    html += privacyChip();
     html += '<label class="consent"><input type="checkbox" id="ai-consent"><span>I agree to send the short summary on this screen (not the original file) to BioLinked’s explanation service, which forwards it to Anthropic. DNA files are not included.</span></label>';
     html += '<button class="ai-protocol-btn" type="button" onclick="bwExplain()">Explain these results</button>';
     html += '<div id="ai-out" class="ai-output"></div>';
@@ -594,6 +601,7 @@
       html += '</div></details>';
     });
     html += '<p class="note-line">Pharmacogene notes are for the person who prescribes a drug. This page does not give a dose and does not recommend a compound from a genotype.</p>';
+    html += privacyChip();
     html += '<label class="consent"><input type="checkbox" id="dna-consent"><span>I agree to send this short genetic summary, not the raw file, for an explanation.</span></label>';
     html += '<button class="ai-protocol-btn" type="button" onclick="dnaExplain()">Explain these findings</button>';
     html += '<div id="dna-ai" class="ai-output"></div>';
@@ -660,6 +668,7 @@
     html += '<div class="card"><div class="card-body"><h2 class="score-name">Questions for a clinician</h2><ul>';
     combo.clinician.forEach(function (q) { html += '<li>' + esc(q) + '</li>'; });
     html += '</ul><p class="note-line">Lifestyle notes that already have broad support, such as activity, sleep, and a dietary pattern a clinician agrees with, are not a personal prescription. This page does not select peptides or doses from DNA or from an abnormal lab.</p></div></div>';
+    html += privacyChip();
     html += '<label class="consent"><input type="checkbox" id="combo-consent"><span>I agree to send this combined summary, not the raw files, for an explanation.</span></label>';
     html += '<button class="ai-protocol-btn" type="button" onclick="comboExplain()">Explain this comparison</button>';
     html += '<div id="combo-ai" class="ai-output"></div>';
@@ -702,6 +711,8 @@
       drop.addEventListener('dragover', function (e) { e.preventDefault(); });
       drop.addEventListener('drop', function (e) { e.preventDefault(); if (e.dataTransfer.files[0]) window.handleLabUpload(e.dataTransfer.files[0]); });
     }
+    var privacy = document.getElementById('azPrivacy');
+    if (privacy) privacy.addEventListener('click', function (e) { if (e.target === privacy) privacy.close(); });
     renderReview();
     if (/[?&]example=critical/.test(location.search)) window.bwLoadDemo(true);
     else if (/[?&]example=1/.test(location.search)) window.bwLoadDemo(false);

@@ -10,6 +10,7 @@ const CHROME = process.env.CHROME || '/usr/local/bin/google-chrome';
 
 const views = [
   { name: 'phone', width: 390, height: 844 },
+  { name: 'ipad', width: 768, height: 1024 },
   { name: 'desktop', width: 1280, height: 900 }
 ];
 const pages = [
@@ -84,6 +85,41 @@ function audit() {
       if (view.name === 'phone' && info.bodySize < 15) problems.push('body ' + info.bodySize);
       if (spec.id === 'blood' && info.markers < 1) problems.push('no review cards');
       if (spec.id === 'dna' && info.folds < 1) problems.push('no collapsible sections');
+      if (spec.id === 'blood') {
+        const privacy = await page.evaluate(function () {
+          var tabs = document.querySelector('.tabs-bar');
+          var panel = document.getElementById('panel-blood');
+          var between = [];
+          var el = tabs ? tabs.nextElementSibling : null;
+          while (el && el !== panel) {
+            between.push(el.id || el.className || el.tagName);
+            el = el.nextElementSibling;
+          }
+          var dialog = document.getElementById('azPrivacy');
+          var hero = panel ? panel.querySelector('h1') : null;
+          return {
+            between: between,
+            open: dialog ? dialog.open : true,
+            text: dialog ? dialog.textContent : '',
+            chips: document.querySelectorAll('.az-privacy-chip').length,
+            heroFirst: !!(hero && panel && panel.firstElementChild === hero.closest('.hero-strip'))
+          };
+        });
+        if (privacy.between.length) problems.push('content before the blood panel ' + privacy.between.join(','));
+        if (!privacy.heroFirst) problems.push('hero is not first in the blood panel');
+        if (privacy.open) problems.push('privacy dialog starts open');
+        if (privacy.text.indexOf('not a HIPAA service') < 0 || privacy.text.indexOf('Anthropic') < 0) problems.push('privacy disclosure missing');
+        if (privacy.chips < 2) problems.push('privacy chip missing');
+        await page.evaluate(function () { document.getElementById('azPrivacy').showModal(); });
+        await page.screenshot({ path: path.join(OUT, view.name + '-privacy.png'), fullPage: false });
+        const dialogFit = await page.evaluate(function () {
+          var card = document.querySelector('.az-privacy-card');
+          var r = card.getBoundingClientRect();
+          return { top: r.top, bottom: r.bottom, left: r.left, right: r.right, vw: document.documentElement.clientWidth, vh: window.innerHeight };
+        });
+        if (dialogFit.left < -1 || dialogFit.right > dialogFit.vw + 1 || dialogFit.top < -1) problems.push('privacy dialog off screen');
+        await page.evaluate(function () { document.getElementById('azPrivacy').close(); });
+      }
       if (problems.length) {
         fail++;
         console.log('FAIL', view.name, spec.id, problems.join('; '));
