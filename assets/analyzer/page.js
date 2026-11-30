@@ -322,38 +322,60 @@
     a.remove();
   }
 
+  var fontPromise = null;
+  function loadPdfFonts() {
+    if (fontPromise) return fontPromise;
+    fontPromise = Promise.all([
+      fetch('/assets/fonts/CormorantGaramond-SemiBold.ttf'),
+      fetch('/assets/fonts/Montserrat-Regular.ttf'),
+      fetch('/assets/fonts/Montserrat-SemiBold.ttf')
+    ]).then(function (responses) {
+      if (responses.some(function (r) { return !r.ok; })) throw new Error('The report fonts did not load.');
+      return Promise.all(responses.map(function (r) { return r.arrayBuffer(); }));
+    }).then(function (bufs) {
+      return { display: new Uint8Array(bufs[0]), body: new Uint8Array(bufs[1]), bold: new Uint8Array(bufs[2]) };
+    });
+    return fontPromise;
+  }
+
+  function savePdf(name, doc) {
+    if (!doc) return;
+    loadPdfFonts().then(function (fonts) {
+      downloadPdf(name, E.buildPdf(doc, fonts));
+      toast('PDF downloaded');
+    }).catch(function () {
+      fontPromise = null;
+      toast('The report could not be built. Check the connection and try again.');
+    });
+  }
+
   function bloodPdf() {
     if (!state.blood) return null;
     var p = state.blood.panel;
     var prior = earlierDraw(p.rows);
     var deltas = prior ? E.compareDraws(p.rows, prior) : [];
-    return E.buildPdf({
+    return {
       title: 'Bloodwork analysis',
+      categories: p.categories.map(function (c) { return { name: c.name, score: c.score }; }),
+      markers: p.rows.filter(function (r) { return r.scored; }).map(function (r) {
+        return { name: r.name, value: r.value, unit: r.unit, points: r.points, status: r.status };
+      }),
       sections: [
         { heading: 'Summary', lines: [
           'Wellness score ' + p.overall + ' of 100. ' + p.label + '.',
           'Age ' + (state.blood.meta.age || 'not given') + '. Fasting: ' + state.blood.meta.fastingLabel + '.',
           state.blood.pheno.ok ? ('Biological age ' + (Math.round(state.blood.pheno.pheno * 10) / 10) + ' years, ' + state.blood.pheno.diff.toFixed(1) + ' versus chronological age.') : ('Biological age not calculated. Missing: ' + state.blood.pheno.missing.join(', ') + '.')
         ] },
-        { heading: 'Category scores', lines: p.categories.map(function (c) { return c.name + ' ' + c.score + ' of 100 (' + c.n + ' markers)'; }) },
         { heading: 'Needs clinical follow-up', lines: p.criticals.length ? p.criticals.map(function (c) { return c.name + ' ' + c.value + ' ' + c.unit; }) : ['None of the scored markers crossed a critical-call threshold.'] },
-        { heading: 'Findings', lines: p.rows.filter(function (r) { return r.scored; }).map(function (r) {
-          var bar = r.points === 4 ? '[########]' : r.points === 3 ? '[######--]' : '[##------]';
-          return bar + ' ' + r.name + ' ' + r.value + ' ' + r.unit + ' ' + r.status;
-        }) },
         { heading: 'Earlier draw', lines: deltas.length ? deltas.map(function (d) { return d.name + ' was ' + d.prior + ', now ' + d.value + ' (' + (d.delta > 0 ? '+' : '') + d.delta + ')'; }) : ['No earlier draw is saved on this device.'] },
+        { heading: 'Evidence', lines: ['Optimal counts as 4, inside the reference range as 3, and outside it as 1. The score is the average of those points. It is not a clinical risk score.'] },
         { heading: 'Questions for a clinician', lines: ['Which out-of-range results should be repeated?', 'Do medicines or the timing of the draw change the reading?'] },
         { heading: 'References', lines: ['Levine ME et al., Aging, 2018. Phenotypic age from nine blood markers.'] }
       ]
-    });
+    };
   }
 
-  window.bwPrint = function () {
-    var bytes = bloodPdf();
-    if (!bytes) return;
-    downloadPdf('BioLinked-bloodwork.pdf', bytes);
-    toast('PDF downloaded');
-  };
+  window.bwPrint = function () { savePdf('BioLinked-bloodwork.pdf', bloodPdf()); };
 
   function applyParsedLabs(parsed) {
     if (!parsed.panels.length) { toast('No markers were recognized. You can paste the text or add markers by name.'); return; }
@@ -615,19 +637,18 @@
     var findings = d.rows.filter(function (r) { return r.call && r.call.level !== 'component'; }).map(function (r) {
       return (r.gene || '') + ' ' + r.rsid + ' ' + (r.geno || '') + ' ' + r.call.level + ' ' + r.call.title + (r.pmid ? ' PMID ' + r.pmid : '');
     });
-    downloadPdf('BioLinked-dna.pdf', E.buildPdf({
+    savePdf('BioLinked-dna.pdf', {
       title: 'DNA analysis',
       sections: [
         { heading: 'Summary', lines: [d.found + ' of ' + d.total + ' curated markers were called. Format: ' + (d.format || '') + '.'] },
         { heading: 'APOE', lines: [d.apoe && d.apoe.called ? d.apoe.type + '. ' + d.apoe.text : (d.apoe ? d.apoe.text : 'Not called.')] },
         { heading: 'Pharmacogenes', lines: [d.cyp2c19, d.cyp2d6, d.cyp2c9, d.cyp3a5, d.tpmt].filter(Boolean).map(function (x) { return x.phenotype || x.text; }).concat(['A pharmacogene note is for a prescriber. It is not a dose.']) },
         { heading: 'Findings', lines: findings.length ? findings : ['No called markers.'] },
-        { heading: 'Evidence', lines: ['Established, moderate, preliminary, and pharmacogene labels are on each finding. A pharmacogene note is for a prescriber. It is not a dose.'] },
+        { heading: 'Evidence', lines: ['Established means several studies agree. Moderate means a real but smaller body of evidence. Preliminary means the studies do not agree or are small. Pharmacogene means the note is for a prescriber and is not a dose.'] },
         { heading: 'Questions for a clinician', lines: ['Does any pharmacogene here affect a medicine already prescribed?', 'Which follow-up blood test, if any, fits these findings?'] },
         { heading: 'References', lines: d.rows.filter(function (r) { return r.pmid; }).slice(0, 40).map(function (r) { return r.gene + ' ' + r.rsid + ' PMID ' + r.pmid; }) }
       ]
-    }));
-    toast('PDF downloaded');
+    });
   };
 
   window.dnaDemo = function () {
@@ -679,11 +700,11 @@
 
   window.comboPrint = function () {
     if (!state.combo || !state.blood) return;
-    downloadPdf('BioLinked-combined.pdf', E.buildPdf({
+    savePdf('BioLinked-combined.pdf', {
       title: 'Blood and DNA analysis',
+      categories: state.blood.panel.categories.map(function (c) { return { name: c.name, score: c.score }; }),
       sections: [
         { heading: 'Summary', lines: ['Wellness score ' + state.blood.panel.overall + ' of 100. ' + state.blood.panel.label + '.'] },
-        { heading: 'Category scores', lines: state.blood.panel.categories.map(function (c) { return c.name + ' ' + c.score + ' of 100'; }) },
         { heading: 'How genes and labs compare', lines: state.combo.sections.map(function (s) {
           return (s.established ? 'Established. ' : 'Preliminary. ') + s.title + ': ' + s.relation + (s.genes.length ? ' Genes: ' + s.genes.join(', ') : '');
         }) },
@@ -692,8 +713,7 @@
         { heading: 'APOE', lines: [state.dna && state.dna.apoe && state.dna.apoe.called ? state.dna.apoe.type + '. ' + state.dna.apoe.text : 'APOE type was not called.'] },
         { heading: 'References', lines: ['Levine ME et al., Aging, 2018.', 'CPIC / ClinPGx for the pharmacogenes included in the DNA report.'] }
       ]
-    }));
-    toast('PDF downloaded');
+    });
   };
 
   document.addEventListener('DOMContentLoaded', function () {

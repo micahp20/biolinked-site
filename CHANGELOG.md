@@ -1,3 +1,7 @@
+## 2026-11-30 (branded reports)
+
+- Blood, DNA, and combined PDFs now embed Cormorant Garamond and Montserrat, draw the gold hexagon, and use gold rules and bars. Blood reports chart category scores and each scored marker, and still include the earlier draw, evidence, clinician questions, and references.
+
 ## 2026-11-30 (DNA categories)
 
 - Six more variants were added only where the plus-strand base matches dbSNP and a paper names the variant: MTHFD1 R653Q, TCN2 Pro259Arg, AGTR1 A1166C, ADRB3 Trp64Arg, PPARGC1A Gly482Ser, and TP53 Pro72Arg. The curated set is 93. Alleles that could not be tied to a paper were left out.

@@ -325,6 +325,49 @@ test('AI text is escaped and raw DNA is not packaged for upload', () => {
   assert.ok(/not come back/i.test(E.aiFailureMessage(new Error('timeout'))));
 });
 
+test('branded PDF embeds the site fonts, gold, and charts', () => {
+  const fs = require('fs');
+  const path = require('path');
+  const dir = path.join(__dirname, '../../assets/fonts');
+  const fonts = {
+    display: fs.readFileSync(path.join(dir, 'CormorantGaramond-SemiBold.ttf')),
+    body: fs.readFileSync(path.join(dir, 'Montserrat-Regular.ttf')),
+    bold: fs.readFileSync(path.join(dir, 'Montserrat-SemiBold.ttf'))
+  };
+  const pdfApi = require('../../assets/analyzer/pdf.js');
+  const mont = pdfApi.readFont(fonts.body);
+  const gid = mont.map[65];
+  assert.ok(gid > 0);
+  assert.ok(mont.advances[gid] > 400 && mont.advances[gid] < 1200);
+  const bytes = E.buildPdf({
+    title: 'Bloodwork analysis',
+    categories: [{ name: 'Lipids', score: 72 }, { name: 'Glucose', score: 40 }],
+    markers: [
+      { name: 'HDL cholesterol', value: 62, unit: 'mg/dL', points: 4 },
+      { name: 'Glucose', value: 108, unit: 'mg/dL', points: 1 }
+    ],
+    sections: [
+      { heading: 'Summary', lines: ['Wellness score 70 of 100.'] },
+      { heading: 'Earlier draw', lines: ['Glucose was 90, now 108 (+18)'] },
+      { heading: 'Evidence', lines: ['Optimal counts as 4. This is not a clinical risk score.'] },
+      { heading: 'Questions for a clinician', lines: ['Which result should be repeated?'] },
+      { heading: 'References', lines: ['Levine ME et al., Aging, 2018.'] }
+    ]
+  }, fonts);
+  const text = Buffer.from(bytes).toString('latin1');
+  assert.ok(text.startsWith('%PDF'));
+  ['CormorantGaramond-SemiBold', 'Montserrat-Regular', 'Montserrat-SemiBold', '0.475 0.376 0.184', 'Category scores', 'Lipids', 'HDL cholesterol', 'Earlier draw', 'Evidence', 'Questions for a clinician', 'References', 'not a clinical risk score'].forEach(function (s) {
+    assert.ok(text.indexOf(s) >= 0, s);
+  });
+  assert.ok(text.indexOf(' re f') >= 0);
+  const xref = text.lastIndexOf('xref');
+  const start = Number(text.slice(text.lastIndexOf('startxref') + 9).trim().split('\n')[0]);
+  assert.ok(start > 0 && start < bytes.length);
+  const obj = text.indexOf('1 0 obj');
+  assert.ok(obj > 0);
+  assert.strictEqual(text.slice(obj, obj + 7), '1 0 obj');
+});
+
 test('downloadable PDF reports contain the required sections', () => {
   function textOf(bytes) { return Buffer.from(bytes).toString('latin1'); }
   const blood = textOf(E.buildPdf({
