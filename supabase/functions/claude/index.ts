@@ -7,6 +7,9 @@ const ALLOWED = new Set([
 const MAX_BYTES = 8 * 1024 * 1024;
 const MAX_TOKENS = 2000;
 const HOUR_CAP = 30;
+// Used only when the quota table cannot be read or written. Small on purpose.
+const MEMORY_CAP = 8;
+const memoryHits = new Map<string, number>();
 
 let cachedKey: string | null = null;
 function sb() {
@@ -38,17 +41,29 @@ function rawDnaDump(body: string): boolean {
   return !!hits && hits.length > 25;
 }
 
+function memoryAllow(bucket: string): boolean {
+  const hits = memoryHits.get(bucket) || 0;
+  if (hits >= MEMORY_CAP) return false;
+  if (memoryHits.size > 5000) memoryHits.clear();
+  memoryHits.set(bucket, hits + 1);
+  return true;
+}
+
 async function underCap(ip: string): Promise<boolean> {
   const hour = new Date().toISOString().slice(0, 13);
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(ip + "|" + hour));
   const bucket = [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("").slice(0, 32);
   const client = sb();
   const { data, error } = await client.from("analyzer_ai_quota").select("hits").eq("bucket", bucket).maybeSingle();
-  if (error) return true;
+  // A dead quota table must not leave explanations unlimited, and it must not
+  // switch the explainer off. This isolate then allows a few requests an hour.
+  if (error) return memoryAllow(bucket);
   const hits = data?.hits || 0;
   if (hits >= HOUR_CAP) return false;
-  if (!data) await client.from("analyzer_ai_quota").insert({ bucket, hits: 1 });
-  else await client.from("analyzer_ai_quota").update({ hits: hits + 1 }).eq("bucket", bucket);
+  const write = data
+    ? await client.from("analyzer_ai_quota").update({ hits: hits + 1 }).eq("bucket", bucket)
+    : await client.from("analyzer_ai_quota").insert({ bucket, hits: 1 });
+  if (write.error) return memoryAllow(bucket);
   return true;
 }
 
