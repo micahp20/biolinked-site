@@ -295,6 +295,9 @@ test('combined view separates a gene hit from a normal blood result', () => {
   const combo = E.combine(blood, dna);
   const meth = combo.sections.find(s => s.id === 'methylation');
   assert.strictEqual(meth.relation, 'gene without an abnormal blood result');
+  assert.strictEqual(meth.established, true);
+  assert.ok(meth.consider.indexOf('clinician') >= 0);
+  assert.ok(meth.consider.toLowerCase().indexOf('dose') >= 0);
   const lipids = combo.sections.find(s => s.id === 'lipids');
   assert.strictEqual(lipids.relation, 'blood result without this gene pattern');
   assert.ok(combo.clinician.length >= 3);

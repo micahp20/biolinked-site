@@ -662,28 +662,36 @@
   var COMBINE = [
     { id: 'methylation', title: 'Methylation and B vitamins', genes: ['MTHFR', 'MTR', 'MTRR'], markers: ['homocysteine', 'b12', 'folate', 'mma'],
       established: true,
-      pathway: 'Folate and B12 feed the reactions that keep homocysteine down. A gene change in that pathway matters most when homocysteine, B12, or folate is actually off.' },
+      pathway: 'Folate and B12 feed the reactions that keep homocysteine down. A gene change in that pathway matters most when homocysteine, B12, or folate is actually off.',
+      consider: 'Foods that contain folate, and a B12 check when homocysteine is high, are ordinary topics for a clinician. This is not a supplement dose.' },
     { id: 'glucose', title: 'Glucose regulation', genes: ['TCF7L2', 'SLC30A8', 'KCNJ11', 'PPARG', 'MTNR1B', 'GCKR'], markers: ['glucose', 'hba1c', 'insulin', 'homa'],
       established: true,
-      pathway: 'These genes have been tied to insulin release or to fasting glucose in large studies. The blood sugar on the report is the current measurement.' },
+      pathway: 'These genes have been tied to insulin release or to fasting glucose in large studies. The blood sugar on the report is the current measurement.',
+      consider: 'Walking, sleep, and fewer sugary drinks are the usual first conversation when fasting glucose is high. This is not a meal plan.' },
     { id: 'weight', title: 'Weight-related genes and the metabolic panel', genes: ['FTO', 'MC4R'], markers: ['glucose', 'hba1c', 'trig', 'hdl'],
       established: false,
-      pathway: 'FTO and MC4R shifts in population studies are small next to the measured glucose and triglycerides.' },
+      pathway: 'FTO and MC4R shifts in population studies are small next to the measured glucose and triglycerides.',
+      consider: 'These two genes shift average weight by a small amount in population studies. The glucose and triglyceride numbers are the part to act on with a clinician.' },
     { id: 'lipids', title: 'Lipids and lipid genes', genes: ['APOE', 'LPA', 'PCSK9', 'LDLR', 'APOA5', 'LPL'], markers: ['ldl', 'hdl', 'trig', 'apob', 'lpa', 'tc', 'non_hdl'],
       established: true,
-      pathway: 'APOE, LPA, and the triglyceride genes are compared with the lipid numbers that were measured. The blood result is the one that describes the present.' },
+      pathway: 'APOE, LPA, and the triglyceride genes are compared with the lipid numbers that were measured. The blood result is the one that describes the present.',
+      consider: 'A clinician may discuss activity and dietary pattern, and whether lipoprotein(a) has been measured. This page does not choose a medicine.' },
     { id: 'iron', title: 'Iron genes and the iron panel', genes: ['HFE', 'TMPRSS6'], markers: ['ferritin', 'sat', 'iron', 'tibc'],
       established: true,
-      pathway: 'HFE and TMPRSS6 are read against ferritin and transferrin saturation. The genotype does not show whether iron stores are high today.' },
+      pathway: 'HFE and TMPRSS6 are read against ferritin and transferrin saturation. The genotype does not show whether iron stores are high today.',
+      consider: 'Do not start or stop iron from a genotype. Ferritin and transferrin saturation are the numbers to review with a clinician.' },
     { id: 'vitd', title: 'Vitamin D genes and 25-OH vitamin D', genes: ['CYP2R1', 'GC', 'NADSYN1'], markers: ['vitd'],
       established: false,
-      pathway: 'The gene effects on 25-OH vitamin D in genome-wide studies are small. The blood level is the result.' },
+      pathway: 'The gene effects on 25-OH vitamin D in genome-wide studies are small. The blood level is the result.',
+      consider: 'Time outside, diet, and the 25-OH vitamin D result matter more than these small gene effects. A clinician decides any supplement.' },
     { id: 'liver', title: 'Liver-fat genes and liver enzymes', genes: ['PNPLA3', 'TM6SF2', 'MBOAT7'], markers: ['alt', 'ast', 'ggt'],
       established: true,
-      pathway: 'PNPLA3 I148M has the strongest of these associations with liver fat. Enzymes and imaging are how the liver is checked.' },
+      pathway: 'PNPLA3 I148M has the strongest of these associations with liver fat. Enzymes and imaging are how the liver is checked.',
+      consider: 'Alcohol intake and the liver enzymes are the practical discussion. The gene does not diagnose fatty liver.' },
     { id: 'inflam', title: 'Inflammation genes and CRP', genes: ['IL6', 'TNF', 'IL1B'], markers: ['hscrp', 'esr', 'fibrinogen'],
       established: false,
-      pathway: 'The inflammation variants here have mixed evidence. hs-CRP is the measurement.' }
+      pathway: 'The inflammation variants here have mixed evidence. hs-CRP is the measurement.',
+      consider: 'CRP rises with infection, injury, and extra weight. One of these variants does not explain a high CRP by itself.' }
   ];
 
   function combine(blood, dna) {
@@ -711,7 +719,7 @@
       else if (!geneHits.length && abnormal.length) relation = 'blood result without this gene pattern';
       else if (measured.length) relation = 'no conflict in the markers that were tested';
       return {
-        id: rule.id, title: rule.title, established: rule.established, pathway: rule.pathway,
+        id: rule.id, title: rule.title, established: rule.established, pathway: rule.pathway, consider: rule.consider,
         genes: geneHits, measured: measured.map(function (r) { return { id: r.id, name: r.name, status: r.status, value: r.value, unit: r.unit }; }),
         relation: relation
       };
