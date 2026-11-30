@@ -1,3 +1,7 @@
+## 2026-11-30 (DNA categories)
+
+- Six more variants were added only where the plus-strand base matches dbSNP and a paper names the variant: MTHFD1 R653Q, TCN2 Pro259Arg, AGTR1 A1166C, ADRB3 Trp64Arg, PPARGC1A Gly482Ser, and TP53 Pro72Arg. The curated set is 93. Alleles that could not be tied to a paper were left out.
+
 ## 2026-11-30 (privacy chip)
 
 - The analyzer no longer opens with a block of privacy text above the hero. A “Your privacy” lock chip beside the upload and the explanation consent opens the same disclosure, closed until asked. The consent checkbox stays next to Explain.

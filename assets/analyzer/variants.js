@@ -710,6 +710,54 @@
         AA: g('informational', 'Gln/Gln', 'Reported without a risk label.'),
         AG: g('informational', 'Gln/Arg', 'Reported without a risk label.'),
         GG: g('informational', 'Arg/Arg', 'Reported without a risk label.')
+      } },
+    { rsid: 'rs2236225', gene: 'MTHFD1', name: 'R653Q', pathway: 'methylation', evidence: 'moderate', pmid: '28559181',
+      alleles: ['A', 'G'],
+      limitation: 'Plus-strand A is 1958G>A (arginine to glutamine). It is the MTHFD1 change discussed in folate and neural-tube research. It is not a diagnosis. Homocysteine, folate, and B12 are the blood checks.',
+      calls: {
+        GG: g('typical', 'Arginine/arginine', 'No copy of 1958A.'),
+        AG: g('moderate', 'One glutamine', 'One copy of R653Q.'),
+        AA: g('moderate', 'Glutamine/glutamine', 'Two copies of R653Q. This is not a diagnosis.')
+      } },
+    { rsid: 'rs1801198', gene: 'TCN2', name: 'Pro259Arg', pathway: 'nutrients', evidence: 'moderate', pmid: '27733392',
+      alleles: ['C', 'G'],
+      limitation: 'Plus-strand G is arginine (the 776G allele). A study found 776G with lower holotranscobalamin, the form of B12 that reaches cells. It is not a B12 result. The blood test is the measurement.',
+      calls: {
+        CC: g('typical', 'Proline/proline', 'No copy of 776G.'),
+        CG: g('moderate', 'One arginine', 'One copy of the allele tied to lower holotranscobalamin in that study.'),
+        GG: g('moderate', 'Arginine/arginine', 'Two copies. A B12 test is the way to see whether it matters.')
+      } },
+    { rsid: 'rs5186', gene: 'AGTR1', name: 'A1166C', pathway: 'cardiovascular', evidence: 'preliminary', pmid: '42342768',
+      alleles: ['A', 'C'],
+      limitation: 'Plus-strand C is 1166C. A population study associated this variant with cardiovascular findings. Blood pressure on a cuff is the measurement. This is not a diagnosis.',
+      calls: {
+        AA: g('typical', 'No 1166C', 'No copy of 1166C.'),
+        AC: g('informational', 'One C', 'One copy. Evidence is preliminary.'),
+        CC: g('informational', 'Two copies of C', 'Two copies. Evidence is preliminary.')
+      } },
+    { rsid: 'rs4994', gene: 'ADRB3', name: 'Trp64Arg', pathway: 'metabolic', evidence: 'moderate', pmid: '39294633',
+      alleles: ['A', 'G'],
+      limitation: 'Plus-strand G is arginine (Arg64). A study of children associated Arg64 with higher weight. The effect is small. It does not set a diet.',
+      calls: {
+        AA: g('typical', 'Tryptophan/tryptophan', 'No copy of Arg64.'),
+        AG: g('moderate', 'One arginine', 'One copy of Arg64.'),
+        GG: g('moderate', 'Arginine/arginine', 'Two copies of Arg64.')
+      } },
+    { rsid: 'rs8192678', gene: 'PPARGC1A', name: 'Gly482Ser', pathway: 'exercise', evidence: 'preliminary', pmid: '37104269',
+      alleles: ['C', 'T'],
+      limitation: 'Plus-strand T is serine (Gly482Ser). A study of schoolchildren looked at this change and muscle fitness. It is not a training plan and it is not an injury diagnosis.',
+      calls: {
+        CC: g('typical', 'Glycine/glycine', 'No copy of the serine allele.'),
+        CT: g('informational', 'One serine', 'One copy. Evidence is preliminary.'),
+        TT: g('informational', 'Serine/serine', 'Two copies. Evidence is preliminary.')
+      } },
+    { rsid: 'rs1042522', gene: 'TP53', name: 'Pro72Arg', pathway: 'longevity', evidence: 'preliminary', pmid: '39451031',
+      alleles: ['C', 'G'],
+      limitation: 'Plus-strand G is proline and plus-strand C is arginine at codon 72. Cell studies have compared the two forms. This is not a cancer test and it is not a lifespan prediction.',
+      calls: {
+        GG: g('informational', 'Proline/proline', 'Both copies are proline.'),
+        CG: g('informational', 'Proline/arginine', 'One copy of each form.'),
+        CC: g('informational', 'Arginine/arginine', 'Both copies are arginine.')
       } }
   ];
 

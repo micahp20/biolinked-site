@@ -724,7 +724,7 @@
   }
 
   var COMBINE = [
-    { id: 'methylation', title: 'Methylation and B vitamins', genes: ['MTHFR', 'MTR', 'MTRR'], markers: ['homocysteine', 'b12', 'folate', 'mma'],
+    { id: 'methylation', title: 'Methylation and B vitamins', genes: ['MTHFR', 'MTR', 'MTRR', 'MTHFD1', 'TCN2'], markers: ['homocysteine', 'b12', 'folate', 'mma'],
       established: true,
       pathway: 'Folate and B12 feed the reactions that keep homocysteine down. A gene change in that pathway matters most when homocysteine, B12, or folate is actually off.',
       consider: 'Foods that contain folate, and a B12 check when homocysteine is high, are ordinary topics for a clinician. This is not a supplement dose.' },
@@ -732,7 +732,7 @@
       established: true,
       pathway: 'These genes have been tied to insulin release or to fasting glucose in large studies. The blood sugar on the report is the current measurement.',
       consider: 'Walking, sleep, and fewer sugary drinks are the usual first conversation when fasting glucose is high. This is not a meal plan.' },
-    { id: 'weight', title: 'Weight-related genes and the metabolic panel', genes: ['FTO', 'MC4R'], markers: ['glucose', 'hba1c', 'trig', 'hdl'],
+    { id: 'weight', title: 'Weight-related genes and the metabolic panel', genes: ['FTO', 'MC4R', 'ADRB3'], markers: ['glucose', 'hba1c', 'trig', 'hdl'],
       established: false,
       pathway: 'FTO and MC4R shifts in population studies are small next to the measured glucose and triglycerides.',
       consider: 'These two genes shift average weight by a small amount in population studies. The glucose and triglyceride numbers are the part to act on with a clinician.' },
