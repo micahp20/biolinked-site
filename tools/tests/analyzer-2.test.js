@@ -128,6 +128,15 @@ test('one PDF text line can hold more than one marker', () => {
   assert.strictEqual(rows.find(r => r.id === 'hdl').value, 42);
 });
 
+test('OCR letter swaps still match Quest marker names', () => {
+  const parsed = E.parseLabText(E.repairLabOcr('HEMOGLOBIN Alc 5.8 <5.7 %\nHDL CHOLESTEROL 42 >39 mg/dl\nLDL CHOLESTEROL 140 H <100 mg/dL\nTSH 2.40 0.40-4.50 mIU/L'));
+  const rows = parsed.panels[0].rows;
+  assert.strictEqual(rows.find(function (r) { return r.id === 'hba1c'; }).value, 5.8);
+  assert.strictEqual(rows.find(function (r) { return r.id === 'hdl'; }).value, 42);
+  assert.strictEqual(rows.find(function (r) { return r.id === 'ldl'; }).value, 140);
+  assert.strictEqual(rows.find(function (r) { return r.id === 'tsh'; }).value, 2.4);
+});
+
 test('Quest-style text keeps the value, unit, and reference range', () => {
   const text = [
     'QUEST DIAGNOSTICS',

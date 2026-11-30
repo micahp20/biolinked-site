@@ -345,6 +345,16 @@
     return null;
   }
 
+  function repairLabOcr(text) {
+    return String(text || '')
+      .replace(/hemoglobin\s+a[l1|]c/gi, 'HEMOGLOBIN A1c')
+      .replace(/\bgluc[o0]se\b/gi, 'GLUCOSE')
+      .replace(/\bhd[l1]\s+cholesterol\b/gi, 'HDL CHOLESTEROL')
+      .replace(/\bld[l1]\s*-?\s*cholesterol\b/gi, 'LDL-CHOLESTEROL')
+      .replace(/\bts[h5]\b/gi, 'TSH')
+      .replace(/\bmg\s*\/\s*d[l1|]\b/gi, 'mg/dL');
+  }
+
   function parseLabText(text) {
     var lines = String(text || '').replace(/\r/g, '').split('\n');
     var panels = [{ date: null, rows: [] }];
@@ -920,6 +930,7 @@
     phenoAge: phenoAge,
     phenoFromRows: phenoFromRows,
     homaIr: homaIr,
+    repairLabOcr: repairLabOcr,
     parseLabText: parseLabText,
     parseDnaText: parseDnaText,
     readDnaZip: readDnaZip,

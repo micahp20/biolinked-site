@@ -1,3 +1,7 @@
+## 2026-11-30 (lab photo reading)
+
+- A photo or screenshot of a lab report is cleaned up in the browser (scaled, contrast-stretched, and straightened) and then read on the device. Straight PNG and skewed JPEG copies of a synthetic Quest-style report both fill the review form before any score is run.
+
 ## 2026-11-30 (analyzer privacy and explanations)
 
 - The analyzer page states where a file is read, when a summary is sent, and that saved draws stay on the device. DNA and combined results can request an explanation only after the same consent checkbox. If that request fails, the calculated result stays on the page.
