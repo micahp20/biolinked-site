@@ -313,6 +313,30 @@ test('AI text is escaped and raw DNA is not packaged for upload', () => {
   assert.ok(/not come back/i.test(E.aiFailureMessage(new Error('timeout'))));
 });
 
+test('downloadable PDF reports contain the required sections', () => {
+  function textOf(bytes) { return Buffer.from(bytes).toString('latin1'); }
+  const blood = textOf(E.buildPdf({
+    title: 'Bloodwork analysis',
+    sections: [
+      { heading: 'Summary', lines: ['Wellness score 82 of 100.'] },
+      { heading: 'Category scores', lines: ['Lipids 50 of 100'] },
+      { heading: 'Needs clinical follow-up', lines: ['Potassium 6.8 mmol/L'] },
+      { heading: 'Findings', lines: ['[##------] Glucose 110 mg/dL out-of-range'] },
+      { heading: 'Earlier draw', lines: ['Glucose was 90, now 110'] },
+      { heading: 'Questions for a clinician', lines: ['Which result should be repeated?'] },
+      { heading: 'References', lines: ['Levine 2018'] }
+    ]
+  }));
+  assert.ok(blood.startsWith('%PDF'));
+  ['Summary', 'Category scores', 'Needs clinical follow-up', 'Findings', 'Earlier draw', 'Questions for a clinician', 'References', 'Potassium'].forEach(function (s) {
+    assert.ok(blood.indexOf(s) >= 0, s);
+  });
+  const dna = textOf(E.buildPdf({ title: 'DNA analysis', sections: [{ heading: 'APOE', lines: ['e3/e3'] }, { heading: 'Evidence', lines: ['pharmacogene'] }] }));
+  assert.ok(dna.indexOf('APOE') >= 0 && dna.indexOf('Evidence') >= 0);
+  const both = textOf(E.buildPdf({ title: 'Blood and DNA analysis', sections: [{ heading: 'How genes and labs compare', lines: ['Established. Methylation: matching'] }] }));
+  assert.ok(both.indexOf('How genes and labs compare') >= 0);
+});
+
 test('report contains the required sections and escapes values', () => {
   const html = E.reportHtml('combined', {
     summary: 'Synthetic',

@@ -237,7 +237,7 @@
     html += '<label class="consent"><input type="checkbox" id="ai-consent"><span>I agree to send the short summary on this screen (not the original file) to BioLinked’s explanation service, which forwards it to Anthropic. DNA files are not included.</span></label>';
     html += '<button class="ai-protocol-btn" type="button" onclick="bwExplain()">Explain these results</button>';
     html += '<div id="ai-out" class="ai-output"></div>';
-    html += '<button class="download-btn" style="display:flex" type="button" onclick="bwPrint()">Save as PDF</button>';
+    html += '<button class="download-btn" style="display:flex" type="button" onclick="bwPrint()">Download PDF report</button>';
     col.innerHTML = html;
     if (window.matchMedia && window.matchMedia('(max-width: 899px)').matches) col.scrollIntoView({ block: 'start' });
   }
@@ -284,26 +284,47 @@
     }
   };
 
-  window.bwPrint = function () {
-    if (!state.blood) return;
+  function downloadPdf(name, bytes) {
+    var blob = new Blob([bytes], { type: 'application/pdf' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  }
+
+  function bloodPdf() {
+    if (!state.blood) return null;
     var p = state.blood.panel;
-    var html = E.reportHtml('blood', {
-      summary: 'Age ' + (state.blood.meta.age || 'not given') + ', sex ' + state.blood.meta.sex + ', fasting ' + state.blood.meta.fastingLabel + '.',
-      overall: p.overall,
-      label: p.label,
-      categories: p.categories,
-      criticals: p.criticals,
-      rows: p.rows.map(function (r) { return { name: r.name, value: r.scored ? r.value : r.note, unit: r.unit }; }),
-      references: ['Levine ME et al. Aging. 2018. Phenotypic age.'],
-      questions: ['Which out-of-range results should be repeated?', 'Do medicines or the timing of the draw change the reading?'],
-      history: historyItems().length ? 'A prior score is saved on this device.' : ''
+    var prior = earlierDraw(p.rows);
+    var deltas = prior ? E.compareDraws(p.rows, prior) : [];
+    return E.buildPdf({
+      title: 'Bloodwork analysis',
+      sections: [
+        { heading: 'Summary', lines: [
+          'Wellness score ' + p.overall + ' of 100. ' + p.label + '.',
+          'Age ' + (state.blood.meta.age || 'not given') + '. Fasting: ' + state.blood.meta.fastingLabel + '.',
+          state.blood.pheno.ok ? ('Biological age ' + (Math.round(state.blood.pheno.pheno * 10) / 10) + ' years, ' + state.blood.pheno.diff.toFixed(1) + ' versus chronological age.') : ('Biological age not calculated. Missing: ' + state.blood.pheno.missing.join(', ') + '.')
+        ] },
+        { heading: 'Category scores', lines: p.categories.map(function (c) { return c.name + ' ' + c.score + ' of 100 (' + c.n + ' markers)'; }) },
+        { heading: 'Needs clinical follow-up', lines: p.criticals.length ? p.criticals.map(function (c) { return c.name + ' ' + c.value + ' ' + c.unit; }) : ['None of the scored markers crossed a critical-call threshold.'] },
+        { heading: 'Findings', lines: p.rows.filter(function (r) { return r.scored; }).map(function (r) {
+          var bar = r.points === 4 ? '[########]' : r.points === 3 ? '[######--]' : '[##------]';
+          return bar + ' ' + r.name + ' ' + r.value + ' ' + r.unit + ' ' + r.status;
+        }) },
+        { heading: 'Earlier draw', lines: deltas.length ? deltas.map(function (d) { return d.name + ' was ' + d.prior + ', now ' + d.value + ' (' + (d.delta > 0 ? '+' : '') + d.delta + ')'; }) : ['No earlier draw is saved on this device.'] },
+        { heading: 'Questions for a clinician', lines: ['Which out-of-range results should be repeated?', 'Do medicines or the timing of the draw change the reading?'] },
+        { heading: 'References', lines: ['Levine ME et al., Aging, 2018. Phenotypic age from nine blood markers.'] }
+      ]
     });
-    var w = window.open('', '_blank');
-    if (!w) { toast('Allow pop-ups to save the PDF'); return; }
-    w.document.write('<!DOCTYPE html><html><head><title>BioLinked bloodwork</title><style>body{font-family:Montserrat,sans-serif;padding:32px;color:#222}h1,h2{font-family:"Cormorant Garamond",serif;color:#79602f}</style></head><body>' + html + '</body></html>');
-    w.document.close();
-    w.focus();
-    w.print();
+  }
+
+  window.bwPrint = function () {
+    var bytes = bloodPdf();
+    if (!bytes) return;
+    downloadPdf('BioLinked-bloodwork.pdf', bytes);
+    toast('PDF downloaded');
   };
 
   function applyParsedLabs(parsed) {
@@ -457,27 +478,28 @@
       html += '</div></details>';
     });
     html += '<p class="note-line">Pharmacogene notes are for the person who prescribes a drug. This page does not give a dose and does not recommend a compound from a genotype.</p>';
-    html += '<button class="download-btn" style="display:flex" type="button" onclick="dnaPrint()">Save DNA report as PDF</button>';
+    html += '<button class="download-btn" style="display:flex" type="button" onclick="dnaPrint()">Download DNA PDF</button>';
     col.innerHTML = html;
   }
 
   window.dnaPrint = function () {
     if (!state.dna) return;
-    var refs = state.dna.rows.filter(function (r) { return r.pmid; }).map(function (r) { return r.gene + ' ' + r.rsid + ' PMID ' + r.pmid; });
-    var html = E.reportHtml('dna', {
-      summary: state.dna.found + ' markers called of ' + state.dna.total + '.',
-      apoe: state.dna.apoe && state.dna.apoe.called ? state.dna.apoe.type + '. ' + state.dna.apoe.text : (state.dna.apoe && state.dna.apoe.text),
-      rows: state.dna.rows.filter(function (r) { return r.call && r.call.level !== 'typical' && r.call.level !== 'informational' && r.call.level !== 'component'; }).map(function (r) {
-        return { name: r.gene + ' ' + r.rsid, value: r.geno, unit: r.call.level };
-      }),
-      references: refs.slice(0, 40),
-      questions: ['Does any pharmacogene here affect a medicine I already take?', 'Which follow-up blood test, if any, fits these findings?']
+    var d = state.dna;
+    var findings = d.rows.filter(function (r) { return r.call && r.call.level !== 'component'; }).map(function (r) {
+      return (r.gene || '') + ' ' + r.rsid + ' ' + (r.geno || '') + ' ' + r.call.level + ' ' + r.call.title + (r.pmid ? ' PMID ' + r.pmid : '');
     });
-    var w = window.open('', '_blank');
-    if (!w) return;
-    w.document.write('<!DOCTYPE html><html><head><title>BioLinked DNA</title><style>body{font-family:Montserrat,sans-serif;padding:32px}h1,h2{font-family:"Cormorant Garamond",serif;color:#79602f}</style></head><body>' + html + '</body></html>');
-    w.document.close();
-    w.print();
+    downloadPdf('BioLinked-dna.pdf', E.buildPdf({
+      title: 'DNA analysis',
+      sections: [
+        { heading: 'Summary', lines: [d.found + ' of ' + d.total + ' curated markers were called. Format: ' + (d.format || '') + '.'] },
+        { heading: 'APOE', lines: [d.apoe && d.apoe.called ? d.apoe.type + '. ' + d.apoe.text : (d.apoe ? d.apoe.text : 'Not called.')] },
+        { heading: 'Findings', lines: findings.length ? findings : ['No called markers.'] },
+        { heading: 'Evidence', lines: ['Established, moderate, preliminary, and pharmacogene labels are on each finding. A pharmacogene note is for a prescriber. It is not a dose.'] },
+        { heading: 'Questions for a clinician', lines: ['Does any pharmacogene here affect a medicine already prescribed?', 'Which follow-up blood test, if any, fits these findings?'] },
+        { heading: 'References', lines: d.rows.filter(function (r) { return r.pmid; }).slice(0, 40).map(function (r) { return r.gene + ' ' + r.rsid + ' PMID ' + r.pmid; }) }
+      ]
+    }));
+    toast('PDF downloaded');
   };
 
   window.dnaDemo = function () {
@@ -517,29 +539,28 @@
     html += '<div class="card"><div class="card-body"><h2 class="score-name">Questions for a clinician</h2><ul>';
     combo.clinician.forEach(function (q) { html += '<li>' + esc(q) + '</li>'; });
     html += '</ul><p class="note-line">Lifestyle notes that already have broad support, such as activity, sleep, and a dietary pattern a clinician agrees with, are not a personal prescription. This page does not select peptides or doses from DNA or from an abnormal lab.</p></div></div>';
-    html += '<button class="download-btn" style="display:flex" type="button" onclick="comboPrint()">Save combined report as PDF</button>';
+    html += '<button class="download-btn" style="display:flex" type="button" onclick="comboPrint()">Download combined PDF</button>';
     col.innerHTML = html;
     state.combo = combo;
   }
 
   window.comboPrint = function () {
     if (!state.combo || !state.blood) return;
-    var html = E.reportHtml('combined', {
-      summary: 'Wellness score ' + state.blood.panel.overall + ' (' + state.blood.panel.label + ').',
-      overall: state.blood.panel.overall,
-      label: state.blood.panel.label,
-      categories: state.blood.panel.categories,
-      criticals: state.blood.panel.criticals,
-      rows: state.combo.sections.map(function (s) { return { name: s.title, value: s.relation, unit: s.genes.join(', ') }; }),
-      apoe: state.dna && state.dna.apoe && state.dna.apoe.called ? state.dna.apoe.type : '',
-      questions: state.combo.clinician,
-      references: ['Levine 2018 PhenoAge', 'ClinPGx / CPIC for the pharmacogenes that were tested']
-    });
-    var w = window.open('', '_blank');
-    if (!w) return;
-    w.document.write('<!DOCTYPE html><html><head><title>BioLinked combined</title><style>body{font-family:Montserrat,sans-serif;padding:32px}h1,h2{font-family:"Cormorant Garamond",serif;color:#79602f}</style></head><body>' + html + '</body></html>');
-    w.document.close();
-    w.print();
+    downloadPdf('BioLinked-combined.pdf', E.buildPdf({
+      title: 'Blood and DNA analysis',
+      sections: [
+        { heading: 'Summary', lines: ['Wellness score ' + state.blood.panel.overall + ' of 100. ' + state.blood.panel.label + '.'] },
+        { heading: 'Category scores', lines: state.blood.panel.categories.map(function (c) { return c.name + ' ' + c.score + ' of 100'; }) },
+        { heading: 'How genes and labs compare', lines: state.combo.sections.map(function (s) {
+          return (s.established ? 'Established. ' : 'Preliminary. ') + s.title + ': ' + s.relation + (s.genes.length ? ' Genes: ' + s.genes.join(', ') : '');
+        }) },
+        { heading: 'Follow-up tests to discuss', lines: state.combo.followups.length ? state.combo.followups : ['No extra test was suggested from this pair of files.'] },
+        { heading: 'Questions for a clinician', lines: state.combo.clinician },
+        { heading: 'APOE', lines: [state.dna && state.dna.apoe && state.dna.apoe.called ? state.dna.apoe.type + '. ' + state.dna.apoe.text : 'APOE type was not called.'] },
+        { heading: 'References', lines: ['Levine ME et al., Aging, 2018.', 'CPIC / ClinPGx for the pharmacogenes included in the DNA report.'] }
+      ]
+    }));
+    toast('PDF downloaded');
   };
 
   document.addEventListener('DOMContentLoaded', function () {

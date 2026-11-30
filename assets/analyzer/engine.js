@@ -770,6 +770,90 @@
     };
   }
 
+  function pdfSafe(s) {
+    return String(s == null ? '' : s)
+      .replace(/\u03b5/g, 'e')
+      .replace(/[\u2013\u2014]/g, '-')
+      .replace(/[\u2018\u2019]/g, "'")
+      .replace(/[\u201c\u201d]/g, '"')
+      .replace(/[^\x20-\x7E]/g, ' ')
+      .replace(/\\/g, '\\\\')
+      .replace(/\(/g, '\\(')
+      .replace(/\)/g, '\\)');
+  }
+
+  function buildPdf(doc) {
+    doc = doc || {};
+    var pages = [];
+    var cmds = [];
+    var y = 730;
+    function newPage() {
+      if (cmds.length) pages.push(cmds);
+      cmds = ['0.47 0.38 0.18 RG 54 752 m 558 752 l S 0 0 0 RG'];
+      y = 730;
+    }
+    function line(str, size, font) {
+      if (y < 64) newPage();
+      cmds.push('BT /' + (font || 'F1') + ' ' + size + ' Tf 54 ' + y + ' Td (' + pdfSafe(str).slice(0, 110) + ') Tj ET');
+      y -= size + 5;
+    }
+    function wrap(str, size, font) {
+      var words = String(str || '').split(/\s+/).filter(Boolean);
+      var buf = '';
+      var max = 88;
+      words.forEach(function (w) {
+        var next = (buf ? buf + ' ' : '') + w;
+        if (next.length > max) {
+          if (buf) line(buf, size, font);
+          buf = w;
+        } else buf = next;
+      });
+      if (buf) line(buf, size, font);
+    }
+    newPage();
+    line('BioLinked', 16, 'F2');
+    wrap(doc.title || 'Health report', 14, 'F2');
+    wrap('Educational report. Not a diagnosis. The wellness score is a custom 4/3/1 average, not a clinical risk score.', 9, 'F1');
+    y -= 6;
+    (doc.sections || []).forEach(function (sec) {
+      y -= 4;
+      line(sec.heading || 'Section', 12, 'F2');
+      (sec.lines || []).forEach(function (row) { wrap(row, 10, 'F1'); });
+    });
+    wrap('Consumer DNA data does not diagnose disease. Unknown genotypes are not called typical. Missing biomarkers are not guessed.', 9, 'F1');
+    pages.push(cmds);
+    var objects = [];
+    function add(body) { objects.push(body); return objects.length; }
+    var font1 = add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>');
+    var font2 = add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>');
+    var pageIds = [];
+    pages.forEach(function (content) {
+      var stream = content.join('\n');
+      var cid = add('<< /Length ' + stream.length + ' >>\nstream\n' + stream + '\nendstream');
+      var pid = add('<< /Type /Page /Parent PAGES 0 R /MediaBox [0 0 612 792] /Contents ' + cid + ' 0 R /Resources << /Font << /F1 ' + font1 + ' 0 R /F2 ' + font2 + ' 0 R >> >> >>');
+      pageIds.push(pid);
+    });
+    var kids = pageIds.map(function (id) { return id + ' 0 R'; }).join(' ');
+    var pagesId = add('<< /Type /Pages /Count ' + pageIds.length + ' /Kids [' + kids + '] >>');
+    var catalogId = add('<< /Type /Catalog /Pages ' + pagesId + ' 0 R >>');
+    var body = objects.map(function (obj, i) {
+      return obj.replace('Parent PAGES 0 R', 'Parent ' + pagesId + ' 0 R');
+    });
+    var pdf = '%PDF-1.4\n';
+    var offsets = [0];
+    body.forEach(function (obj, i) {
+      offsets.push(pdf.length);
+      pdf += (i + 1) + ' 0 obj\n' + obj + '\nendobj\n';
+    });
+    var xref = pdf.length;
+    pdf += 'xref\n0 ' + (body.length + 1) + '\n0000000000 65535 f \n';
+    for (var i = 1; i <= body.length; i++) pdf += String(offsets[i]).padStart(10, '0') + ' 00000 n \n';
+    pdf += 'trailer << /Size ' + (body.length + 1) + ' /Root ' + catalogId + ' 0 R >>\nstartxref\n' + xref + '\n%%EOF';
+    var out = new Uint8Array(pdf.length);
+    for (var c = 0; c < pdf.length; c++) out[c] = pdf.charCodeAt(c);
+    return out;
+  }
+
   function reportHtml(kind, model) {
     model = model || {};
     var parts = [];
@@ -843,6 +927,7 @@
     buildExplainPayload: buildExplainPayload,
     aiFailureMessage: aiFailureMessage,
     reportHtml: reportHtml,
+    buildPdf: buildPdf,
     catalog: catalog,
     variants: variants
   };
