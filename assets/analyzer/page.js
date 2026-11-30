@@ -412,10 +412,101 @@
     return out.join('\n');
   }
 
+  function loadImage(file) {
+    return new Promise(function (resolve, reject) {
+      var url = URL.createObjectURL(file);
+      var img = new Image();
+      img.onload = function () { URL.revokeObjectURL(url); resolve(img); };
+      img.onerror = function () { URL.revokeObjectURL(url); reject(new Error('This photo could not be opened. Use a JPEG or a screenshot.')); };
+      img.src = url;
+    });
+  }
+
+  function paintGray(img, angle, scale) {
+    var w = Math.max(1, Math.round(img.width * scale));
+    var h = Math.max(1, Math.round(img.height * scale));
+    var pad = Math.round(Math.max(w, h) * 0.08);
+    var canvas = document.createElement('canvas');
+    canvas.width = w + pad * 2;
+    canvas.height = h + pad * 2;
+    var ctx = canvas.getContext('2d', { willReadFrequently: true });
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.translate(canvas.width / 2, canvas.height / 2);
+    ctx.rotate(angle * Math.PI / 180);
+    ctx.drawImage(img, -w / 2, -h / 2, w, h);
+    var data = ctx.getImageData(0, 0, canvas.width, canvas.height);
+    var px = data.data;
+    var min = 255;
+    var max = 0;
+    var i;
+    for (i = 0; i < px.length; i += 4) {
+      var g = (px[i] * 0.3 + px[i + 1] * 0.59 + px[i + 2] * 0.11);
+      if (g < min) min = g;
+      if (g > max) max = g;
+      px[i] = px[i + 1] = px[i + 2] = g;
+    }
+    var span = Math.max(1, max - min);
+    for (i = 0; i < px.length; i += 4) {
+      var stretched = (px[i] - min) / span * 255;
+      var v = stretched < 160 ? 0 : 255;
+      px[i] = px[i + 1] = px[i + 2] = v;
+    }
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.putImageData(data, 0, 0);
+    return canvas;
+  }
+
+  function rowContrast(canvas) {
+    var ctx = canvas.getContext('2d', { willReadFrequently: true });
+    var data = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+    var rows = new Array(canvas.height);
+    var y;
+    var x;
+    for (y = 0; y < canvas.height; y++) {
+      var dark = 0;
+      var start = y * canvas.width * 4;
+      for (x = 0; x < canvas.width; x += 3) {
+        if (data[start + x * 4] < 128) dark++;
+      }
+      rows[y] = dark;
+    }
+    var mean = 0;
+    for (y = 0; y < rows.length; y++) mean += rows[y];
+    mean /= rows.length || 1;
+    var variance = 0;
+    for (y = 0; y < rows.length; y++) {
+      var d = rows[y] - mean;
+      variance += d * d;
+    }
+    return variance / (rows.length || 1);
+  }
+
+  function prepareLabPhoto(img) {
+    var scale = img.width < 1400 ? 1400 / img.width : 1;
+    var bestAngle = 0;
+    var bestScore = -1;
+    var angle;
+    for (angle = -7; angle <= 7; angle += 1) {
+      var trial = paintGray(img, angle, scale);
+      var score = rowContrast(trial);
+      if (score > bestScore) { bestScore = score; bestAngle = angle; }
+    }
+    return paintGray(img, bestAngle, scale);
+  }
+
   async function imageText(file) {
     if (!window.Tesseract) await loadScript('https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js');
-    var result = await window.Tesseract.recognize(file, 'eng');
-    return (result && result.data && result.data.text) || '';
+    var img = await loadImage(file);
+    var canvas = prepareLabPhoto(img);
+    var result = await window.Tesseract.recognize(canvas, 'eng', { tessedit_pageseg_mode: '6' });
+    var text = E.repairLabOcr((result && result.data && result.data.text) || '');
+    if (E.parseLabText(text).markerCount < 2) {
+      var retry = await window.Tesseract.recognize(canvas, 'eng', { tessedit_pageseg_mode: '4' });
+      var alt = E.repairLabOcr((retry && retry.data && retry.data.text) || '');
+      if (E.parseLabText(alt).markerCount > E.parseLabText(text).markerCount) text = alt;
+    }
+    return text;
   }
 
   window.handleLabUpload = async function (file) {
