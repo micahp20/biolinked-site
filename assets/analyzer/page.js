@@ -133,6 +133,17 @@
     toast('Analysis ready');
   };
 
+  function earlierDraw(rows) {
+    var items = historyItems();
+    for (var i = items.length - 1; i >= 0; i--) {
+      var cmp = E.compareDraws(rows, items[i]);
+      var scored = rows.filter(function (r) { return r.scored; }).length;
+      var identical = cmp.length === scored && cmp.length > 0 && cmp.every(function (d) { return d.delta === 0; });
+      if (!identical) return items[i];
+    }
+    return null;
+  }
+
   function historyItems() {
     try { return JSON.parse(localStorage.getItem(HIST) || '[]'); } catch (e) { return []; }
   }
@@ -189,10 +200,11 @@
     if (b.meta.fasting === false) {
       html += '<p class="note-line">This draw was marked not fasting. Glucose, insulin, and triglycerides are listed and not scored.</p>';
     }
-    var prior = historyItems();
-    if (prior.length) {
-      var last = prior[prior.length - 1];
-      html += '<p class="note-line">Earlier draw saved on this device (' + esc(last.date) + ') scored ' + esc(last.score) + '.</p>';
+    var prior = earlierDraw(p.rows);
+    var priorMap = {};
+    if (prior) {
+      E.compareDraws(p.rows, prior).forEach(function (d) { priorMap[d.id] = d; });
+      html += '<p class="note-line">Compared with the draw saved on this device from ' + esc(prior.date || 'an earlier date') + ', score ' + esc(prior.score == null ? '—' : prior.score) + '.</p>';
     }
     var byCat = {};
     p.rows.forEach(function (r) {
@@ -209,6 +221,10 @@
         var cls = r.critical ? 'critical' : (r.status === 'optimal' ? 'optimal' : (r.status === 'out-of-range' ? 'high' : ''));
         html += '<article class="bm-card ' + cls + '"><div class="bm-top"><div class="bm-name">' + esc(r.name) + '</div><div class="bm-val-unit">' + esc(r.displayValue != null ? r.displayValue : r.value) + ' <span>' + esc(r.unit || '') + '</span></div></div>';
         html += '<div class="bm-range">' + esc(r.scored ? (r.status + ' · ' + r.points + ' pts') : (r.note || '')) + '</div>';
+        if (priorMap[r.id]) {
+          var dlt = priorMap[r.id].delta;
+          html += '<div class="bm-range">Was ' + esc(priorMap[r.id].prior) + ' ' + esc(priorMap[r.id].unit) + ' · ' + (dlt > 0 ? '+' : '') + esc(dlt) + '</div>';
+        }
         html += '<details class="az-more"><summary>What this is</summary><p>' + esc(r.what || r.note || '') + '</p>';
         if (r.scored) html += '<p>Reference ' + esc(r.refLow == null ? '—' : r.refLow) + '–' + esc(r.refHigh == null ? '—' : r.refHigh) + ' (' + esc(r.refSource) + ').</p>';
         html += '</details></article>';

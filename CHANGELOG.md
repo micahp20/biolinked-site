@@ -1,3 +1,8 @@
+## 2026-11-30 (analyzer history and PDF lines)
+
+- A saved draw on this device is compared marker by marker with the current result. An identical save is not treated as a change.
+- Lab text that puts several results on one line, which is how many PDFs extract, keeps each marker. A synthetic Quest-style PDF is read in the browser and waits for review before scoring.
+
 ## 2026-11-30 (Analyzer 2.0 and phone layout)
 
 - The blood and DNA analyzer scores 212 markers with the 4/3/1 wellness score, uses Levine PhenoAge only when the nine published inputs are present, and reads 23andMe, Ancestry, MyHeritage, FamilyTreeDNA, and zip files in the browser. Unknown genotypes are not called typical. APOE needs both SNPs. Abnormal labs and DNA do not generate a compound or a dose.

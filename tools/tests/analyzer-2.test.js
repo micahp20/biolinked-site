@@ -121,6 +121,13 @@ test('unit conversion uses published factors and refuses Lp(a) unit mixing', () 
   assert.strictEqual(no.ok, true);
 });
 
+test('one PDF text line can hold more than one marker', () => {
+  const parsed = E.parseLabText('GLUCOSE 108 H 65-99 mg/dL HDL CHOLESTEROL 42 >39 mg/dL');
+  const rows = parsed.panels[0].rows;
+  assert.strictEqual(rows.find(r => r.id === 'glucose').value, 108);
+  assert.strictEqual(rows.find(r => r.id === 'hdl').value, 42);
+});
+
 test('Quest-style text keeps the value, unit, and reference range', () => {
   const text = [
     'QUEST DIAGNOSTICS',
@@ -334,6 +341,17 @@ test('variant table does not label every genotype typical by default', () => {
       assert.strictEqual(k, k.split('').sort().join(''), s.rsid);
     });
   });
+});
+
+test('history compares a marker with an earlier draw and skips an identical save', () => {
+  const current = [
+    { id: 'glucose', name: 'Fasting glucose', value: 110, unit: 'mg/dL', scored: true },
+    { id: 'hdl', name: 'HDL cholesterol', value: 50, unit: 'mg/dL', scored: true }
+  ];
+  const cmp = E.compareDraws(current, { date: '2026-01-02', rows: [{ id: 'glucose', value: 90, unit: 'mg/dL' }] });
+  assert.strictEqual(cmp.length, 1);
+  assert.strictEqual(cmp[0].delta, 20);
+  assert.strictEqual(cmp[0].prior, 90);
 });
 
 test('female testosterone is not scored on the male reference', () => {
