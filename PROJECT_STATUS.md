@@ -1,3 +1,9 @@
+## 2026-12-01 — JC Kelley 12-month quote: SS-31 and MOTS-c removed
+- Request: owner, "Remove ss-31 and mots and update."
+- Paths: `jckelley/index.html`, `jckelley/sw.js`, both `cart-config.json` files.
+- New unpaid total $2,414.94 (BAC 5×30 mL $49.95). Paid August $910 kept.
+- Checks: node --check; local and live desktop 1280 / phone 390, fresh and old saved storage; healthcheck --only jckelley. No ledger/inventory. No real charge.
+
 ## 2026-12-01 — JC Kelley 12-month quote (DRAFT PR, not merged)
 - Request: owner asked for a 12-month Holy Trinity + NAD+/Glutathione + SS-31/MOTS-c quote for JC Kelley.
 - Paths: `jckelley/index.html`, `jckelley/sw.js`, `cart-config.json`, `supabase/functions/create-payment-intent/cart-config.json`.
