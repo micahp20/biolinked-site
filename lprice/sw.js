@@ -1,9 +1,9 @@
 // BioLinked client protocol service worker — network-first so the protocol is
 // never stale. Scoped to /lprice/.
-const CACHE = 'lprice-paid-invoice-20261123-v1-sheet1-sheet2-edsave1-cart2-card3-defs1128-cartcard1128-sched1129-htonly1129-inv1129-bac10first1129-shipaddr1129-shipaddrfix1129';
+const CACHE = 'lprice-paid-invoice-20261123-v1-sheet1-sheet2-edsave1-cart2-card3-defs1128-cartcard1128-sched1129-htonly1129-inv1129-bac10first1129-shipaddr1129-shipaddrfix1129-quotesent1201';
 const ASSETS = [
   '/portal-extras.css?v=1',
-  '/portal-extras.js?v=4',
+  '/portal-extras.js?v=6',
   '/bio-age.js?v=2',
   '/calc-feedback.js?v=1',
   '/lprice/protocol-copy.js?v=3',

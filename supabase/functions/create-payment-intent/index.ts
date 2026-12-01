@@ -10,9 +10,33 @@
 // function whenever that file changes.
 import CART from "./cart-config.json" with { type: "json" };
 import { clientEmailHtml, ownerEmailHtml, clientSubject, ownerSubject } from "../_shared/order-email.ts";
-type CartQuote = { i: number; id: string; label: string; merch: number; bac: boolean; ship: boolean; flat?: boolean };
+type CartQuote = { i: number; id: string; label: string; merch: number; bac: boolean; ship: boolean; flat?: boolean; items?: [string, number, number][] };
 type CartClient = { card: boolean; own_sheet: boolean; quotes: CartQuote[] };
-const CART_CLIENTS = (CART as { clients: Record<string, CartClient> }).clients;
+const CART_CLIENTS = (CART as unknown as { clients: Record<string, CartClient> }).clients;
+// Own-sheet / no-card pages: NEVER charged from this list. Only lets manual-pay
+// "I sent payment" record the order and send the itemized confirmation emails.
+const RECORD_CLIENTS = ((CART as unknown as { records?: Record<string, { quotes: CartQuote[] }> }).records) || {};
+
+function quoteIds(quoteId: string) {
+  if (quoteId.startsWith("cart:")) return quoteId.slice(5).split("+");
+  if (/^cart-[1-9](?:-[1-9]){1,8}$/.test(quoteId)) return quoteId.slice(5).split("-").map((n) => `cycle-${n}`);
+  return [quoteId];
+}
+// Manual-pay only (Venmo / Cash App / Zelle): same pricing rule, from the records list.
+function recordQuote(slug: string, quoteId: string): Quote | undefined {
+  const c = RECORD_CLIENTS[slug];
+  if (!c) return undefined;
+  const ids = quoteIds(quoteId);
+  if (!ids.length || new Set(ids).size !== ids.length) return undefined;
+  const sel = ids.map((id) => c.quotes.find((q) => q.id === id));
+  if (!sel.every(Boolean)) return undefined;
+  const qs = sel as CartQuote[];
+  const base = qs.reduce((s, q) => s + q.merch, 0) +
+    (qs.some((q) => q.bac) ? CART.standard_bac_cents : 0) +
+    (qs.some((q) => q.ship) ? CART.shipping_cents : 0);
+  if (!(base > 0)) return undefined;
+  return { client: slug, label: qs.length === 1 ? qs[0].label : "Cart: " + qs.map((q) => q.label).join(" + "), base, charge: Math.round(base * (100 + CART.card_fee_pct) / 100), manualOnly: true };
+}
 
 // One pricing rule for single quotes and carts: merchandise + standard BAC water
 // once + shipping once (each only if a selected quote carries it).
@@ -39,7 +63,7 @@ const ALLOWED_ORIGINS = [
   "https://www.biolinkedsolutions.com",
 ];
 
-type Quote = { client: string; label: string; base: number; charge: number };
+type Quote = { client: string; label: string; base: number; charge: number; manualOnly?: boolean };
 // key: "<slug>/<quote id>". base/charge in cents. charge = round(base * 1.03).
 const QUOTES: Record<string, Quote> = {
   "lprice/cycle-1": { client: "lprice", label: "Cycle 1", base: 141497, charge: 145742 },
@@ -117,22 +141,35 @@ function requireShipping(input: any, name: string): Fulfillment | null {
   const address = parseAddress(input?.address, name);
   return address ? { method: "shipping", address } : null;
 }
+// Itemized lines for OUR Resend email only (never sent to Stripe). Uses each quote's
+// "items" from cart-config.json; falls back to one line per quote if they do not add up.
 function quoteItems(q: Quote, slug: string, quoteId: string) {
-  const c = CART_CLIENTS[slug];
-  let ids: string[];
-  if (quoteId.startsWith("cart:")) ids = quoteId.slice(5).split("+");
-  else if (/^cart-[1-9](?:-[1-9]){1,8}$/.test(quoteId)) ids = quoteId.slice(5).split("-").map((n) => `cycle-${n}`);
-  else ids = [quoteId];
-  const items: { name: string; qty: number; price: number }[] = [];
+  const c = CART_CLIENTS[slug] || RECORD_CLIENTS[slug];
+  const ids = quoteIds(quoteId);
+  let items: { name: string; qty: number; price: number }[] = [];
   let shipping = 0;
   if (c) {
     const sel = ids.map((id) => c.quotes.find((x) => x.id === id)).filter(Boolean) as CartQuote[];
-    for (const row of sel) items.push({ name: row.label, qty: 1, price: row.merch / 100 });
+    for (const row of sel) {
+      const lines = Array.isArray(row.items) ? row.items : null;
+      const sum = lines ? lines.reduce((s, l) => s + Number(l[1]) * Number(l[2]), 0) : -1;
+      if (lines && lines.length && sum === row.merch) {
+        for (const l of lines) items.push({ name: String(l[0]).slice(0, 200), qty: Number(l[1]), price: Number(l[2]) / 100 });
+      } else items.push({ name: row.label, qty: 1, price: row.merch / 100 });
+    }
     if (sel.some((row) => row.bac)) items.push({ name: "BAC Water · 10 mL (one per order)", qty: 1, price: CART.standard_bac_cents / 100 });
     if (sel.some((row) => row.ship)) shipping = CART.shipping_cents / 100;
   } else {
     items.push({ name: q.label, qty: 1, price: q.base / 100 });
   }
+  // Same item on two selected quotes: one line with the combined quantity.
+  const merged = new Map<string, { name: string; qty: number; price: number }>();
+  for (const it of items) {
+    const k = it.name + "|" + it.price;
+    const m = merged.get(k);
+    if (m) m.qty += it.qty; else merged.set(k, { ...it });
+  }
+  items = [...merged.values()];
   return { items, subtotal: Math.round((q.base / 100 - shipping) * 100) / 100, shipping, total: q.base / 100 };
 }
 
@@ -156,18 +193,18 @@ async function sendMail(k: string, to: string, subject: string, html: string) {
   const j = await r.json().catch(() => ({}));
   return r.ok ? { ok: true, id: j.id } : { ok: false, error: String(j.message || r.status).slice(0, 200) };
 }
-async function sendClientEmail(orderId: string, row: any, paid: boolean, method: string, fulfillment: Fulfillment, handle?: string) {
+async function sendClientEmail(orderId: string, row: any, paid: boolean, method: string, fulfillment: Fulfillment, handle?: string, pending = false) {
   const emails = { ...(row.emails || {}), fulfillment };
-  if (emails.client?.ok && emails.owner?.ok) return "sent";
+  if (emails.client?.ok && emails.owner?.ok) return { client: "sent", owner: "sent" };
   const k = await resendKey();
   if (!k) emails.error = "no key";
   else {
-    const opts = { name: row.name, contact: row.email || row.contact, items: row.items, shipping: Number(row.shipping || 0), total: Number(row.total || 0), method, fulfillment, paid, test: !!row.is_test, handle, orderId, fee: row.emails?.fee };
+    const opts = { name: row.name, contact: row.email || row.contact, items: row.items, shipping: Number(row.shipping || 0), total: Number(row.total || 0), method, fulfillment, paid, pending, test: !!row.is_test, handle, orderId, fee: row.emails?.fee };
     if (!emails.owner?.ok) emails.owner = await sendMail(k, OWNER, ownerSubject(opts), ownerEmailHtml(opts));
     if (!emails.client?.ok && row.email) emails.client = await sendMail(k, row.email, clientSubject(opts), clientEmailHtml(opts));
   }
   await fetch(SB + "/rest/v1/site_orders?id=eq." + encodeURIComponent(orderId), { method: "PATCH", headers: dbHeaders(), body: JSON.stringify({ emails }) });
-  return emails.client?.ok ? "sent" : (row.email ? "failed" : "none");
+  return { client: emails.client?.ok ? "sent" : (row.email ? "failed" : "none"), owner: emails.owner?.ok ? "sent" : "failed" };
 }
 
 Deno.serve(async (req: Request) => {
@@ -177,6 +214,11 @@ Deno.serve(async (req: Request) => {
 
   let body: any = {};
   try { body = await req.json(); } catch { return json({ error: "bad_json" }, 400, origin); }
+
+  // Health check: which quote Pay now features this deployment has (no side effects).
+  if (body.action === "capabilities") {
+    return json({ record_probe: true, sent_pending_email: true, owner_and_client_email: true, itemized: true, records_clients: Object.keys(RECORD_CLIENTS).length }, 200, origin);
+  }
 
   // Cancel an unpaid PaymentIntent that this function created (tests / abandoned sheets).
   if (body.cancel) {
@@ -197,6 +239,11 @@ Deno.serve(async (req: Request) => {
       body: new URLSearchParams({ cancellation_reason: "abandoned" }),
     });
     const cp = await c.json();
+    if (c.ok && SB && SR) {
+      await fetch(SB + "/rest/v1/site_orders?payment_handle=eq." + encodeURIComponent(id) + "&status=eq.new", {
+        method: "PATCH", headers: dbHeaders(), body: JSON.stringify({ status: "cancelled" }),
+      }).catch(() => null);
+    }
     return json({ id, status: cp.status || "error" }, c.ok ? 200 : 502, origin);
   }
 
@@ -219,14 +266,16 @@ Deno.serve(async (req: Request) => {
       if (!patched.ok) return json({ error: "order_update_failed" }, 500, origin);
     }
     const fulfillment = rows[0].emails?.fulfillment || (rows[0].shipping_address ? { method: "shipping", address: rows[0].shipping_address } : null);
-    const client_email = fulfillment ? await sendClientEmail(rows[0].id, rows[0], true, "Card / Apple Pay", fulfillment) : "none";
-    return json({ paid: true, client_email }, 200, origin);
+    const sent = fulfillment ? await sendClientEmail(rows[0].id, rows[0], true, "Card / Apple Pay", fulfillment) : { client: "none", owner: "failed" };
+    return json({ paid: true, client_email: sent.client, owner_email: sent.owner }, 200, origin);
   }
 
   const slug = String(body.client || "").trim();
   const quoteId = String(body.quote || "").trim();
-  let q = cartQuote(slug, quoteId) ?? QUOTES[`${slug}/${quoteId}`];
+  const recording = body.action === "record";
+  let q = cartQuote(slug, quoteId) ?? QUOTES[`${slug}/${quoteId}`] ?? (recording ? recordQuote(slug, quoteId) : undefined);
   if (!q) return json({ error: "unknown_quote" }, 404, origin);
+  if (q.manualOnly && !recording) return json({ error: "unknown_quote" }, 404, origin);
 
   const name = safe(body.name);
   const contact = safe(body.contact, 300);
@@ -236,11 +285,18 @@ Deno.serve(async (req: Request) => {
   const priced = quoteItems(q, slug, quoteId);
   const test = /^\[?test\b/i.test(name);
 
-  if (body.action === "record") {
+  if (recording) {
     const method = String(body.payment?.method || "");
     const handle = PAY[method];
     if (!handle) return json({ error: "invalid_payment_method" }, 400, origin);
     if (!SB || !SR) return json({ error: "not_configured" }, 503, origin);
+    // "I sent payment" from Venmo / Cash App / Zelle: the client says it was sent; Micah verifies.
+    const pending = body.payment?.sent === true;
+    if (body.probe === true) {
+      // Health check: everything the real submit checks, but no insert and no email.
+      const k = await resendKey();
+      return json({ ok: true, probe: true, total: priced.total, items: priced.items.length, itemized: priced.items.length > 1 || priced.items[0]?.name !== q.label, shipping_address: true, emails: { owner: !!k, client: !!(k && email) } }, 200, origin);
+    }
     const orderId = crypto.randomUUID();
     const ins = await fetch(SB + "/rest/v1/site_orders", {
       method: "POST", headers: { ...dbHeaders(), Prefer: "return=representation" },
@@ -248,13 +304,13 @@ Deno.serve(async (req: Request) => {
         id: orderId, name, contact, email, items: priced.items,
         subtotal: priced.subtotal.toFixed(2), shipping: priced.shipping.toFixed(2), total: priced.total.toFixed(2),
         payment_method: method, payment_handle: handle, status: "new", is_test: test,
-        shipping_address: fulfillment.address, emails: { fulfillment },
+        shipping_address: (fulfillment as { address: ShipAddr }).address, emails: { fulfillment, source: "quote-pay-now", quote: quoteId, client: slug, payment_sent: pending },
       }),
     });
     if (!ins.ok) return json({ error: "order_save_failed" }, 500, origin);
     const row = (await ins.json())[0];
-    const client_email = await sendClientEmail(row.id, { ...row, items: priced.items, shipping: priced.shipping, total: priced.total, is_test: test, email, name, emails: { fulfillment } }, false, method, fulfillment, handle);
-    return json({ ok: true, id: row.id, total: priced.total, client_email }, 200, origin);
+    const sent = await sendClientEmail(row.id, { ...row, items: priced.items, shipping: priced.shipping, total: priced.total, is_test: test, email, name, emails: { fulfillment, source: "quote-pay-now", quote: quoteId, client: slug, payment_sent: pending } }, false, method, fulfillment, handle, pending);
+    return json({ ok: true, id: row.id, total: priced.total, pending_verification: pending, client_email: sent.client, owner_email: sent.owner }, 200, origin);
   }
 
   const key = Deno.env.get("STRIPE_SECRET_KEY");
@@ -294,8 +350,8 @@ Deno.serve(async (req: Request) => {
         id: orderId, name, contact, email, items: priced.items,
         subtotal: priced.subtotal.toFixed(2), shipping: priced.shipping.toFixed(2), total: priced.total.toFixed(2),
         payment_method: "Stripe inline", payment_handle: pi.id, status: "new", is_test: test,
-        shipping_address: fulfillment.address,
-        emails: { stripe_intent: pi.id, fulfillment, checkout_status: "pending", fee: (feeCents / 100).toFixed(2) },
+        shipping_address: (fulfillment as { address: ShipAddr }).address,
+        emails: { stripe_intent: pi.id, fulfillment, checkout_status: "pending", fee: (feeCents / 100).toFixed(2), source: "quote-pay-now", quote: quoteId, client: slug },
       }),
     });
     if (!ins.ok) {

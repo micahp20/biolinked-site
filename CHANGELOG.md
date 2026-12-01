@@ -3,6 +3,15 @@
 - Schedule/protocol simplified to a single year-round plan (the 8-cycle SS-31/MOTS rotation is gone). Notes & Tips rewritten to match. `SCHKEY` → `biolinked-sched-jckelley-r3`, `GK_PROTOCOL_REV` 3, sw suffix `-nossmots1201`.
 - Both `cart-config.json` files updated by hand (jckelley quote only; merch 240495¢, ship once). create-payment-intent must be redeployed. No ledger or inventory writes.
 
+## 2026-12-01 (quote Pay now: address + emails to client and Micah)
+
+- Every quote Pay now (single quote, checkbox cart, own-sheet pages) requires an email and shipping address before Apple Pay, card, Venmo, Cash App or Zelle. The form prefills from this device's saved quote or Shop address; the client confirms or edits it.
+- Venmo / Cash App / Zelle: the app or copy opens right away; the client then taps "I sent my <method> payment", which saves the order and emails the itemized order and ship-to to the client and to admin@biolinkedsolutions.com, marked "payment pending verification". If Venmo opened in the same tab, the page offers the button again when they come back.
+- Card / Apple Pay quote payments email both on confirm with the 3% card fee and total charged. Apple Pay sheet label is now just "BioLinked Solutions". Stripe still gets no item names.
+- Fixed: Shop / store card and Apple Pay payments were not sending either confirmation email (missing helpers in portal-stripe-checkout).
+- Quote emails are itemized from the page's invoice lines (cart-config.json "items"; own-sheet / no-card quotes in "records", never charged from there). cart-config.json rebuilt from current pages.
+- Health check area "quotepay" fails any page whose quote Pay now lacks the address step, the "I sent payment" step, or a server that emails both recipients.
+
 ## 2026-12-01 — JC Kelley (/jckelley/): DRAFT 12-month quote (owner spec; not published)
 - New quote `12-Month Protocol · Holy Trinity + Longevity`, $2,774.93 (unpaid): TRT Cypionate 250 mg/mL · 10 mL ×5 @ $120, Retatrutide 60 mg ×4 @ $100, HGH 40 IU ×13 @ $45, Tadalafil 5 mg ×260 tablets $195, NAD+ 1000 mg ×6 @ $50, Glutathione 1500 mg ×11 @ $25, SS-31 50 mg ×4 @ $50, MOTS-c 40 mg ×3 @ $50, BAC 30 mL ×6 @ $9.99, shipping $9.99 once. Paid Order 1 ($910) untouched.
 - Doses/days from Master Dosing and the Matt Hartman (HGH), Ryan Green (TRT) and Nic Gillan (NAD+/Glutathione) pages; NAD+/Glutathione at Mon + Fri only (104 shots). Retatrutide 4 mg every Monday all year (owner spec). SS-31 and MOTS-c rotate in one-vial cycles (SS-31 6 wk, MOTS-c 8 wk), both rest weeks 49-52: an assumption to confirm.

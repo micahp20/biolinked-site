@@ -96,14 +96,18 @@
   var byIndex={}; if(me) me.quotes.forEach(function(q){byIndex[q.i]=q});
   var CPI_FN='https://bfjydzealeethhcpdfxl.supabase.co/functions/v1/create-payment-intent';
   var ADDRKEY='bl-quote-address-'+slug, CONTACTKEY='bl-quote-contact-'+slug, NAMEKEY='bl-quote-name-'+slug;
-  var quoteRecording=false;
+  var quoteRecording=false, PENDKEY='bl-quote-sent-pending-'+slug;
+  function setPending(v){try{if(v)localStorage.setItem(PENDKEY,JSON.stringify(v));else localStorage.removeItem(PENDKEY);}catch(e){}}
+  function getPending(){try{var v=JSON.parse(localStorage.getItem(PENDKEY)||'null');return v&&Date.now()-v.t<172800000?v:null;}catch(e){return null;}}
   function qel(id){return document.getElementById(id);}
   function isEmail(s){return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(s||'').trim());}
   function pageName(){try{var w=document.querySelector('.who .wn');return w?w.textContent.trim():'';}catch(e){return '';}}
   function loadDraft(){
     var d={name:'',email:'',shipname:'',line1:'',line2:'',city:'',state:'',postal_code:''};
     try{var a=JSON.parse(localStorage.getItem(ADDRKEY)||''); if(a&&typeof a==='object') Object.assign(d,a);}catch(e){}
-    try{var c=localStorage.getItem(CONTACTKEY); if(c) d.email=c;}catch(e){}
+    /* no quote address on this device yet: reuse this client's Shop / Order checkout address */
+    if(!d.line1){try{var sa=JSON.parse(localStorage.getItem('bl-shop-address-'+slug)||''); if(sa&&typeof sa==='object'){['line1','line2','city','state','postal_code'].forEach(function(f){if(typeof sa[f]==='string')d[f]=sa[f];}); if(typeof sa.name==='string'&&sa.name&&!d.shipname)d.shipname=sa.name;}}catch(e){}}
+    try{var c=localStorage.getItem(CONTACTKEY)||localStorage.getItem('bl-shop-contact-'+slug); if(c&&/@/.test(c)) d.email=c;}catch(e){}
     try{var n=localStorage.getItem(NAMEKEY); if(n) d.name=n;}catch(e){}
     if(!d.name) d.name=pageName();
     if(!d.shipname) d.shipname=d.name;
@@ -131,7 +135,7 @@
         '<div class="addr-row"><label>State<input id="bl-q-state" maxlength="2" autocomplete="shipping address-level1" placeholder="CO" value="'+esc(d.state)+'"></label>'+
         '<label>ZIP code<input id="bl-q-postal" inputmode="numeric" autocomplete="shipping postal-code" placeholder="80516" value="'+esc(d.postal_code)+'"></label></div>'+
       '</div>'+
-      '<p style="margin:8px 0 0;font:12px/1.4 Montserrat,sans-serif;color:#6b6458">Enter the delivery address before paying. We will email a confirmation of what you ordered.</p>'+
+      '<p style="margin:8px 0 0;font:12px/1.4 Montserrat,sans-serif;color:#6b6458">'+(d.line1?'Please confirm or edit your shipping address before paying. ':'Enter the delivery address before paying. ')+'We will email a confirmation of what you ordered.</p>'+
     '</div>';
   }
   function readDetails(){
@@ -162,6 +166,16 @@
     if(ap&&ap.dataset.quote) return ap.dataset.quote;
     return window.__blQuoteId||'';
   }
+  /* same id rule as tools/cart/build_cart_config.py qid() */
+  function labelQuoteId(label){
+    var m=/^Cycle (\d+)/.exec(String(label||''));
+    return m?'cycle-'+m[1]:String(label||'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'');
+  }
+  function invQuoteId(i){
+    if(byIndex[i]&&byIndex[i].id) return byIndex[i].id;
+    var o=Array.isArray(window.INV)?window.INV[i]:null;
+    return o&&o.label?labelQuoteId(o.label):currentQuoteId();
+  }
   window.BLQuoteCheckoutDetails=function(){
     var box=qel('bl-quote-details');
     if(!box) return {ok:false, error:'Add your shipping address and email before paying.'};
@@ -181,57 +195,99 @@
   function recordQuoteOrder(method){
     var d=window.BLQuoteCheckoutDetails();
     if(!d.ok) return Promise.reject(new Error(d.error));
-    var quote=currentQuoteId();
-    if(!quote) return Promise.reject(new Error('This quote could not be recorded.'));
-    return fetch(CPI_FN,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'record',client:slug,quote:quote,name:d.name,contact:d.contact,fulfillment:d.fulfillment,payment:{method:method}})})
+    var quote=window.__blQuoteId||currentQuoteId();
+    if(!quote) return Promise.reject(new Error('This quote could not be recorded. Please message Micah.'));
+    return fetch(CPI_FN,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'record',client:slug,quote:quote,name:d.name,contact:d.contact,fulfillment:d.fulfillment,payment:{method:method,sent:true}})})
       .then(function(r){return r.json().then(function(j){if(!r.ok||!j.ok)throw new Error(j.error||'Could not record this order.');return j;});});
+  }
+  /* Venmo / Cash App / Zelle on a quote: the shipping address is required before the
+     link opens (it opens natively, so iPhone does not block it). Then "I sent my
+     <method> payment" records the order and emails the itemized confirmation to the
+     client and to Micah, marked pending verification. */
+  function firstBad(){var b=document.querySelector('#bl-quote-details .bad input'); if(b){try{b.focus({preventScroll:false});b.scrollIntoView({block:'center'});}catch(e){}}}
+  function sentBox(host){
+    var box=qel('bl-sent-pay');
+    if(box&&host.contains(box)) return box;
+    if(box) box.remove();
+    box=document.createElement('div'); box.id='bl-sent-pay'; box.className='bl-sent-pay';
+    box.innerHTML='<p class="bl-sent-hint">After you send it, tap below so we can email your order confirmation.</p><button type="button" class="paybtn bl-sent-btn"></button><small role="status" class="bl-sent-status" aria-live="polite"></small>';
+    host.append(box);
+    return box;
+  }
+  function showSent(method, t){
+    var host=(t.closest('#i-pay'))||qel('i-pay'); if(!host) return;
+    var box=sentBox(host), btn=box.querySelector('button');
+    if(btn.dataset.done==='1') return;
+    btn.dataset.method=method; btn.textContent='I sent my '+method+' payment'; btn.disabled=false;
+    box.hidden=false;
+  }
+  function submitSent(btn){
+    if(quoteRecording||btn.dataset.done==='1') return;
+    var box=btn.closest('#bl-sent-pay'), st=box.querySelector('.bl-sent-status'), method=btn.dataset.method||'';
+    var d=window.BLQuoteCheckoutDetails();
+    if(!d.ok){ st.textContent=d.error; firstBad(); return; }
+    quoteRecording=true; btn.disabled=true; btn.setAttribute('aria-busy','true'); btn.textContent='Sending confirmation\u2026'; st.textContent='';
+    recordQuoteOrder(method).then(function(j){
+      quoteRecording=false; btn.removeAttribute('aria-busy'); btn.dataset.done='1'; setPending(null);
+      btn.textContent='Payment reported \u2713';
+      var hint=box.querySelector('.bl-sent-hint'); if(hint) hint.hidden=true;
+      st.textContent=(j&&j.client_email==='sent'?'Thanks! Your order confirmation is on its way to '+d.contact+'. ':'Thanks! ')+'Micah will verify your '+method+' payment and confirm your order.';
+    }).catch(function(err){
+      quoteRecording=false; btn.removeAttribute('aria-busy'); btn.disabled=false; btn.textContent='I sent my '+method+' payment';
+      st.textContent=(err&&err.message&&!/^Failed to fetch$/i.test(err.message)?err.message+' ':'')+'Please try again, or message Micah.';
+    });
   }
   function interceptManualPay(ev){
     var t=ev.target&&ev.target.closest&&ev.target.closest('a,button');
     if(!t||!t.closest('#i-pay, #s-inv')) return;
+    if(t.closest('#bl-sent-pay')){ if(t.classList.contains('bl-sent-btn')){ ev.preventDefault(); submitSent(t); } return; }
     if(t.dataset.cartCard==='1'||t.classList.contains('apbtn')||t.closest('.bl-applepay')||t.closest('#bl-quote-details')) return;
     if(t.closest('.bl-card-form')) return;
     var method='';
     var label=(t.textContent||'')+' '+(t.getAttribute('href')||'');
     if(/venmo/i.test(label)) method='Venmo';
-    else if(/cash app/i.test(label)) method='Cash App';
+    else if(/cash ?app/i.test(label)) method='Cash App';
     else if(/zelle/i.test(label)||t.getAttribute('data-zelle')) method='Zelle';
     if(!method) return;
-    ev.preventDefault(); ev.stopPropagation(); ev.stopImmediatePropagation();
-    if(quoteRecording) return;
     var d=window.BLQuoteCheckoutDetails();
-    if(!d.ok){ var st=document.querySelector('#i-pay small[role=status], #s-inv small[role=status]'); if(st) st.textContent=d.error; return; }
-    quoteRecording=true;
-    recordQuoteOrder(method).then(function(){
-      quoteRecording=false;
-      if(method==='Venmo'||method==='Cash App'){
-        var href=t.getAttribute('href'); if(href) window.open(href,'_blank','noopener');
-      } else if(typeof t.onclick==='function'){ /* already prevented */ }
-      var st=document.querySelector('#i-pay small[role=status], .cycle-pay > small[role=status]');
-      if(st) st.textContent='Order recorded. A confirmation email is on its way. Complete payment with '+method+'.';
-      if(method==='Zelle'){
-        var details='Zelle to '+(window.PAY&&PAY.zelle?PAY.zelle:'')+' · '+(t.dataset.amount||'');
-        if(navigator.clipboard) navigator.clipboard.writeText(details).catch(function(){});
-        if(st) st.textContent='Order recorded. A confirmation email is on its way. Zelle details copied.';
-      }
-    }).catch(function(err){
-      quoteRecording=false;
-      var st=document.querySelector('#i-pay small[role=status], .cycle-pay > small[role=status]');
-      if(st) st.textContent=err.message||'Could not record this order. Please try again.';
-    });
+    if(!d.ok){
+      ev.preventDefault(); ev.stopPropagation(); ev.stopImmediatePropagation();
+      var host=t.closest('#i-pay')||qel('i-pay'); if(host){ var box=sentBox(host); box.hidden=false; box.querySelector('button').hidden=true; box.querySelector('.bl-sent-hint').hidden=true; box.querySelector('.bl-sent-status').textContent=d.error; }
+      firstBad(); return;
+    }
+    var bx=qel('bl-sent-pay'); if(bx){ bx.querySelector('button').hidden=false; bx.querySelector('.bl-sent-hint').hidden=false; bx.querySelector('.bl-sent-status').textContent=''; }
+    /* valid: let the page's own link / Zelle handler run, then offer "I sent payment".
+       Remembered on this device so it is offered again if Venmo / Cash App opened in this tab. */
+    setPending({m:method,q:window.__blQuoteId||currentQuoteId(),i:window.__blInvIdx,sel:window.__blCartSel||null,t:Date.now()});
+    showSent(method, t);
   }
   document.addEventListener('click', interceptManualPay, true);
   var style=document.createElement('style');
-  style.textContent='.bl-quote-details{margin:0 0 12px;padding:0 0 12px}.bl-quote-details .seclbl{font:700 11px/1.2 Montserrat,sans-serif;letter-spacing:.08em;text-transform:uppercase;margin:10px 0 6px}.bl-quote-details label{display:block;margin:8px 0;font:600 12px/1.3 Montserrat,sans-serif}.bl-quote-details input{width:100%;box-sizing:border-box;min-height:44px;margin-top:4px;padding:0 12px;border:1px solid #cfc8b8;border-radius:10px;font:16px Montserrat,sans-serif}.bl-quote-details .addr-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:10px}.bl-quote-details .bad input{border-color:#b42318}.cycle-pay{display:grid;gap:6px}.cycle-pay .paybtn{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:44px;border-radius:10px;background:#242424;color:#f6f3ea;border:1px solid #8b7335;font:inherit;cursor:pointer}.cycle-pay .paybtn[disabled]{opacity:.65;cursor:progress}.cycle-pay small{text-align:center}.cycle-pay .pay-amt{font-weight:700}'+
+  style.textContent='.bl-quote-details{margin:0 0 12px;padding:0 0 12px}.bl-quote-details .seclbl{font:700 11px/1.2 Montserrat,sans-serif;letter-spacing:.08em;text-transform:uppercase;margin:10px 0 6px}.bl-quote-details label{display:block;margin:8px 0;font:600 12px/1.3 Montserrat,sans-serif}.bl-quote-details input{width:100%;box-sizing:border-box;min-height:44px;margin-top:4px;padding:0 12px;border:1px solid #cfc8b8;border-radius:10px;font:16px Montserrat,sans-serif}.bl-quote-details .addr-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:10px}.bl-quote-details .bad input{border-color:#b42318}.cycle-pay{display:grid;gap:6px}.cycle-pay .paybtn{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:44px;border-radius:10px;background:#242424;color:#f6f3ea;border:1px solid #8b7335;font:inherit;cursor:pointer}.cycle-pay .paybtn[disabled]{opacity:.65;cursor:progress}.cycle-pay small{text-align:center}.cycle-pay .pay-amt{font-weight:700}.bl-sent-pay{display:grid;gap:6px;margin:12px 0 0;padding:12px 0 0;border-top:1px solid rgba(139,115,53,.35);width:100%}.bl-sent-pay .bl-sent-hint{margin:0;font:12px/1.4 Montserrat,sans-serif;text-align:center;opacity:.8}.bl-sent-pay .bl-sent-btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:44px;border-radius:10px;background:#8b7335;color:#fff;border:1px solid #8b7335;font:600 14px Montserrat,sans-serif;cursor:pointer}.bl-sent-pay .bl-sent-btn[disabled]{opacity:.7}.bl-sent-pay small{text-align:center;font:12px/1.4 Montserrat,sans-serif}'+
    '.bl-cart .invoice-pay-now{min-height:44px;min-width:44px}.cart-add input{width:20px;height:20px;margin:0}'+
    '@media (max-width:640px){.bl-cart{position:sticky;bottom:calc(8px + env(safe-area-inset-bottom));z-index:20;box-shadow:0 6px 24px rgba(0,0,0,.35)}}';
   document.head.append(style);
   var prevOpen=window.openInv;
   window.openInv=function(i){
     if(prevOpen) prevOpen.apply(this, arguments);
-    var qid=(byIndex[i]&&byIndex[i].id)||currentQuoteId();
-    mountQuoteDetails(document.getElementById('i-pay'), qid);
+    window.__blInvIdx=i; window.__blCartSel=null;
+    mountQuoteDetails(document.getElementById('i-pay'), invQuoteId(i));
   };
+  /* Came back from Venmo / Cash App without tapping "I sent payment": reopen that quote and offer it. */
+  setTimeout(function(){
+    var pend=getPending(); if(!pend) return;
+    var inv=Array.isArray(window.INV)?window.INV:[];
+    var open=function(i){return inv[i]&&(inv[i].status==='due'||inv[i].status==='quote');};
+    try{
+      if(pend.sel&&pend.sel.length>1&&pend.sel.every(open)&&typeof window.__blCartCheckout==='function') window.__blCartCheckout(pend.sel);
+      else if(typeof pend.i==='number'&&open(pend.i)&&typeof window.openInv==='function') window.openInv(pend.i);
+      else { setPending(null); return; }
+    }catch(e){ return; }
+    var host=qel('i-pay'); if(!host||!qel('bl-quote-details')) return;
+    if((window.__blQuoteId||currentQuoteId())!==pend.q){ setPending(null); return; }
+    showSent(pend.m, host);
+    var st=qel('bl-sent-pay')&&qel('bl-sent-pay').querySelector('.bl-sent-status'); if(st) st.textContent='Welcome back. If you sent your '+pend.m+' payment, tap the button so we can email your confirmation.';
+  },900);
   var payHost=document.getElementById('i-pay');
   if(payHost&&window.MutationObserver){
     new MutationObserver(function(){
@@ -242,7 +298,7 @@
   if(!me || !Array.isArray(window.INV)) return;
   var single=me.quotes.length<2; /* one open quote: no checkbox, its Pay button opens the card / Apple Pay sheet directly */
   if(me.card && !document.querySelector('script[src*="/applepay.js"]')){
-    var script=document.createElement('script'); script.src='/applepay.js?v=cart3'; document.head.append(script);
+    var script=document.createElement('script'); script.src='/applepay.js?v=cart4'; document.head.append(script);
     var css=document.createElement('link');css.rel='stylesheet';css.href='/applepay.css?v=3';document.head.append(css);
   }
   var hero=document.getElementById('payhero'), choices=document.getElementById('paylist');
@@ -288,8 +344,10 @@
   button.onclick=guarded(function(){checkout(selected())});
   var originalOpen=window.openInv;
   if(!me.own_sheet && me.card) window.openInv=function(i){if(byIndex[i]) checkout([i]); else originalOpen(i)};
+  window.__blCartCheckout=function(idx){checkout(idx);};
   function checkout(idx){
     if(!idx.length) return;
+    window.__blInvIdx=idx.length===1?idx[0]:null; window.__blCartSel=idx.length>1?idx.slice():null;
     if(idx.length===1 && (me.own_sheet||!me.card)){originalOpen(idx[0]); if(byIndex[idx[0]]) mountQuoteDetails(document.getElementById('i-pay'), byIndex[idx[0]].id); return;}
     var orders=idx.map(function(i){return INV[i]}), qs=idx.map(function(i){return byIndex[i]});
     var cents=totalCents(idx), total=cents/100;
