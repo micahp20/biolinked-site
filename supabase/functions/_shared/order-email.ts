@@ -16,6 +16,8 @@ export type OrderEmail = {
   handle?: string;
   fulfillment: Fulfillment;
   paid: boolean;
+  /** Client tapped "I sent payment" (Venmo / Cash App / Zelle); Micah still has to verify it. */
+  pending?: boolean;
   test: boolean;
   orderId: string;
   fee?: unknown;
@@ -106,7 +108,8 @@ export function clientSubject(o: OrderEmail) {
 }
 export function ownerSubject(o: OrderEmail) {
   const T = o.test ? "[TEST] " : "";
-  return `${T}New BioLinked Order — ${moneyDollars(o.total)} — ${o.name} — ${shortOrderId(o.orderId)}`;
+  const P = o.pending ? " — payment pending verification" : "";
+  return `${T}New BioLinked Order — ${moneyDollars(o.total)} — ${o.name} — ${shortOrderId(o.orderId)}${P}`;
 }
 
 function styles() {
@@ -234,6 +237,18 @@ function paymentBlock(o: OrderEmail, role: "client" | "admin") {
   const pay = o.handle && role === "client"
     ? `Payment method: <b>${method}</b><br>Please send <b>${moneyDollars(o.total)}</b> to ${esc(o.handle)} on ${esc(o.method)}.`
     : `Payment method: <b>${method}</b>${o.handle ? "<br>Send " + moneyDollars(o.total) + " to " + esc(o.handle) + "." : ""}`;
+  if (o.pending) {
+    const sentLine = role === "client"
+      ? `Payment method: <b>${method}</b><br>You told us you sent <b>${moneyDollars(o.total)}</b>${o.handle ? " to " + esc(o.handle) : ""} on ${esc(o.method)}.`
+      : `Payment method: <b>${method}</b><br>Client says <b>${moneyDollars(o.total)}</b> was sent on ${esc(o.method)}${o.handle ? " to " + esc(o.handle) : ""}.`;
+    const pendingWarn = role === "client"
+      ? "Payment pending verification. We will confirm once it arrives."
+      : `Payment pending verification. Check ${esc(o.method)} for ${moneyDollars(o.total)} before shipping.`;
+    return `<p class="bl-ink" style="margin:0 0 12px;font-family:Montserrat,Arial,Helvetica,sans-serif;font-size:14px;color:#242729;line-height:1.6;">${sentLine}</p>
+    <table role="presentation" width="100%" class="bl-warn" bgcolor="#faf7ef" cellpadding="0" cellspacing="0" style="border-left:3px solid #7A6530;">
+      <tr><td style="padding:10px 14px;font-family:Montserrat,Arial,Helvetica,sans-serif;font-size:14px;color:#242729;font-weight:700;" class="bl-ink">${pendingWarn}</td></tr>
+    </table>`;
+  }
   const warn = role === "client"
     ? "Your order is not confirmed until payment is received."
     : "Payment has not been received yet.";

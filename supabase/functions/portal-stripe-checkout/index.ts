@@ -56,6 +56,16 @@ function validatedFulfillment(client: string, input: any, name: string): Fulfill
 function emailFrom(contact: string) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact) ? contact : null;
 }
+// Resend key lives in Supabase Vault (public.bl_resend_key(), service role only).
+async function resendKey() {
+  const r = await fetch(SB + "/rest/v1/rpc/bl_resend_key", { method: "POST", headers: dbHeaders, body: "{}" });
+  return r.ok ? await r.json() : null;
+}
+async function sendMail(k: string, to: string, subject: string, html: string) {
+  const r = await fetch("https://api.resend.com/emails", { method: "POST", headers: { Authorization: "Bearer " + k, "Content-Type": "application/json" }, body: JSON.stringify({ from: FROM, to: [to], reply_to: OWNER, subject, html }) });
+  const j = await r.json().catch(() => ({}));
+  return r.ok ? { ok: true, id: j.id } : { ok: false, error: String(j.message || r.status).slice(0, 200) };
+}
 async function sendClientConfirmation(orderId: string, paid: boolean) {
   const res = await fetch(SB + "/rest/v1/site_orders?id=eq." + encodeURIComponent(orderId) + "&select=id,name,email,items,shipping,total,payment_method,is_test,shipping_address,emails&limit=1", { headers: dbHeaders });
   if (!res.ok) return "failed";

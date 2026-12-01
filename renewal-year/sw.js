@@ -1,6 +1,6 @@
 // BioLinked client protocol service worker — network-first to serve fresh updates on every visit.
 // Falls back to cache only when offline. Cache version bumped on each deploy to clear stale assets.
-const CACHE = 'renewal-year-v31-tab-cpath1-navfix1-context-v1-nostore1-defs1128-cartcard1128-bac10first1129';
+const CACHE = 'renewal-year-v31-tab-cpath1-navfix1-context-v1-nostore1-defs1128-cartcard1128-bac10first1129-quotesent1201';
 const ASSETS = [
   '/protocol-copy.js?v=3',
   '/protocol-context.js?v=1',
