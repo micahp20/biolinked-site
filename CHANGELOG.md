@@ -1,3 +1,10 @@
+## 2026-12-01 — JC Kelley (/jckelley/): DRAFT 12-month quote (owner spec; not published)
+- New quote `12-Month Protocol · Holy Trinity + Longevity`, $2,774.93 (unpaid): TRT Cypionate 250 mg/mL · 10 mL ×5 @ $120, Retatrutide 60 mg ×4 @ $100, HGH 40 IU ×13 @ $45, Tadalafil 5 mg ×260 tablets $195, NAD+ 1000 mg ×6 @ $50, Glutathione 1500 mg ×11 @ $25, SS-31 50 mg ×4 @ $50, MOTS-c 40 mg ×3 @ $50, BAC 30 mL ×6 @ $9.99, shipping $9.99 once. Paid Order 1 ($910) untouched.
+- Doses/days from Master Dosing and the Matt Hartman (HGH), Ryan Green (TRT) and Nic Gillan (NAD+/Glutathione) pages; NAD+/Glutathione at Mon + Fri only (104 shots). Retatrutide 4 mg every Monday all year (owner spec). SS-31 and MOTS-c rotate in one-vial cycles (SS-31 6 wk, MOTS-c 8 wk), both rest weeks 49-52: an assumption to confirm.
+- Schedule now shows the new plan (old Aug compounds removed from schedule/protocol; paid invoice kept); `SCHKEY` -> `biolinked-sched-jckelley-r2`, `GK_PROTOCOL_REV` 2, `schDefault` = CMP default (as ngillan/jemery) so saved phone schedules reset. sw cache suffix `-jc12mo1201`.
+- `jckelley` entry added by hand to both `cart-config.json` files (the rest of the generated config was already out of date on main and was left alone). create-payment-intent must be redeployed before card/Apple Pay can charge this quote. No ledger or inventory writes.
+- Status: draft PR only, not merged, not deployed.
+
 ## 2026-11-30 (explanation limit)
 
 - If the explanation quota table cannot be read or written, the function no longer allows unlimited requests. It allows a few explanations an hour in memory on that server instance, then refuses. Turning every request away when the table is down would take the explainer offline, so the limit shrinks instead.
