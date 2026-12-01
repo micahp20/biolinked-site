@@ -1,3 +1,8 @@
+## 2026-12-01 — JC Kelley 12-month quote (DRAFT PR, not merged)
+- Request: owner asked for a 12-month Holy Trinity + NAD+/Glutathione + SS-31/MOTS-c quote for JC Kelley.
+- Paths: `jckelley/index.html`, `jckelley/sw.js`, `cart-config.json`, `supabase/functions/create-payment-intent/cart-config.json`.
+- Checks: node --check on all inline scripts and sw.js; local desktop 1280 and phone 390, fresh and old-saved storage: schedule per weekday, invoice sheet totals $2,774.93, Apple Pay slot + card + Venmo + Cash App + Zelle, no console errors, no horizontal scroll.
+- Not done: merge, deploy, edge-function redeploy, ledger/inventory, live verification. Owner approval required first.
 ## 2026-11-30 — Blood and DNA Analyzer 2.0
 - Request: owner spec for Analyzer 2.0, plus a mobile-first cleanup of the blood and DNA screens (iPhone width first).
 - Paths: `bl-tools-access.html`, `assets/analyzer/` (catalog, variants, engine, page, layout), `tools/tests/analyzer-2.test.js`, `tools/tests/analyzer-layout.js`, `sw.js`, `supabase/functions/claude/index.ts`, `cheat-sheet-legacy.html` (removed the retired Netlify app link).
