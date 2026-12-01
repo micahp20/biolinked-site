@@ -1,3 +1,8 @@
+## 2026-12-01 — JC Kelley (/jckelley/): drop SS-31 and MOTS-c from the 12-month quote (owner: "Remove ss-31 and mots and update")
+- Unpaid quote retitled `12-Month Protocol · Holy Trinity + NAD+ & Glutathione`, now $2,414.94: same TRT ×5, Reta 60 mg ×4, HGH 40 IU ×13, Tadalafil 260, NAD+ ×6, Glutathione ×11; SS-31 and MOTS-c removed; BAC 30 mL 6→5 vials @ $9.99 (136 mL needed: 12+39+30+55); shipping $9.99 once. Paid Order 1 ($910) untouched, including its historical SS-31/MOTS lines.
+- Schedule/protocol simplified to a single year-round plan (the 8-cycle SS-31/MOTS rotation is gone). Notes & Tips rewritten to match. `SCHKEY` → `biolinked-sched-jckelley-r3`, `GK_PROTOCOL_REV` 3, sw suffix `-nossmots1201`.
+- Both `cart-config.json` files updated by hand (jckelley quote only; merch 240495¢, ship once). create-payment-intent must be redeployed. No ledger or inventory writes.
+
 ## 2026-12-01 — JC Kelley (/jckelley/): DRAFT 12-month quote (owner spec; not published)
 - New quote `12-Month Protocol · Holy Trinity + Longevity`, $2,774.93 (unpaid): TRT Cypionate 250 mg/mL · 10 mL ×5 @ $120, Retatrutide 60 mg ×4 @ $100, HGH 40 IU ×13 @ $45, Tadalafil 5 mg ×260 tablets $195, NAD+ 1000 mg ×6 @ $50, Glutathione 1500 mg ×11 @ $25, SS-31 50 mg ×4 @ $50, MOTS-c 40 mg ×3 @ $50, BAC 30 mL ×6 @ $9.99, shipping $9.99 once. Paid Order 1 ($910) untouched.
 - Doses/days from Master Dosing and the Matt Hartman (HGH), Ryan Green (TRT) and Nic Gillan (NAD+/Glutathione) pages; NAD+/Glutathione at Mon + Fri only (104 shots). Retatrutide 4 mg every Monday all year (owner spec). SS-31 and MOTS-c rotate in one-vial cycles (SS-31 6 wk, MOTS-c 8 wk), both rest weeks 49-52: an assumption to confirm.
