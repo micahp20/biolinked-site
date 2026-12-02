@@ -1,6 +1,12 @@
 // BioLinked portal cart Stripe Checkout. No browser-supplied prices are trusted.
 // Hosted Checkout supports cards and Apple Pay on eligible devices.
+import OC_RAW from "./order-catalog.json" with { type: "json" };
 import { clientEmailHtml, ownerEmailHtml, clientSubject, ownerSubject, fromSiteOrder } from "../_shared/order-email.ts";
+// Order-form catalog overlay (tools/cart/build_order_catalog.py): items no longer carried, Master Dosing
+// prices, one TRT Cypionate card. Mirrors what the browser shows so card / Apple Pay totals match.
+type OcMerge = { label: string; canonical: number; members: number[]; price: number };
+type OrderCatalog = { hide: number[]; prices: Record<string, number>; merge: OcMerge[]; exempt: string[] };
+const OC = OC_RAW as unknown as OrderCatalog;
 const SB = Deno.env.get("SUPABASE_URL") || "";
 const SR = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
 const STRIPE = Deno.env.get("STRIPE_SECRET_KEY") || "";
@@ -166,12 +172,24 @@ Deno.serve(async (req: Request) => {
         return reply({ error: "invalid_items" }, 400, origin);
       ids.add(id); quantities.set(id, qty);
     }
+    const oc = OC.exempt.includes(client) ? null : OC;
+    if (oc) {
+      const gone = [...ids].find((id) => oc.hide.includes(id) || oc.merge.some((m) => m.members.includes(id) && id !== m.canonical));
+      if (gone !== undefined) return reply({ error: "item_unavailable", item: "no longer carried" }, 409, origin);
+    }
+    const ocMerge = oc ? oc.merge.find((m) => ids.has(m.canonical)) : undefined;
+    const memberInv: number[] = [];
+    if (ocMerge) {
+      const mr = await fetch(SB + "/rest/v1/pl_products?select=id,inventory_id&id=in.(" + ocMerge.members.join(",") + ")", { headers: dbHeaders });
+      if (!mr.ok) throw new Error("product_lookup_failed");
+      for (const r of await mr.json()) if (r.inventory_id != null) memberInv.push(Number(r.inventory_id));
+    }
     const productQuery = "pl_products?select=id,name,sale,inventory_id&id=in.(" + [...ids].join(",") + ")";
     const res = await fetch(SB + "/rest/v1/" + productQuery, { headers: dbHeaders });
     if (!res.ok) throw new Error("product_lookup_failed");
     const products = await res.json();
     if (products.length !== ids.size) return reply({ error: "product_missing" }, 409, origin);
-    const stockIds = [...new Set(products.map((p: { inventory_id: number | null }) => p.inventory_id).filter((id: number | null) => id != null))];
+    const stockIds = [...new Set([...products.map((p: { inventory_id: number | null }) => p.inventory_id).filter((id: number | null) => id != null), ...memberInv])];
     const stockRes = stockIds.length
       ? await fetch(SB + "/rest/v1/inventory?select=id,vials,status&id=in.(" + stockIds.join(",") + ")", { headers: dbHeaders })
       : null;
@@ -181,13 +199,25 @@ Deno.serve(async (req: Request) => {
     const items: { name: string; qty: number; price: number }[] = [];
     let subtotalCents = 0;
     for (const p of products) {
-      const cents = Math.round(Number(p.sale) * 100);
+      let cents = Math.round(Number(p.sale) * 100);
       const qty = quantities.get(Number(p.id)) || 0;
-      const inventory = stockById.get(Number(p.inventory_id)) as { vials: number; status: string } | undefined;
+      let inventory = stockById.get(Number(p.inventory_id)) as { vials: number; status: string } | undefined;
+      let itemName: string = p.name;
+      const merged = oc ? oc.merge.find((m) => m.canonical === Number(p.id)) : undefined;
+      if (merged) {
+        let vials = 0;
+        for (const iid of memberInv) {
+          const row = stockById.get(iid) as { vials: number; status: string } | undefined;
+          if (row && String(row.status || "").toLowerCase() !== "out" && Number(row.vials) > 0) vials += Number(row.vials);
+        }
+        inventory = { vials, status: vials > 0 ? "in-stock" : "out" };
+        cents = Math.round(merged.price * 100);
+        itemName = merged.label;
+      } else if (oc && oc.prices[String(p.id)] != null) cents = Math.round(oc.prices[String(p.id)] * 100);
       const allowUnderMin = /^BAC Water - 10ml$/i.test(p.name);
       if (!Number.isInteger(cents) || (cents < 500 && !allowUnderMin) || banned(p.name) || !inventory || inventory.status === "out" || Number(inventory.vials) < qty)
         return reply({ error: "item_unavailable", item: p.name }, 409, origin);
-      items.push({ name: p.name, qty, price: cents / 100 });
+      items.push({ name: itemName, qty, price: cents / 100 });
       subtotalCents += cents * qty;
     }
     if (products.some((p: { name: string }) => /^BAC Water - 3ml$/i.test(p.name))) {
@@ -203,7 +233,7 @@ Deno.serve(async (req: Request) => {
           return reply({ error: "item_unavailable", item: "BAC Water - 3ml" }, 409, origin);
       }
     }
-    if (client === "gmahan" && (products.some((p: { name: string }) => /testosterone/i.test(p.name))
+    if (client === "gmahan" && (products.some((p: { name: string }) => /testosterone/i.test(p.name)) || items.some(i => /cypionate/i.test(i.name))
         || !items.some(i => /^BAC Water - 10ml$/i.test(i.name) && i.qty === 1))) {
       return reply({ error: "invalid_order_contents" }, 409, origin);
     }
