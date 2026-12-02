@@ -216,7 +216,7 @@ Deno.serve(async (req: Request) => {
       } else if (oc && oc.prices[String(p.id)] != null) cents = Math.round(oc.prices[String(p.id)] * 100);
       const allowUnderMin = /^BAC Water - 10ml$/i.test(p.name);
       if (!Number.isInteger(cents) || (cents < 500 && !allowUnderMin) || banned(p.name) || !inventory || inventory.status === "out" || Number(inventory.vials) < qty)
-        return reply({ error: "item_unavailable", item: p.name }, 409, origin);
+        return reply({ error: "item_unavailable", item: itemName }, 409, origin);
       items.push({ name: itemName, qty, price: cents / 100 });
       subtotalCents += cents * qty;
     }
