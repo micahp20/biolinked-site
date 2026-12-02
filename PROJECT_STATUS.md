@@ -1,3 +1,10 @@
+## 2026-12-01 — Jaron Castellanos (/jcastellanos/): client-provided Selank 30 mg on protocol and schedule (branch jaron-selank-cp-20261201)
+- Request: owner (Micah), add Selank 30 mg and NAD+ to Jaron's protocol and schedule as client-provided (he sourced them himself). Do not invoice, quote, cart, ledger or inventory.
+- Paths: `jcastellanos/index.html`, `jcastellanos/sw.js` (cache suffix `-selankcp1201`), CHANGELOG.md, PROJECT_STATUS.md.
+- Behavior: N-Acetyl Selank Amidate 30 mg added to protocol cards, calculator mine list, and schedule at Master Dosing (Untitled tab): 1 mg / 10u, 3 mL BAC, as needed. Labeled Client-provided. `GK_PROTOCOL_REV` bumped 1→2; missing seed rows are appended to an old saved schedule and switched on. Invoice and totals unchanged.
+- NAD+ was already on the paid Opening Stack and already scheduled at Master standard (1000 mg vial, 50 mg / 25u, Mon / Wed / Fri AM). Not duplicated, not relabeled, doses unchanged. No other compounds or doses changed.
+- Checks: node --check on jcastellanos/sw.js and all inline scripts — OK. Live 1280 / 390 verification after merge.
+
 ## 2026-12-01 — Order-form catalog: retired items, one TRT Cypionate card, Master prices (branch order-form-catalog-1201)
 - Request: owner (Micah) list of items to remove, combine cypionate into one card, match prices to the Master Dosing sheet (the default), on every order form.
 - Paths: `order-catalog.json`, `supabase/functions/portal-stripe-checkout/{index.ts,order-catalog.json}`, `tools/cart/build_order_catalog.py`, `bl-portal-shop.js` (v=21 on 156 client pages; `/vbernal-quintana/` and `/rterry/` page files not edited), `product-line/index.html`, root `sw.js` and each client `sw.js` cache suffix `-orderform1201`.

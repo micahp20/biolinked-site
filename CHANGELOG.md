@@ -1,3 +1,10 @@
+## 2026-12-01 — Jaron Castellanos (/jcastellanos/): add client-provided Selank 30 mg to protocol and schedule
+
+- Owner: "Jaron add selank 30mg and nad to his protocol and schedule client provided by him self."
+- Added N-Acetyl Selank Amidate 30 mg, labeled Client-provided, from the Master Dosing sheet: 1 mg (10u), 3 mL BAC, as needed (shown every day on the schedule). Not added to the invoice, quote, cart, ledger or inventory. Paid Opening Stack and totals unchanged ($810 paid, $0 due).
+- NAD+ 1000 mg was already on his protocol and schedule at the Master standard (50 mg / 25u, Mon / Wed / Fri AM, 5 mL BAC) from the paid Opening Stack, so it was not duplicated and was not relabeled client-provided.
+- Other compounds and doses unchanged. `GK_PROTOCOL_REV` 1→2 with a seed backfill so an old saved phone schedule picks up Selank. sw suffix `-selankcp1201`.
+
 ## 2026-12-01 — Dominic Bejar (/dbejar/): Cognitive Enhancement reorder paid in full $145 (owner: "It was a reorder")
 
 - New paid invoice card dated Dec 1, 2026. August Cognitive Enhancement card left unchanged. Paid to date $944.99 → $1,089.99; Cycle 2 quote $295 unchanged.
