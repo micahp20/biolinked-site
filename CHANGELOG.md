@@ -1,3 +1,9 @@
+## 2026-12-01 — Dominic Bejar (/dbejar/): Cognitive Enhancement reorder paid in full $145 (owner: "It was a reorder")
+
+- New paid invoice card dated Dec 1, 2026. August Cognitive Enhancement card left unchanged. Paid to date $944.99 → $1,089.99; Cycle 2 quote $295 unchanged.
+- Line items: N-Acetyl Semax Amidate 30 mg × 1 @ $50; N-Acetyl Selank Amidate 10 mg × 3 @ $15 (substituted for 30 mg); N-Acetyl Adamax Amidate 5 mg × 2 @ $25; BAC water 10 mL × 1 free; shipping free. Total $145.
+- Schedule unchanged (existing Semax 30 / Selank 30 / Adamax 5 stay on the plan). sw suffix `-cognreorder1201`.
+
 ## 2026-12-01 — Every order form: retired items removed, one TRT Cypionate card, prices = Master Dosing sheet
 - Owner: "remove these items ... cypionate create one card and combine ... double check the prices on the Google master spreadsheet ... this needs to be updated on every single order form."
 - Removed from /product-line/ and the Order / Shop cart on every client page: 5-Amino-1MQ 5 mg and 10 mg, Cerebrolysin, Cortagen, FOXO4, GLOW (exact match; KLOW untouched), HGH 24 IU and 36 IU, Humanin, Mazdutide, MOTS-c 10 mg and 20 mg, Retatrutide 20 mg and 40 mg, L-Carnitine, SS-31 10 mg, Tirzepatide 10 mg, Wolverine 2.0. The pre-built "The Fountain" cycle (only retired items) is gone; "The Alpha Drive" uses the new TRT card.
