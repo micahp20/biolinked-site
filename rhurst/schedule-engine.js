@@ -2,12 +2,12 @@
    reuse the mpauldino or nprince key or compound list. Server sync, if the
    page has a member key, is scoped by this page's slug. */
 var GK_STORAGE = "biolinked-sched-rhurst-gk-v1";
-var GK_PROTOCOL_REV = 1;
+var GK_PROTOCOL_REV = 2;
 var GK_DAY = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
 var GK_SHORT = ["S","M","T","W","T","F","S"];
 var gkSeed = {
   member: "Ronda",
-  protocolRev: 1,
+  protocolRev: 2,
   selected: new Date().getDay(),
   view: "schedule",
   open: null,
@@ -19,7 +19,7 @@ var gkSeed = {
     {id:"mots", name:"MOTS-c · 40 mg", vial:"40 mg", dose:2, step:0.5, unit:"mg", draw:"15u", recon:"3 mL BAC water per vial", block:"AM", days:[1,2,3,4,5], foundation:false, active:true},
     {id:"klow", name:"KLOW Blend · 80 mg", vial:"80 mg", dose:4, step:1, unit:"mg", draw:"15u", recon:"3 mL BAC water per vial", block:"AM", days:[1,2,3,4,5], foundation:false, active:true},
     {id:"amino", name:"5-Amino-1MQ · 50 mg", vial:"50 mg", dose:1.67, step:0.01, unit:"mg", draw:"10u", recon:"3 mL BAC water per vial", block:"AM", days:[1,2,3,4,5], foundation:false, active:true},
-    {id:"tesa", name:"Tesamorelin · 20 mg", vial:"20 mg", dose:2, step:0.5, unit:"mg", draw:"20u", recon:"2 mL BAC water per vial · gives 10 mg/mL", block:"PM", days:[1,2,3,4,5], foundation:true, active:true},
+    {id:"tesa", name:"Tesamorelin · 20 mg", vial:"20 mg", dose:2, step:0.5, unit:"mg", draw:"30u", recon:"3 mL BAC water per vial · gives ~6.67 mg/mL", block:"PM", days:[1,2,3,4,5], foundation:true, active:true},
     {id:"bpc", name:"BPC-157 · 10 mg", vial:"10 mg", dose:1, step:0.25, unit:"mg", draw:"10u", recon:"1 mL BAC water per vial", block:"PM", days:[1,2,3,4,5], foundation:false, active:true},
     /* Protocol lists DSIP as as-needed. It is seeded every night so it stays
        visible on the day strip; she can uncheck days she does not want. */

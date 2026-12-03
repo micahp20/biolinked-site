@@ -1,3 +1,10 @@
+## 2026-12-03 — Rocky Holm 2× Reta 60 mg quote + Tesamorelin 20 mg 3 mL (branch rholm-reta60-tesa3ml-1203)
+- Request: owner (Micah) t1217u: quote Rocky two Reta 60 mg vials; Master Tesamorelin 20 mg recon 3 mL.
+- Paths: `rholm/index.html`, `rholm/sw.js`, both `cart-config.json`, `bl-dosing.js`, `peptide-data.js`, Tesamorelin 20 mg client pages listed in CHANGELOG, root `sw.js`, Master Dosing row 14. create-payment-intent redeploy after merge.
+- Rocky quote $214.98 (card $221.43). Paid $149.99 untouched. Cycle 2 Reta 60 mg 3 mL / 5u = 1 mg MWF. `GK_PROTOCOL_REV` 2→3.
+- Flagged: jmaynes, sample, Vanessa's page, Tesamorelin 10 mg. Mixed-at-2 mL under/over-dose note in CHANGELOG.
+- Checks: node --check on changed JS/sw.js and inline scripts; live 1280/390 after merge.
+
 ## 2026-12-02 — Reta 60 mg recon 3 mL (branch reta60-3ml-1202)
 - Request: owner (Micah) t1213u/t1214u: Master Reta 60 mg recon 3 mL, update every sent page with 60 mg, Collin 10u Mon/Thu with default notes.
 - Paths: `bl-dosing.js`, `creidle/index.html`, `dmaynes/index.html`, `mberto/index.html`, root + three client `sw.js` (`-reta3ml1202`), Master Dosing sheet row 4 (draw 2.5u + note).
