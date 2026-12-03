@@ -1,3 +1,10 @@
+## 2026-12-02 — Reta 60 mg recon 3 mL (branch reta60-3ml-1202)
+- Request: owner (Micah) t1213u/t1214u: Master Reta 60 mg recon 3 mL, update every sent page with 60 mg, Collin 10u Mon/Thu with default notes.
+- Paths: `bl-dosing.js`, `creidle/index.html`, `dmaynes/index.html`, `mberto/index.html`, root + three client `sw.js` (`-reta3ml1202`), Master Dosing sheet row 4 (draw 2.5u + note).
+- Behavior: see CHANGELOG 2026-12-02. Saved phone schedules refresh via `GK_PROTOCOL_REV` 1 to 2 on creidle and dmaynes.
+- Flagged, unchanged: jcress, erica, scastellanos.
+- Checks: node --check on changed JS/sw.js and inline scripts; live 1280/390 after merge.
+
 ## 2026-12-01 — Jaron Castellanos (/jcastellanos/): client-provided Selank 30 mg on protocol and schedule (branch jaron-selank-cp-20261201)
 - Request: owner (Micah), add Selank 30 mg and NAD+ to Jaron's protocol and schedule as client-provided (he sourced them himself). Do not invoice, quote, cart, ledger or inventory.
 - Paths: `jcastellanos/index.html`, `jcastellanos/sw.js` (cache suffix `-selankcp1201`), CHANGELOG.md, PROJECT_STATUS.md.
