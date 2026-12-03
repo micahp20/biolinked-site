@@ -6591,6 +6591,22 @@ var GK_PROTOCOL_REV=3;
 var gkSeed={"member": "Rocky", "protocolRev": 3, "selected":new Date().getDay(), "view": "schedule", "open": null, "compounds": [{"id": "retatrutide", "name": "Retatrutide \u00b7 30 mg", "vial": "30 mg", "dose": 1, "step": 0.25, "unit": "mg", "draw": "10u", "recon": "3 mL BAC water", "block": "AM", "days": [1, 3, 5], "foundation": false, "active": true}, {"id": "cagrilintide", "name": "Cagrilintide \u00b7 10 mg", "vial": "10 mg", "dose": 0.5, "step": 0.25, "unit": "mg", "draw": "10u", "recon": "2 mL BAC water", "block": "AM", "days": [1, 5], "foundation": false, "active": true}, {"id": "retatrutide-60", "name": "Retatrutide \u00b7 60 mg", "vial": "60 mg", "dose": 1, "step": 0.25, "unit": "mg", "draw": "5u", "recon": "3 mL BAC water \u00b7 gives 20 mg/mL", "block": "AM", "days": [1, 3, 5], "foundation": false, "active": true}]};
 </script>
 <script src="/schedule-engine.js?v=rholm-7"></script>
+<script>
+(function(){
+  /* Protocol rev 3: Cycle 2 Retatrutide 60 mg is a new seed row.
+     gkApplyProtocol only refreshes rows a saved schedule already has, so
+     append the missing seed row to an old saved schedule. Do not change
+     doses or days on Cycle 1 compounds. */
+  if(typeof gkState!=='undefined' && gkState && Array.isArray(gkState.compounds)){
+    var have={}; gkState.compounds.forEach(function(c){ if(c) have[c.id]=1; });
+    var added=0;
+    ((typeof gkSeed!=='undefined'&&gkSeed.compounds)||[]).forEach(function(s){
+      if(s&&s.id&&!have[s.id]){ gkState.compounds.push(JSON.parse(JSON.stringify(s))); added++; }
+    });
+    if(added && typeof gkCacheLocal==='function') gkCacheLocal();
+  }
+})();
+</script>
 <script src="/schedule-editor.js?v=5"></script>
 
 <link rel="stylesheet" href="/portal-extras.css?v=1">
