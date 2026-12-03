@@ -38,7 +38,7 @@ window.BL_DOSING=[
 "vial": "60 mg",
 "bac": "3 mL",
 "dose": "start 0.5 mg, titrate",
-"units": "3",
+"units": "2.5",
 "timing": "Mon + Thu, AM",
 "freq": "Mon + Thu, AM",
 "dur": "",

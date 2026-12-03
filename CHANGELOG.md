@@ -1,3 +1,14 @@
+## 2026-12-02 — Retatrutide 60 mg reconstitution: 3 mL everywhere it is sent out
+
+- Owner: "Update master protocol Reta 60mg recon 3ml, and update any we sent out with 60mg including /creidle/." Plus: Collin's Reta is 10 units Mon and Thu, notes and tip to the default.
+- Master Dosing (tab Untitled) Retatrutide 60 mg row: recon 3 mL (already), draw 3u corrected to 2.5u (0.5 mg start), note added: 60 mg + 3 mL = 20 mg/mL, 5u = 1 mg (0.5 mg 2.5u, 1 mg 5u, 2 mg 10u, 3 mg 15u, 4 mg 20u). Mg doses, days and price unchanged. Reta 30 mg and other strengths untouched.
+- `bl-dosing.js` (Add compound / calculator / Index): only the Reta 60 mg draw 3 to 2.5 changed by hand; other sheet drift was not pulled in.
+- `/creidle/` (Collin): recon 6 mL to 3 mL; schedule Reta 2 mg = 10u Mon + Thu; Notes & Tips (dose tip, mix tip, tirzepatide note) and the compound card use the default ramp at 3 mL (0.5 mg 2.5u, 1 mg 5u, 2 mg 10u, 3 mg 15u, 4 mg 20u). `GK_PROTOCOL_REV` 1 to 2.
+- `/dmaynes/`: 6 mL to 3 mL; 1 mg M/W/F is now 5u (was 10u) in schedule, compound card, tips, calculator list. `GK_PROTOCOL_REV` 1 to 2.
+- `/mberto/`: quoted/inactive Reta 60 mg unit text 3u to 2.5u (already 3 mL).
+- Already 3 mL with correct units, not touched: arasche, cfry, jckelley, jestrada, knelson, mmoritz, nprince, ogarza, tlefree, thenry.
+- Left alone, flagged: jcress (60 mg vials deliberately mixed in 6 mL so 10u = 1 mg matches his 30 mg vials), erica (custom 60 mg into a 10 mL BAC bottle, 0.5 mg = 8u), scastellanos (arrives pre-mixed). Invoices, prices, mg doses, armodafinil and Vanessa's page untouched.
+
 ## 2026-12-01 — Jaron Castellanos (/jcastellanos/): add client-provided Selank 30 mg to protocol and schedule
 
 - Owner: "Jaron add selank 30mg and nad to his protocol and schedule client provided by him self."
