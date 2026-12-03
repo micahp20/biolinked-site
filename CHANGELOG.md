@@ -1,3 +1,12 @@
+## 2026-12-03 — Rocky Holm Cycle 2 quote (2× Reta 60 mg); Tesamorelin 20 mg recon 3 mL
+
+- Owner: quote Rocky two vials of Reta 60 mg; update Master memory / Google sheet so Tesamorelin 20 mg reconstitutes in 3 mL.
+- `/rholm/`: new unpaid Cycle 2 quote $214.98 (2× Retatrutide 60 mg @ $100, BAC Water 10 mL @ $4.99, shipping $9.99 once). Paid Cycle 1 ($149.99, Reta 30 mg + Cagrilintide, hand-delivered) unchanged. Cycle 2 schedule: 1 mg (5u) Mon/Wed/Fri, 3 mL / 20 mg/mL; Cycle 1 30 mg 10u left as-is. `GK_PROTOCOL_REV` 2→3. Notes warn not to use the Cycle 1 10u draw on a 60 mg vial. Both cart-config.json files regenerated (rholm added only). create-payment-intent must be redeployed. Card total is $214.98 × 1.03 = $221.43. Stripe description stays generic.
+- Master Dosing (tab Untitled) Tesamorelin 20 mg: recon 2 mL→3 mL, draw 10u→15u (6.67 mg/mL, 15u = 1 mg). Dose, days and sell price unchanged. `bl-dosing.js` and `peptide-data.js` 20 mg row only (10 mg rows left alone).
+- Client pages with Tesamorelin 20 mg updated to 3 mL and recomputed units (1 mg 15u, 2 mg 30u), protocol revs bumped: annaleah, cirilo, clanman, creidle, dbarajas, dbejar, dholm (20 mg only; 10 mg 2 mL / 20u kept), dmaynes/protocol-1 (2 mg 30u), elarrea-castro, jcollins, jhall, jmyers, lcanino, losborne, mgeramanis, mhartman, mholm, mjohnson, msalenti, rhurst (incl. page schedule-engine.js), sbowers, sderby, skingsford, slindner, sstarr, workout-demo. Already 3 mL / 15u, not edited: dmaynes/index, lesparza, mnevermann.
+- Flagged, unchanged: jmaynes (1 mg = 20u at 2 mL, 10 mg math, no 20 mg vial), sample (as prescribed), Tesamorelin 10 mg anywhere, vbernal-quintana (Vanessa). Paid invoice history left as written (including dbejar's paid 2 mL / 10u line).
+- Clients who already mixed a 20 mg vial at 2 mL: the new 15u draw on that vial is 1.5 mg (over-dose). A new 3 mL mix with the old 10u draw is 0.67 mg (under-dose). Tell them to use 15u only on vials mixed at 3 mL.
+
 ## 2026-12-02 — Retatrutide 60 mg reconstitution: 3 mL everywhere it is sent out
 
 - Owner: "Update master protocol Reta 60mg recon 3ml, and update any we sent out with 60mg including /creidle/." Plus: Collin's Reta is 10 units Mon and Thu, notes and tip to the default.
