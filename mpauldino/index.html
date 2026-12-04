@@ -5606,11 +5606,26 @@ function gkPush(){
    the second would bounce. A save asked for while one is running waits, and
    is skipped if nothing changed since the last accepted save. */
 var gkInFlight=false, gkAgain=false, gkSavedSig=null;
+/* Conflict merge: add compounds the server has (calculator / manual adds from another device) that this phone does not,
+   so the next save does not drop them. Local edits to shared compounds win: they are the member's latest action. */
+function gkMergeServerOnly(p){
+  if(!p||!p.compounds) return;
+  var have={}; gkState.compounds.forEach(function(c){ have[c.id]=true; });
+  p.compounds.forEach(function(v){
+    if(!v||!v.id||have[v.id]||!/^(calc|man)-/.test(v.id)||!v.name) return;
+    gkState.compounds.push({ id:v.id, name:v.name, vial:v.vial||'Custom', dose:typeof v.dose==='number'?v.dose:0,
+      step:typeof v.step==='number'?v.step:0.25, unit:v.unit||'mg', draw:v.draw||'\u2014', recon:typeof v.recon==='string'?v.recon:'',
+      block:(v.block==='PM'?'PM':'AM'), days:Array.isArray(v.days)&&v.days.length?v.days.slice():[1,2,3,4,5],
+      foundation:!!v.foundation, active:v.active!==false, runWeeks:v.runWeeks===undefined?null:v.runWeeks, archivedOn:v.archivedOn||null });
+  });
+  gkCacheLocal();
+}
 function gkPushDone(){ gkInFlight=false; if(gkAgain){ gkAgain=false; gkPushNow(); } }
 function gkPushNow(retried){
-  if(gkInFlight && !retried){ gkAgain=true; return; }
+  var tries=(typeof retried==='number')?retried:(retried?1:0);   /* 0 = first attempt; conflicts retry up to 3 times */
+  if(gkInFlight && !tries){ gkAgain=true; return; }
   var payload=gkPayload(), sig=JSON.stringify(payload);
-  if(!retried && sig===gkSavedSig){ try{ localStorage.removeItem(KP+'pending'); }catch(e){} return; }
+  if(!tries && sig===gkSavedSig){ try{ localStorage.removeItem(KP+'pending'); }catch(e){} return; }
   gkInFlight=true;
   var attempt=JSON.stringify(gkState);
   blRpc('save_member_state',{p_slug:BL_SLUG,p_key:BL_KEY,p_kind:'schedule',
@@ -5628,10 +5643,17 @@ function gkPushNow(retried){
          latest action, so pick up the new version number and save it again
          instead of throwing the edit away. */
       if(blIsConflict(r)){
-        if(retried){ gkPushDone(); blResync(); return; }
-        blRpc('get_member_state',{p_slug:BL_SLUG}).then(function(g){
-          if(g.ok){ BL_VER=blUnwrap(g.data).versions||{}; gkPushNow(true); } else gkPushDone();
-        }).catch(function(){ BL_ONLINE=false; gkPushDone(); });
+        /* Someone else saved first (another device, or an app resumed from the background).
+           Re-read the server's version, fold in anything it has that this phone lacks, and save again.
+           Up to 3 tries. This never re-renders over an open editor and never changes the screen. */
+        if(tries>=3){ gkPushDone(); try{ localStorage.setItem(KP+'pending',String(Date.now())); }catch(e){} gkToast('Saved on this phone. It will sync when you reopen the app.'); return; }
+        blRpc('get_member_state',{p_slug:BL_SLUG,p_key:BL_KEY}).then(function(g){
+          if(g.ok){
+            var u=blUnwrap(g.data); BL_VER=u.versions||{};
+            try{ gkMergeServerOnly(u.state&&u.state.schedule); }catch(e){}
+            gkPushNow(tries+1);
+          } else gkPushDone();
+        }).catch(function(){ gkPushDone(); });
         return;
       }
       gkPushDone();
@@ -7192,8 +7214,8 @@ try{ apD(); }catch(e){}
 
 
 <link rel="stylesheet" href="/client-schedule-controls.css?v=1">
-<script src="/bl-dose-slider.js?v=3"></script>
-<script src="/mpauldino/schedule-editor.js?v=8"></script>
+<script src="/bl-dose-slider.js?v=4"></script>
+<script src="/mpauldino/schedule-editor.js?v=9"></script>
 
 
 <script src="/mpauldino/protocol-layout.js?v=1"></script>
