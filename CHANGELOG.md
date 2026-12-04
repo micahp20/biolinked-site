@@ -1,3 +1,10 @@
+## 2026-12-04 — /mpauldino/ dose slider v3: plain-number recon fix, editor for existing compounds
+
+- Owner tested on iPhone (t1224u). BUG root cause: the recon field only counted as a volume when it ended in "mL". Typing "2" left the slider off and nothing recalculated, so the Draw kept the units from the old recon (2 mg on a 50 mg vial: 12u at 3 mL; at 2 mL it is 8u). A plain number now counts as mL everywhere (slider, validation, Save) and "2" becomes "2 mL" when you leave the field. When units can't be calculated (recon blank), the old draw is cleared instead of left stale.
+- Slider also refreshes on `change` (iOS Safari fires it at the end of a drag).
+- Existing compounds on the schedule now open in the same editor: recon above the slider, Dose / Unit / Syringe units, slider, draw line, concentration line, syringe size flag, saved-draw mismatch warning, "What this compound is" collapsed. Saves through the same path as before (personal override, same sync). New "Reset to protocol" button loads the page seed or Master guide values into the form; tap Save to keep them. A bare vial number ("36") takes the dose unit (iu / mg); compounds with no vial strength on file (e.g. "Prior stack") show a note instead of a slider.
+- Doses and protocols untouched. mpauldino only.
+
 ## 2026-12-04 — /mpauldino/ dose slider v2 (first-time-user feedback)
 
 - Owner approved fixes (t1223u): works for every compound in the Add compound drop-down on the schedule tab (not the calculator).
