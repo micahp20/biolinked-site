@@ -37,7 +37,7 @@
   else{var scale={g:1000,mg:1,mcg:0.001};if(!scale[vu]||!scale[du])return null;dose=dose*scale[du]/scale[vu];}
   return Math.round(dose/concentration*100*100)/100;
  }
- function autoDraw(d,c,host){var n=drawFrom(d,c);if(n!=null){d.draw=n+'u';var input=host.querySelector('[data-pe-field="draw"]');if(input)input.value=d.draw;}}
+ function autoDraw(d,c,host){if(host.id==='pe-add-host'&&window.BLDoseSlider&&host.querySelector('.dsl')){BLDoseSlider.refresh(host,d,'dose');return;}var n=drawFrom(d,c);if(n!=null){d.draw=n+'u';var input=host.querySelector('[data-pe-field="draw"]');if(input)input.value=d.draw;}}
  function error(host,message){var el=host.querySelector('.pe-error');el.textContent=message;el.hidden=false;}
  function valid(d,c,host){
   if(!Number.isFinite(Number(d.dose))||!(Number(d.dose)>0)){error(host,'Enter a dose greater than zero.');return false;}
@@ -50,7 +50,7 @@
   if(!String(d.draw||'').trim()&&c.draw&&c.draw!=='—'){error(host,'Enter the draw or tablet quantity for this dose.');return false;}
   var expected=drawFrom(d,c), actual=String(d.draw||'').match(/^\s*~?\s*(\d+(?:\.\d+)?)\s*u\s*$/i);
   if(actual&&!(Number(actual[1])>0)){error(host,'Enter a syringe draw greater than zero.');return false;}
-  if(expected!=null&&actual&&Math.abs(Number(actual[1])-expected)>0.11){error(host,'Dose and draw do not match this vial and reconstitution. Expected draw: '+expected+'u. Check your entries.');return false;}
+  if(expected!=null&&actual&&Math.abs(Number(actual[1])-expected)>0.26){error(host,'Dose and draw do not match this vial and reconstitution. Expected draw: '+expected+'u. Check your entries.');return false;}
   if(expected==null&&/u\s*$/i.test(c.draw||'')&&(Number(d.dose)!==Number(c.dose)||d.unit!==c.unit)&&d.draw===c.draw){error(host,'Update the syringe draw to match your new dose. Use the Calculator if you need to check it.');return false;}
   return true;
  }
@@ -62,6 +62,7 @@
   host.innerHTML='<div class="pe-add-mode"><button type="button" data-pe-mode="master" aria-pressed="'+(d.mode==='master')+'">From master list</button><button type="button" data-pe-mode="manual" aria-pressed="'+(d.mode==='manual')+'">Add manually</button></div>'+
    (d.mode==='master'?'<label class="pe-field"><span>Compound and vial strength</span><select id="pe-master"><option value="">Choose a compound…</option>'+(window.BL_DOSING||[]).map(function(g,i){return {g:g,i:i};}).sort(function(a,b){return (a.g.name+' '+a.g.vial).localeCompare(b.g.name+' '+b.g.vial);}).map(function(x){return '<option value="'+x.i+'"'+(d.guide===x.i?' selected':'')+'>'+esc(x.g.name+' · '+x.g.vial)+'</option>';}).join('')+'</select></label>':control('Compound name','name',d.name)+control('Vial strength / form','vial',d.vial))+
    (d.mode==='master'&&d.guide==null?'':(d.mode==='master'?'<div class="pe-about"><p>'+definition(d)+'</p><p class="pe-help">Master guide: '+esc(d.guideText)+'. Review the fields and choose your days before adding.</p></div>':'')+form(d)+'<p class="pe-error" role="alert" hidden></p><div class="pe-actions"><button type="button" class="pe-save" data-pe-action="add">Add to schedule</button><button type="button" data-pe-action="close-add">Cancel</button></div>');
+  if(window.BLDoseSlider)BLDoseSlider.mount(host,d);
  }
  function openAdd(){addDraft={mode:'master',guide:null,name:'',vial:'',dose:'',unit:'mg',draw:'',recon:'',runWeeks:'',days:[],block:'AM'};addView();sheet('pe-add');}
  /* Engine-only portals use this same form for calculator adds, rather than
@@ -101,10 +102,10 @@
   }
  });
  document.addEventListener('change',function(e){
-  var t=e.target;if(t.id==='pe-master'&&addDraft){if(t.value===''){addDraft.guide=null;addView();return;}var index=Number(t.value),g=(window.BL_DOSING||[])[index];if(!g)return;var m=String(g.dose||'').replace(/,/g,'').match(/(\d*\.?\d+)\s*(mcg|mg|iu|g|tab|cap|ml)\b/i);var u=String(g.units||'').match(/^\s*(\d+(?:\.\d+)?)\s*u?\s*$/i);Object.assign(addDraft,{guide:index,name:g.vial?g.name+' · '+g.vial:g.name,vial:g.vial||'',dose:m?Number(m[1]):'',unit:m?(m[2].toLowerCase()==='ml'?'mL':m[2].toLowerCase()):'mg',draw:u?u[1]+'u':'',recon:g.bac||'',days:sourceDays(g.freq),block:/\bpm\b|night|bed|evening/i.test(g.timing||g.freq||'')?'PM':'AM',runWeeks:(String(g.dur||'').match(/^\s*(\d+)\s*(?:weeks?|wks?)\b/i)||[])[1]||'',guideText:[g.dose,g.freq,g.timing,g.dur].filter(Boolean).join(' · ')});addView();autoDraw(addDraft,addDraft,document.getElementById('pe-add-host'));return;}
+  var t=e.target;if(t.id==='pe-master'&&addDraft){if(t.value===''){addDraft.guide=null;addView();return;}var index=Number(t.value),g=(window.BL_DOSING||[])[index];if(!g)return;var m=String(g.dose||'').replace(/,/g,'').match(/(\d*\.?\d+)\s*(mcg|mg|iu|g|tab|cap|ml)\b/i);var u=String(g.units||'').match(/^\s*(\d+(?:\.\d+)?)\s*u?\s*$/i);Object.assign(addDraft,{guide:index,name:g.vial?g.name+' · '+g.vial:g.name,vial:g.vial||'',dose:m?Number(m[1]):'',unit:m?(m[2].toLowerCase()==='ml'?'mL':m[2].toLowerCase()):'mg',draw:u?u[1]+'u':'',recon:g.bac||'',days:sourceDays(g.freq),block:/\bpm\b|night|bed|evening/i.test(g.timing||g.freq||'')?'PM':'AM',runWeeks:(String(g.dur||'').match(/^\s*(\d+)\s*(?:weeks?|wks?)\b/i)||[])[1]||'',guideDose:m?Number(m[1]):'',guideUnit:m?(m[2].toLowerCase()==='ml'?'mL':m[2].toLowerCase()):'',guideText:[g.dose,g.freq,g.timing,g.dur].filter(Boolean).join(' · ')});addView();autoDraw(addDraft,addDraft,document.getElementById('pe-add-host'));return;}
   var host=t.closest&& (t.closest('[data-pe-id]')||t.closest('#pe-add-host'));if(!host||!editable())return;var d=host.id==='pe-add-host'?addDraft:drafts[host.getAttribute('data-pe-id')];if(!d)return;
   if(t.hasAttribute('data-pe-day')){var day=Number(t.getAttribute('data-pe-day'));d.days=t.checked?Array.from(new Set(d.days.concat(day))):d.days.filter(function(v){return v!==day;});}
-  if(t.hasAttribute('data-pe-field')){var key=t.getAttribute('data-pe-field');d[key]=t.value;if(['dose','unit','recon'].indexOf(key)>=0)autoDraw(d,host.id==='pe-add-host'?d:find(host.getAttribute('data-pe-id')),host);}
+  if(t.hasAttribute('data-pe-field')){var key=t.getAttribute('data-pe-field');d[key]=t.value;if(host.id==='pe-add-host'&&window.BLDoseSlider&&BLDoseSlider.onField(host,d,key)){}else if(['dose','unit','recon'].indexOf(key)>=0)autoDraw(d,host.id==='pe-add-host'?d:find(host.getAttribute('data-pe-id')),host);}
  });
  document.addEventListener('input',function(e){if(e.target.hasAttribute&&e.target.hasAttribute('data-pe-field'))e.target.dispatchEvent(new Event('change',{bubbles:true}));});
  gkRender();
