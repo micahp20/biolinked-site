@@ -1,3 +1,8 @@
+## 2026-12-04 — Dose slider v3, /mpauldino/ (branch mpauldino-slider3-1204)
+- Request: owner (Micah) t1224u: plain-number recon bug / stale 12u, and the same editor on existing compounds with Reset to protocol.
+- Paths: `bl-dose-slider.js` (v3), `mpauldino/schedule-editor.js` (v8), `mpauldino/index.html`, `mpauldino/sw.js` (`-doseslider3`). Doses untouched.
+- Checks: node --check; Chromium + WebKit at 390/1280 with the save endpoints mocked (no writes to the live schedule); all 56 rows x recon edits; existing-card edit, save, reload.
+
 ## 2026-12-04 — Dose slider v2, /mpauldino/ (branch mpauldino-dose-slider2-1204)
 - Request: owner (Micah) t1223u, fixes from first-time-user review; every compound in the Add compound drop-down.
 - Paths: `bl-dose-slider.js` (v2), `mpauldino/schedule-editor.js` (v7), `mpauldino/index.html`, `mpauldino/sw.js` (`-doseslider2`), `calc-feedback.js` (toast guard). Doses untouched.
