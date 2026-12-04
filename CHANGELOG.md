@@ -1,3 +1,13 @@
+## 2026-12-04 — /mpauldino/ dose slider v4: tester fixes (units/dose agree, reset saves, validation, 409)
+
+- Owner approved all ten tester findings (t1229u), /mpauldino/ only.
+- Slider now moves in syringe units on drawable marks (1u on 1 mL, 0.5u on 0.3/0.5 mL). The dose shown is always what those units deliver (Reta 0.5 mg at 2 mL of 60 mg: 2 units = 0.6 mg), with a "closest drawable amount" note. Saved/Master draws that agree with the dose are kept.
+- ONE big "Draw X units (Y mL) on a Z syringe" line, small concentration line, larger high-contrast text. Over-capacity warning names the chosen syringe. Syringe choice never changes on slider moves; Cancel reverts it.
+- Inline validation (letters, 0, negatives, units over 100, recon 0.1-30 mL). mg/mcg switch converts the dose and shows a rescale note. HGH labelled "HGH · 36 IU vial".
+- Reset to protocol restores the protocol values AND saves, with a large 7 s toast. Add compound opens scrolled to the top. Days start from the master guide with a cue to check them (manual add starts with none).
+- Save conflicts (409): re-read, merge server-only compounds, retry up to 3 times; no navigation or re-render. "Jump to Home" could not be reproduced.
+- Doses and protocols untouched.
+
 ## 2026-12-04 — /mpauldino/ dose slider v3: plain-number recon fix, editor for existing compounds
 
 - Owner tested on iPhone (t1224u). BUG root cause: the recon field only counted as a volume when it ended in "mL". Typing "2" left the slider off and nothing recalculated, so the Draw kept the units from the old recon (2 mg on a 50 mg vial: 12u at 3 mL; at 2 mL it is 8u). A plain number now counts as mL everywhere (slider, validation, Save) and "2" becomes "2 mL" when you leave the field. When units can't be calculated (recon blank), the old draw is cleared instead of left stale.

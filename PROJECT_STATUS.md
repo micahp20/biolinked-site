@@ -1,3 +1,8 @@
+## 2026-12-04 — Dose slider v4, /mpauldino/ (branch mpauldino-slider4-1204)
+- Request: owner (Micah) t1229u, all ten tester findings, mpauldino only.
+- Paths: `bl-dose-slider.js` (v4), `mpauldino/schedule-editor.js` (v9), `mpauldino/index.html` (gkPushNow 409 retry), `mpauldino/sw.js` (`-doseslider4`). Doses untouched.
+- Checks: node --check; Chromium + WebKit at 390/1280 with save endpoints mocked (no writes to the live schedule); all 56 rows; 409 simulation; old saved schedule.
+
 ## 2026-12-04 — Dose slider v3, /mpauldino/ (branch mpauldino-slider3-1204)
 - Request: owner (Micah) t1224u: plain-number recon bug / stale 12u, and the same editor on existing compounds with Reset to protocol.
 - Paths: `bl-dose-slider.js` (v3), `mpauldino/schedule-editor.js` (v8), `mpauldino/index.html`, `mpauldino/sw.js` (`-doseslider3`). Doses untouched.
