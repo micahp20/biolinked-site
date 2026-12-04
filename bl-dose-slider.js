@@ -204,7 +204,7 @@
   if(doseIn)doseIn.setAttribute('aria-invalid',String(!!pm&&/^Dose/.test(pm)));
   if(c.why||pm){
    var msg=pm?'Fix the entry above to use the slider.':(c.why==='vial'?(host.hasAttribute('data-pe-id')?'No vial strength is saved for this entry, so there is no slider. Type your dose and syringe units, or add it again from the master list.':'Enter the vial strength (for example 10 mg) to turn on the slider.'):MESSAGES[c.why]);
-   el.classList.add('dsl-off');el.classList.toggle('dsl-hide',c.why==='form');
+   el.classList.add('dsl-off');el.classList.toggle('dsl-hide',!pm);
    if(bar){bar.setAttribute('aria-disabled','true');bar.removeAttribute('tabindex');}
    drawLn.textContent='';concLn.textContent='';
    if(dosesEl)dosesEl.textContent='\u2014';
@@ -235,6 +235,7 @@
   if(source==='init'||source==='unit'){
    /* the saved / Master draw stays when it agrees with the dose within half a unit */
    if(typed>0&&exact>0&&Math.abs(typed-exact)<=0.5&&source==='init')units=typed;
+   else if(source==='init'&&typed>0&&d.reconFromSheet)units=typed;   /* never overwrite saved units from a sheet fallback: flag it */
    else units=exact>0?snap(exact):NaN;
   }else if(source==='slider'){units=num(el.getAttribute('data-dsl-u'));}
   else if(source==='draw'){units=typed;}
@@ -272,7 +273,8 @@
     info.textContent='This dose is '+plural(units,'unit')+'. A 1 mL syringe has whole-unit marks; the closest mark is '+plural(snap(units),'unit')+'.';info.hidden=false;
    }
    if(source==='draw'&&units>0&&Math.abs(snap(units)-units)>1e-9){info.textContent='That is between marks on this syringe. The closest mark is '+plural(snap(units),'unit')+' (it tidies up when you leave the box).';info.hidden=false;}
-   if(source==='init'&&typed>0&&Math.abs(typed-exact)>0.5){warn.textContent='The saved draw ('+fmt(typed)+'u) did not match this dose on this vial, so it was recalculated to '+fmt(units)+'u. Check it, then save.';warn.hidden=false;d.draw=fmt(units)+'u';if(drawIn)drawIn.value=d.draw;}
+   if(source==='init'&&typed>0&&Math.abs(typed-exact)>0.5&&d.reconFromSheet){warn.textContent='Your saved draw ('+fmt(typed)+'u) does not match the Master sheet ('+fmt(snap(exact))+'u at '+d.recon+'). Not changed. Check with BioLinked before you change it.';warn.hidden=false;}
+   else if(source==='init'&&typed>0&&Math.abs(typed-exact)>0.5){warn.textContent='The saved draw ('+fmt(typed)+'u) did not match this dose on this vial, so it was recalculated to '+fmt(units)+'u. Check it, then save.';warn.hidden=false;d.draw=fmt(units)+'u';if(drawIn)drawIn.value=d.draw;}
    if(units>MAXU+0.001){
     warn.textContent='Over capacity: '+plural(units,'unit')+' is more than a 1 mL syringe holds (a full 1 mL syringe is 100 units). Check your dose, dose unit and reconstitution.';
     warn.hidden=false;
@@ -387,7 +389,7 @@
  '#s-pe-add h1.scrn{position:absolute!important;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}'+
  '#pe-add-host .pe-about{margin-bottom:10px;padding:10px 12px!important}#pe-add-host .pe-add-mode{margin-bottom:10px}'+
  '.dsl{margin:2px 0 14px;padding:14px 12px 12px;border:1px solid var(--line,#d9d4c7);border-radius:10px;background:var(--card,#fff)}'+
- '.dsl-hide .pc-syr,.dsl-hide .pc-syr-head,.dsl-hide .pc-hint,.dsl-hide .dsl-stats{display:none}.dsl-hide{background:transparent;border-style:dashed}'+
+ '.dsl-hide .dsl-draw,.dsl-hide .dsl-conc,.dsl-hide .pc-syr,.dsl-hide .pc-syr-head,.dsl-hide .pc-hint,.dsl-hide .dsl-stats{display:none}.dsl-hide{background:transparent;border-style:dashed}'+
  '.dsl .pc-syr-head{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:9px}'+
  '.dsl .pc-syr-title{font-family:var(--sans,Montserrat,Arial,sans-serif);font-size:13px;font-weight:800;letter-spacing:1.3px;text-transform:uppercase;color:var(--muted,#666)}'+
  '.dsl .pc-syr-read{font-family:var(--serif,Georgia,serif);font-size:16px;color:var(--gold,#b89a4a)}'+
