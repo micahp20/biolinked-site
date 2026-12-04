@@ -24,7 +24,14 @@
  function plural(u,w){return fmt(u)+' '+w+(Number(u)===1?'':'s');}
  function hostOf(el){return el&&el.closest&&el.closest('[data-pe-id],#pe-add-host');}
  function block(host){return host.querySelector('.dsl');}
- function reconMl(txt){var m=String(txt==null?'':txt).match(/^\s*(\d*\.?\d+)\s*(?:m[lL]\b|(?![a-zA-Z]))/);return m?Number(m[1]):NaN;}
+ function reconMl(txt){var t=String(txt==null?'':txt),m=t.match(/^\s*(\d*\.?\d+)(?![\d.])\s*(?:m[lL]\b|$|(?=[^a-zA-Z\s]))/);if(m)return Number(m[1]);
+  m=t.match(/(?:^|[^\d.])(\d*\.?\d+)\s*m[lL]\b(?!\s*\/)/);return m?Number(m[1]):NaN;}
+ /* other vial strengths the page itself states: the name total (5 mg + 5 mg, 30 mg) or the concentration in the recon note */
+ function altVials(d){var out=[],n=String(d.name||'').replace(/,/g,''),r=String(d.recon||''),m;
+  m=n.match(/(\d+(?:\.\d+)?)\s*(?:mg)?\s*(?:\+|\/)\s*(\d+(?:\.\d+)?)\s*mg\b/i);if(m)out.push(fmt(Number(m[1])+Number(m[2]))+' mg');
+  var all=n.match(/(\d+(?:\.\d+)?)\s*(mg|iu)\b(?!\s*\/)/gi);if(all)out.push(all[all.length-1]);
+  m=r.match(/(\d*\.?\d+)\s*(mg|iu)\s*\/\s*m[lL]/i);var rv=reconMl(r);if(m&&rv>0)out.push(fmt(Number(m[1])*rv)+' '+m[2]);
+  return out;}
  function isOral(d){var u=String(d.unit||'').toLowerCase();return u==='tab'||u==='cap'||/\b(tab|tabs|tablet|tablets|cap|caps|capsule|capsules)\b/i.test(String(d.vial||''));}
  function injectable(d){var u=String(d.unit||'').toLowerCase();return !isOral(d)&&(u==='mg'||u==='mcg'||u==='g'||u==='iu');}
  function parseUnits(v){var n=num(String(v==null?'':v).replace(/[~u]/gi,''));return n>0?n:NaN;}
@@ -48,7 +55,7 @@
  function calc(d){
   var du=String(d.unit||'').toLowerCase();
   if(!SCALE[du]&&du!=='iu')return {why:'form'};
-  var vialTxt=String(d.vial||'');
+  var vialTxt=String(d.vialFix||d.vial||'');
   var bareV=vialTxt.match(/^\s*(\d+(?:\.\d+)?)\s*$/);if(bareV)vialTxt=bareV[1]+(du==='iu'?' iu':' mg');
   if(/\b(tab|tabs|tablet|tablets|cap|caps|capsule|capsules)\b/i.test(vialTxt))return {why:'form'};
   var vu,conc,vialDesc,concTxt='',vialAmt=NaN;
@@ -142,6 +149,9 @@
   var oldE=host.querySelector('.dsl-help,.dsl-err');while(oldE){oldE.parentNode.removeChild(oldE);oldE=host.querySelector('.dsl-help,.dsl-err');}
   var grid=host.querySelector('.pe-grid');if(!grid)return;
   if(d.reconOrig===undefined)d.reconOrig=d.recon;
+  /* saved draw disagrees with the vial field? if the page's own name or recon note gives a vial strength that matches the saved draw, use that (nothing saved changes) */
+  if(d.vialFix===undefined){d.vialFix='';try{var c0=calc(d),t0=parseUnits(d.draw),x0=num(d.dose);
+   if(!c0.why&&injectable(d)&&t0>0&&x0>0&&Math.abs(t0-x0/c0.per)>0.5){var al=altVials(d);for(var k=0;k<al.length;k++){d.vialFix=al[k];var c1=calc(d);if(!c1.why&&Math.abs(t0-x0/c1.per)<=0.5)break;d.vialFix='';}}}catch(_){d.vialFix='';}}
   d.syringe=100;                                 /* always a 1 mL U-100; ignore any saved size */
   var rin=host.querySelector('[data-pe-field="recon"]'),rl=rin&&rin.closest('label');
   if(rl&&grid.parentNode===rl.parentNode)grid.parentNode.insertBefore(rl,grid);
@@ -199,7 +209,7 @@
   if(help)help.textContent=oral?'How many tablets to take each time.':'1 unit = 0.01 mL on a 1 mL U-100 insulin syringe. Type 30 and it becomes 30u.';
   if(drawIn)drawIn.placeholder=oral?'e.g. 1':'e.g. 20u';
   warn.hidden=true;info.hidden=true;info.textContent='';
-  var pm=problem(host,d,source!=='draw'&&source!=='drawcommit');
+  var pm=source==='slider'?'':problem(host,d,source!=='draw'&&source!=='drawcommit');
   if(source==='init'&&pm&&!String(d.dose==null?'':d.dose).trim())pm='';
   err.textContent=pm;err.hidden=!pm;
   if(doseIn)doseIn.setAttribute('aria-invalid',String(!!pm&&/^Dose/.test(pm)));
@@ -274,7 +284,7 @@
     info.textContent='This dose is '+plural(units,'unit')+'. A 1 mL syringe has whole-unit marks; the closest mark is '+plural(snap(units),'unit')+'.';info.hidden=false;
    }
    if(source==='draw'&&units>0&&Math.abs(snap(units)-units)>1e-9){info.textContent='That is between marks on this syringe. The closest mark is '+plural(snap(units),'unit')+' (it tidies up when you leave the box).';info.hidden=false;}
-   if(source==='init'&&typed>0&&Math.abs(typed-exact)>0.5){warn.textContent='Your saved draw ('+fmt(typed)+'u) does not match the math for this dose ('+fmt(snap(exact))+'u at '+d.recon+'). Not changed. Check with BioLinked before you change it.';warn.hidden=false;}
+   if(source==='init'&&typed>0&&Math.abs(typed-exact)>0.5){warn.textContent='Your saved draw ('+fmt(typed)+'u) does not match the math for this dose ('+fmt(snap(exact))+'u at '+fmt(reconMl(d.recon))+' mL). Not changed. Check with BioLinked before you change it.';warn.hidden=false;}
    if(units>MAXU+0.001){
     warn.textContent='Over capacity: '+plural(units,'unit')+' is more than a 1 mL syringe holds (a full 1 mL syringe is 100 units). Check your dose, dose unit and reconstitution.';
     warn.hidden=false;

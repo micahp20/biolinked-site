@@ -47,7 +47,7 @@ function sheetRecon(c){var v=String(vialFor(c)||''),m=v.match(/(\d+(?:\.\d+)?)\s
   return gm&&Number(gm[1])===Number(m[1])&&(gn===nm||gn.indexOf(nm)===0||nm.indexOf(gn)===0);});
  var b=rows.length?String(rows[0].bac||'').match(/^\s*(\d+(?:\.\d+)?)\s*m[lL]\b/):null;return b?b[1]+' mL':'';}
 function fields(c){var sr=String(c.recon||'').trim()?'':sheetRecon(c);return {vial:vialFor(c),dose:c.dose,unit:c.unit,draw:c.draw||'',recon:c.recon||sr,reconFromSheet:!!sr,runWeeks:c.runWeeks==null?'':c.runWeeks,days:(c.days||[]).slice(),block:c.block==='PM'?'PM':'AM'};}
- function draft(c){if(!drafts[c.id]){drafts[c.id]=fields(c);drafts[c.id].base=JSON.stringify(fields(c));}return drafts[c.id];}
+ function draft(c){if(!drafts[c.id]){drafts[c.id]=fields(c);drafts[c.id].base=JSON.stringify(fields(c));drafts[c.id].name=c.name||'';}return drafts[c.id];}
 /* "Protocol" values for a compound already on the schedule: the page seed, or the Master guide row for entries added from the master list. */
  function protocolFor(c){
   var seed=(window.gkSeed&&gkSeed.compounds||[]).find(function(s){return s.id===c.id;});
