@@ -1,3 +1,6 @@
+## 2026-12-04 — Dose slider v6, /mpauldino/ (branch mpauldino-slider6-1204)
+- Recon fallback from the Master sheet; `bl-dose-slider.js` v6, `schedule-editor.js` v10, sw `-doseslider6`. Doses untouched.
+
 ## 2026-12-04 — Dose slider v5, /mpauldino/ (branch mpauldino-slider5-1204)
 - Request: owner (Micah) t1230u, match the calculator slider, drop the syringe picker, show doses per vial.
 - Paths: `bl-dose-slider.js` (v5), `mpauldino/index.html`, `mpauldino/sw.js` (`-doseslider5`). Doses untouched.

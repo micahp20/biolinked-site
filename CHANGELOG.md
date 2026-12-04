@@ -1,3 +1,7 @@
+## 2026-12-04 — /mpauldino/ dose slider v6: recon prefilled from the Master sheet
+
+- Owner (t1231u), /mpauldino/ only. Saved cards with a blank recon use the Master Dosing sheet's BAC for the same compound and vial size, so the bar opens at the card's units and Doses Per Vial fills in. A card's own recon is kept. If the saved units disagree with the sheet math they are NOT changed; the card shows a flag. Compounds with no recon (tablets, unknown vial) hide the bar.
+
 ## 2026-12-04 — /mpauldino/ dose slider v5: calculator look, 1 mL only, doses per vial
 
 - Owner approved (t1230u), /mpauldino/ only.
