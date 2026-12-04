@@ -1,17 +1,18 @@
 // BioLinked client protocol service worker — network-first so the protocol is
 // never stale. Scoped to /dbarajas/.
-const CACHE = 'dbarajas-cycle1-paid-v5-20261124-sheet1-sheet2-edsave1-cart2-card3-defs1128-cartcard1128-bac10first1129-shipaddr1129-shipaddrfix1129-recon1201-nadreta1201-motsmf1201-mots125-1201-quotesent1201-orderform1201-tesa3ml1203';
+const CACHE = 'dbarajas-cycle1-paid-v5-20261124-sheet1-sheet2-edsave1-cart2-card3-defs1128-cartcard1128-bac10first1129-shipaddr1129-shipaddrfix1129-recon1201-nadreta1201-motsmf1201-mots125-1201-quotesent1201-orderform1201-tesa3ml1203-ds7';
 const ASSETS = [
   '/portal-extras.css?v=1',
   '/portal-extras.js?v=6',
-  '/calc-feedback.js?v=1',
+  '/calc-feedback.js?v=2',
   '/protocol-copy.js?v=3',
   '/protocol-context.js?v=1',
   '/protocol-context.css?v=1',
   '/schedule-protocol-consistency.css?v=1',
   '/client-schedule-controls.css?v=1',
-  '/schedule-engine.js?v=5',
-  '/schedule-editor.js?v=5',
+  '/schedule-engine-ds.js?v=6',
+  '/bl-dose-slider.js?v=7',
+  '/schedule-editor-ds.js?v=6',
   '/compound-library.js?v=2',
   '/dbarajas/',
   '/dbarajas/index.html',
