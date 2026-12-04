@@ -104,6 +104,9 @@
     return box ? box.querySelectorAll('input[type="checkbox"]:checked').length : 0;
   }
   function report(btn, before){
+    /* The schedule's Add compound sheet opened: nothing was "missing", so stay quiet. */
+    var peAdd = $('s-pe-add');
+    if(btn.id === 'gkAddBtn' && peAdd && peAdd.classList.contains('on')) return;
     var items = itemCount();
     var list = text('pc-list');
     if(items > before.items || (list && list !== before.list && items)){

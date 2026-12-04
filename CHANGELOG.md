@@ -1,3 +1,11 @@
+## 2026-12-04 — /mpauldino/ dose slider v2 (first-time-user feedback)
+
+- Owner approved fixes (t1223u): works for every compound in the Add compound drop-down on the schedule tab (not the calculator).
+- Added: plain "Draw 20 units (0.20 mL) on a 1 mL insulin syringe." line; concentration line ("10 mg vial + 2 mL = 5 mg/mL", IU/mL for IU vials); draw field renamed "Syringe units" (tablets stay "Tablets") with helper text and 30 -> 30u on blur/add; Reconstitution moved above Dose and the slider; long blurb collapsed under "About this compound"; duplicate master-guide text removed ("daily PM · daily PM"); over-capacity flag (>100u, or more than the chosen 0.3/0.5/1 mL syringe).
+- The Master sheet's own Draw is kept as the starting draw when within 0.5u of the exact math (e.g. TRT 27u).
+- Fixed a stray "Enter a compound name before adding it." toast that popped over the form when opening Add compound (calc-feedback.js).
+- All 56 drop-down rows checked at 390 and 1280: math matches an independent calculation; HGH and Vilon need a recon volume typed (no mL in the Master), Tesofensine (tablets) shows a note. No protocol doses changed.
+
 ## 2026-12-04 — /mpauldino/ pilot: dose slider on the schedule's Add compound form
 
 - Owner ask: a sliding dose bar so clients see how many units to pull when they change a dose (500 mcg to 1 mg).

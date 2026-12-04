@@ -22,8 +22,8 @@
   if(!SCALE[du]&&du!=='iu')return {why:'form'};
   var vialTxt=String(d.vial||'');
   if(/\b(tab|tabs|tablet|tablets|cap|caps|capsule|capsules)\b/i.test(vialTxt))return {why:'form'};
-  var vu,conc,m=vialTxt.match(/^\s*(\d+(?:\.\d+)?)\s*(mg|mcg|iu)\s*\/\s*m[lL]/i),vialDesc,mlDesc='';
-  if(m){conc=Number(m[1]);vu=m[2].toLowerCase();vialDesc=conc+' '+unitLabel(vu)+'/mL';}
+  var concTxt='',vu,conc,m=vialTxt.match(/^\s*(\d+(?:\.\d+)?)\s*(mg|mcg|iu)\s*\/\s*m[lL]/i),vialDesc,mlDesc='';
+  if(m){conc=Number(m[1]);vu=m[2].toLowerCase();vialDesc=conc+' '+unitLabel(vu)+'/mL vial';concTxt=concStr(conc,vu);}
   else{
    m=vialTxt.match(/^\s*(\d+(?:\.\d+)?)\s*(mg|mcg|iu)\b(?!\s*\/)/i);
    var r=String(d.recon||'').match(/^\s*(\d+(?:\.\d+)?)\s*m[lL]\b/);
@@ -31,13 +31,15 @@
    if(!r||!(Number(r[1])>0))return {why:'recon'};
    conc=Number(m[1])/Number(r[1]);vu=m[2].toLowerCase();
    vialDesc=Number(m[1])+' '+unitLabel(vu)+' vial with '+Number(r[1])+' mL';
+   concTxt=Number(m[1])+' '+unitLabel(vu)+' vial + '+Number(r[1])+' mL = '+concStr(conc,vu);
   }
   if(!(conc>0))return {why:'vial'};
   var per=conc/100; /* vial unit per 1 syringe unit */
   if(vu==='iu'||du==='iu'){if(vu!==du)return {why:'iu'};}
   else per=per*SCALE[vu]/SCALE[du];
-  return {per:per,desc:vialDesc,du:du};
+  return {per:per,desc:vialDesc,du:du,conc:concTxt};
  }
+ function concStr(conc,vu){var t=fmt(conc)+' '+unitLabel(vu)+'/mL';if(vu==='mg'&&conc<1)t+=' ('+fmt(conc*1000)+' mcg/mL)';return t;}
  function altDose(dose,du){ /* helpful second unit for mg / mcg */
   if(du==='mg'&&dose<1)return ' ('+fmt(dose*1000)+' mcg)';
   if(du==='mcg'&&dose>=1000)return ' ('+fmt(dose/1000)+' mg)';
@@ -51,48 +53,75 @@
   return NaN;
  }
  function block(host){return host.querySelector('.dsl');}
+ var syringeU=100; /* chosen syringe size in units (0.3 mL = 30u, 0.5 mL = 50u, 1 mL = 100u) */
+ function isOral(d){var u=String(d.unit||'').toLowerCase();return u==='tab'||u==='cap'||/\b(tab|tabs|tablet|tablets|cap|caps|capsule|capsules)\b/i.test(String(d.vial||''));}
+ function injectable(d){var u=String(d.unit||'').toLowerCase();return !isOral(d)&&(u==='mg'||u==='mcg'||u==='g'||u==='iu');}
+ function mL(u){var x=u/100,t=x.toFixed(3);return t.replace(/0$/,'');}
+ function parseUnits(v){var n=num(String(v==null?'':v).replace(/[~u]/gi,''));return n>0?n:NaN;}
  function mount(host,d){
   if(!host||!d)return;
   var old=block(host);if(old)old.parentNode.removeChild(old);
   var grid=host.querySelector('.pe-grid');if(!grid)return;
+  /* Reconstitution sits above the dose fields so the slider can use it */
+  var rin=host.querySelector('[data-pe-field="recon"]'),rl=rin&&rin.closest('label');
+  if(rl&&grid.parentNode===rl.parentNode)grid.parentNode.insertBefore(rl,grid);
+  var help=document.createElement('p');help.className='dsl-help';
+  grid.parentNode.insertBefore(help,grid.nextSibling);
   var el=document.createElement('div');el.className='dsl';
   el.innerHTML='<div class="dsl-top"><span class="dsl-lab">Dose slider</span><span class="dsl-val" aria-hidden="true"></span></div>'+
    '<input class="dsl-range" type="range" min="0" max="1" step="0.5" value="0" aria-label="Dose" aria-describedby="dsl-line">'+
    '<div class="dsl-ends"><span class="dsl-min"></span><span class="dsl-max"></span></div>'+
-   '<p class="dsl-line" id="dsl-line" aria-live="polite"></p><p class="dsl-note" hidden></p>';
-  grid.parentNode.insertBefore(el,grid.nextSibling);
+   '<p class="dsl-draw" aria-live="polite"></p>'+
+   '<p class="dsl-line" id="dsl-line" aria-live="polite"></p>'+
+   '<p class="dsl-conc"></p>'+
+   '<p class="dsl-warn" role="alert" hidden></p>'+
+   '<div class="dsl-sy" role="group" aria-label="Syringe size"><span>Syringe</span>'+[[30,'0.3 mL'],[50,'0.5 mL'],[100,'1 mL']].map(function(x){return '<button type="button" data-dsl-sy="'+x[0]+'" aria-pressed="'+(x[0]===syringeU)+'">'+x[1]+'</button>';}).join('')+'</div>'+
+   '<p class="dsl-note" hidden></p>';
+  help.parentNode.insertBefore(el,help.nextSibling);
   cur={host:host,d:d};
   refresh(host,d,'init');
  }
- /* source: init | slider | dose | draw | recon | unit | vial */
+ /* source: init | slider | dose | draw | recon | unit | vial | syringe */
  function refresh(host,d,source){
   var el=block(host);if(!el)return;
   cur={host:host,d:d};
-  var range=el.querySelector('.dsl-range'),line=el.querySelector('.dsl-line'),note=el.querySelector('.dsl-note'),
-      val=el.querySelector('.dsl-val'),mn=el.querySelector('.dsl-min'),mx=el.querySelector('.dsl-max');
+  var q=function(s){return el.querySelector(s);};
+  var range=q('.dsl-range'),line=q('.dsl-line'),note=q('.dsl-note'),val=q('.dsl-val'),mn=q('.dsl-min'),mx=q('.dsl-max'),
+      drawLn=q('.dsl-draw'),concLn=q('.dsl-conc'),warn=q('.dsl-warn'),sy=q('.dsl-sy');
   var c=calc(d);
   var doseIn=host.querySelector('[data-pe-field="dose"]'),drawIn=host.querySelector('[data-pe-field="draw"]');
+  /* draw field wording: Syringe units for injectables, Tablets for oral items */
+  var dlab=drawIn&&drawIn.closest('label'),dspan=dlab&&dlab.querySelector('span'),dhelp=host.querySelector('.dsl-help');
+  var oral=isOral(d);
+  if(dspan)dspan.textContent=oral?'Tablets':'Syringe units';
+  if(dhelp)dhelp.textContent=oral?'How many tablets to take each time.':'1 unit = 0.01 mL on a U-100 insulin syringe. Type 30 and it becomes 30u.';
+  if(drawIn)drawIn.placeholder=oral?'e.g. 1':'e.g. 20u';
+  warn.hidden=true;
   if(c.why){
-   var msg={form:'Tablets and capsules: type how many to take in the Draw / tablets box. The slider is for vials you mix.',
+   var msg={form:'Tablets and capsules are counted, not drawn: type how many to take. The slider is for vials you mix.',
             vial:'Enter the vial strength (for example 10 mg) to turn on the slider.',
-            recon:'Enter the reconstitution volume (for example 2 mL) to turn on the slider.',
+            recon:'Enter the reconstitution volume above (for example 2 mL) to turn on the slider.',
             iu:'IU doses need a vial listed in IU. Use the unit that matches your vial to turn on the slider.'}[c.why];
    el.classList.toggle('dsl-off',true);el.classList.toggle('dsl-hide',c.why==='form');
-   range.disabled=true;line.textContent='';val.textContent='';mn.textContent='';mx.textContent='';
+   range.disabled=true;line.textContent='';drawLn.textContent='';concLn.textContent='';val.textContent='';mn.textContent='';mx.textContent='';sy.hidden=true;
    note.textContent=msg;note.hidden=false;return;
   }
-  el.classList.remove('dsl-off','dsl-hide');range.disabled=false;note.hidden=true;
+  el.classList.remove('dsl-off','dsl-hide');range.disabled=false;note.hidden=true;sy.hidden=false;
+  sy.querySelectorAll('[data-dsl-sy]').forEach(function(b){b.setAttribute('aria-pressed',String(Number(b.getAttribute('data-dsl-sy'))===syringeU));});
   var step=c.per*0.5;                       /* one slider notch = 0.5 syringe unit */
-  var maxU=100;                             /* one full 1 mL syringe */
+  var maxU=100;                             /* one full 1 mL syringe is the slider's ceiling */
   var dose=num(d.dose);
   if(source==='draw'){
-   var typed=num(String(d.draw||'').replace(/[~u]/gi,''));
+   var typed=parseUnits(d.draw);
    if(typed>0){dose=typed*c.per;d.dose=Number(Number(dose).toPrecision(4));if(doseIn)doseIn.value=fmt(d.dose);}
   }else if(source==='slider'){
    dose=num(range.value);d.dose=Number(Number(dose).toPrecision(4));if(doseIn)doseIn.value=fmt(d.dose);
   }
-  var units=dose>0?(source==='draw'&&num(String(d.draw).replace(/[~u]/gi,''))>0?num(String(d.draw).replace(/[~u]/gi,'')):roundHalf(dose/c.per)):NaN;
-  if(source!=='draw'&&source!=='init'&&units>0){d.draw=fmt(units)+'u';if(drawIn)drawIn.value=d.draw;}
+  var typedU=source==='draw'?parseUnits(d.draw):NaN;
+  var units=dose>0?(typedU>0?typedU:roundHalf(dose/c.per)):NaN;
+  /* the Master sheet's own Draw wins when it is within half a unit of the exact math (e.g. TRT 27u vs 26.7u) */
+  if(dose>0&&(source==='init'||source==='syringe')){var keep=parseUnits(d.draw);if(keep>0&&Math.abs(keep-dose/c.per)<=0.5)units=keep;}
+  if(source!=='draw'&&source!=='init'&&source!=='syringe'&&units>0){d.draw=fmt(units)+'u';if(drawIn)drawIn.value=d.draw;}
   /* range around the Master guide dose: 0.5u up to 4x the guide, never past one syringe */
   var ref=guideInUnit(d,c.du);if(!(ref>0))ref=dose>0?dose:c.per*10;
   var mult=/titrat/i.test(String(d.guideText||''))?8:4; /* titrating compounds get a longer run */
@@ -106,13 +135,28 @@
   range.value=P(shown);
   el.style.setProperty('--dsl-pct',(hi>step?((shown-step)/(hi-step))*100:0)+'%');
   mn.textContent=fmt(step)+' '+unitLabel(c.du);mx.textContent=fmt(hi)+' '+unitLabel(c.du);
+  concLn.textContent=c.conc;
   if(dose>0){
    val.textContent=fmt(dose)+' '+unitLabel(c.du);
-   var over=dose/c.per>maxU+0.001;
-   if(over){line.textContent=fmt(dose)+' '+unitLabel(c.du)+' is more than one 1 mL syringe holds on this vial. Check the dose unit.';range.setAttribute('aria-valuetext',line.textContent);return;}
    line.textContent=fmt(dose)+' '+unitLabel(c.du)+altDose(dose,c.du)+' = '+fmtUnits(units)+' on a '+c.desc;
-  }else{val.textContent='';line.textContent='Move the slider or type a dose to see how many units to pull.';}
-  range.setAttribute('aria-valuetext',line.textContent);
+   drawLn.textContent='Draw '+fmtUnits(units)+' ('+mL(units)+' mL) on a '+(syringeU===100?'1':syringeU===50?'0.5':'0.3')+' mL insulin syringe.';
+   if(units>syringeU+0.001){
+    var big=units>100.001;
+    warn.textContent=big
+     ?'Over syringe capacity: '+fmt(units)+' units is more than the 100 units a 1 mL syringe holds. Check your dose, dose unit and reconstitution.'
+     :'Over syringe capacity: '+fmt(units)+' units is more than the '+syringeU+' units a '+(syringeU===50?'0.5':'0.3')+' mL syringe holds. Pick a bigger syringe or split the draw.';
+    warn.hidden=false;
+   }
+  }else{val.textContent='';drawLn.textContent='';line.textContent='Move the slider or type a dose to see how many units to pull.';}
+  range.setAttribute('aria-valuetext',line.textContent+' '+drawLn.textContent);
+ }
+ /* "30" -> "30u" for injectables; leaves tablets and anything else alone. Returns true if changed. */
+ function normalize(host,d){
+  if(!injectable(d))return false;
+  var m=String(d.draw==null?'':d.draw).match(/^\s*~?\s*(\d+(?:\.\d+)?)\s*u?\s*$/i);
+  if(!m)return false;
+  var v=fmt(Number(m[1]))+'u';if(v===d.draw)return false;
+  d.draw=v;var i=host&&host.querySelector('[data-pe-field="draw"]');if(i)i.value=v;return true;
  }
  /* Called by the form for every typed field. Returns true when handled. */
  function onField(host,d,key){
@@ -125,8 +169,20 @@
   var t=e.target;if(!t||!t.classList||!t.classList.contains('dsl-range')||!cur)return;
   refresh(cur.host,cur.d,'slider');
  });
+ document.addEventListener('click',function(e){
+  var b=e.target.closest&&e.target.closest('[data-dsl-sy]');if(!b||!cur)return;
+  syringeU=Number(b.getAttribute('data-dsl-sy'));refresh(cur.host,cur.d,'syringe');
+ });
+ document.addEventListener('focusout',function(e){
+  var t=e.target;if(!t||!t.getAttribute||t.getAttribute('data-pe-field')!=='draw'||!cur||!cur.host.contains(t))return;
+  if(normalize(cur.host,cur.d))refresh(cur.host,cur.d,'draw');
+ });
  var css=document.createElement('style');
  css.textContent=
+ '#pe-add-host .pe-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}#pe-add-host .pe-grid>.pe-field:last-child{grid-column:auto}#pe-add-host .pe-field{margin-bottom:10px}'+
+ '#pe-add-host .pe-field>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'+
+ '#s-pe-add h1.scrn{position:absolute!important;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}'+
+ '#pe-add-host .pe-about{margin-bottom:10px;padding:10px 12px!important}#pe-add-host .pe-add-mode{margin-bottom:10px}'+
  '.dsl{margin:2px 0 14px;padding:12px 12px 10px;border:1px solid var(--line,#d9d4c7);border-radius:10px;background:var(--card,#fff)}'+
  '.dsl-hide .dsl-range,.dsl-hide .dsl-top,.dsl-hide .dsl-ends{display:none}.dsl-hide{background:transparent;border-style:dashed}'+
  '.dsl-top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px}'+
@@ -141,10 +197,24 @@
  '.dsl-range::-moz-range-thumb{width:28px;height:28px;border-radius:50%;background:var(--gold,#b89a4a);border:3px solid #111;box-shadow:0 1px 4px rgba(0,0,0,.35)}'+
  '.dsl-range:disabled{cursor:not-allowed;opacity:.45}'+
  '.dsl-ends{display:flex;justify-content:space-between;font:500 11px/1.4 var(--sans,Montserrat,Arial,sans-serif);color:var(--muted,#6b665a)}'+
+ '.dsl-draw{margin:8px 0 0;font:700 15px/1.4 var(--sans,Montserrat,Arial,sans-serif);color:var(--ink,#111)}.dsl-draw:empty,.dsl-conc:empty{display:none}'+
+ '.dsl-conc{margin:2px 0 0;font:500 12px/1.5 var(--sans,Montserrat,Arial,sans-serif);color:var(--muted,#6b665a)}'+
+ '.dsl-warn{margin:8px 0 0;padding:9px 10px;border:1px solid var(--warn-line,#e0a3a3);border-radius:8px;background:var(--warn-soft,#fbeaea);color:var(--warn,#a11d1d);font:600 13px/1.45 var(--sans,Montserrat,Arial,sans-serif)}.dsl-warn[hidden]{display:none}'+
+ '.dsl-sy{display:flex;align-items:center;gap:6px;margin:10px 0 0;font:600 11px/1.4 var(--sans,Montserrat,Arial,sans-serif);letter-spacing:.04em;text-transform:uppercase;color:var(--muted,#6b665a)}.dsl-sy[hidden]{display:none}'+
+ '.dsl-sy button{flex:1;min-height:40px;padding:6px 8px;border:1px solid var(--line,#d9d4c7);border-radius:9px;background:var(--card,#fff);color:var(--ink,#111);font:600 13px/1.2 var(--sans,Montserrat,Arial,sans-serif);cursor:pointer}'+
+ '.dsl-sy button[aria-pressed=true]{background:#111;color:#fff;border-color:var(--gold,#b89a4a)}'+
+ '.dsl-help{display:block;margin:-2px 0 10px;font:400 12px/1.45 var(--sans,Montserrat,Arial,sans-serif);color:var(--muted,#6b665a);text-transform:none;letter-spacing:0}'+
+ '.pe-more{margin-top:6px}.pe-more summary{cursor:pointer;min-height:32px;display:flex;align-items:center;font:600 12px/1.4 var(--sans,Montserrat,Arial,sans-serif);color:var(--gold,#b89a4a)}.pe-more p{margin:6px 0 0}'+
+ '.pe-guide{font:500 13px/1.5 var(--sans,Montserrat,Arial,sans-serif)}'+
  '.dsl-line{margin:8px 0 0;padding:9px 10px;border-radius:8px;background:var(--gold-soft,#f4ecd6);color:var(--ink,#111);font:600 14px/1.45 var(--sans,Montserrat,Arial,sans-serif)}'+
  '.dsl-line:empty{display:none}'+
  '.dsl-note{margin:8px 0 0;font:400 12px/1.5 var(--sans,Montserrat,Arial,sans-serif);color:var(--muted,#6b665a)}.dsl-note[hidden]{display:none}'+
  '@media(max-width:480px){.dsl-range{height:52px}.dsl-range::-webkit-slider-thumb{width:40px;height:40px;margin-top:-15px}.dsl-range::-moz-range-thumb{width:34px;height:34px}}';
  document.head.appendChild(css);
- window.BLDoseSlider={mount:mount,refresh:refresh,onField:onField,calc:calc};
+ /* Master guide Draw (units column): keep it as the starting draw when it agrees with the math. */
+ function useMasterDraw(host,d,u){
+  var c=calc(d),dose=num(d.dose);if(c.why||!(dose>0)||!(u>0)||Math.abs(u-dose/c.per)>0.5)return;
+  d.draw=fmt(u)+'u';var i=host.querySelector('[data-pe-field="draw"]');if(i)i.value=d.draw;refresh(host,d,'syringe');
+ }
+ window.BLDoseSlider={useMasterDraw:useMasterDraw,mount:mount,refresh:refresh,onField:onField,calc:calc,normalize:normalize};
 })();

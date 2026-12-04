@@ -1,3 +1,8 @@
+## 2026-12-04 — Dose slider v2, /mpauldino/ (branch mpauldino-dose-slider2-1204)
+- Request: owner (Micah) t1223u, fixes from first-time-user review; every compound in the Add compound drop-down.
+- Paths: `bl-dose-slider.js` (v2), `mpauldino/schedule-editor.js` (v7), `mpauldino/index.html`, `mpauldino/sw.js` (`-doseslider2`), `calc-feedback.js` (toast guard). Doses untouched.
+- Checks: node --check; local and live 390/1280, all 56 drop-down rows.
+
 ## 2026-12-04 — /mpauldino/ dose slider pilot (branch mpauldino-dose-slider-1204)
 - Request: owner (Micah) t1219u/t1220u, slider on the Add compound form, pilot on Mpauldino only.
 - Paths: new `bl-dose-slider.js`; `mpauldino/schedule-editor.js` (v6), `mpauldino/index.html`, `mpauldino/sw.js` (`-doseslider1`). Doses untouched.
