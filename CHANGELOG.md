@@ -1,3 +1,12 @@
+## 2026-12-04 — /mpauldino/ dose slider v5: calculator look, 1 mL only, doses per vial
+
+- Owner approved (t1230u), /mpauldino/ only.
+- Schedule slider now uses the dosage calculator's syringe bar (same barrel, gold plunger, unit ticks). Reuses its .pc-syr markup and styling.
+- Syringe picker (0.3 / 0.5 / 1 mL) removed. Always a 1 mL U-100 syringe: 1-unit marks, max 100 units, over-capacity names the 1 mL syringe. Saved syringe sizes are ignored.
+- As the dose moves, shows Doses Per Vial with the calculator formula and wording (vial ÷ dose, rounded down). The calculator does not show weeks of supply from selected days, so that is not added here.
+- Keeps the big "Draw X units (Y mL) on a 1 mL syringe" line and the rounding, validation, reset-saves, 409, days cue, and add-form-top fixes from #389.
+- Doses and protocols untouched.
+
 ## 2026-12-04 — /mpauldino/ dose slider v4: tester fixes (units/dose agree, reset saves, validation, 409)
 
 - Owner approved all ten tester findings (t1229u), /mpauldino/ only.

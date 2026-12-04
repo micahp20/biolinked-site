@@ -1,3 +1,8 @@
+## 2026-12-04 — Dose slider v5, /mpauldino/ (branch mpauldino-slider5-1204)
+- Request: owner (Micah) t1230u, match the calculator slider, drop the syringe picker, show doses per vial.
+- Paths: `bl-dose-slider.js` (v5), `mpauldino/index.html`, `mpauldino/sw.js` (`-doseslider5`). Doses untouched.
+- Checks: node --check; Chromium + WebKit at 390/1280 with save endpoints mocked; old saved schedule.
+
 ## 2026-12-04 — Dose slider v4, /mpauldino/ (branch mpauldino-slider4-1204)
 - Request: owner (Micah) t1229u, all ten tester findings, mpauldino only.
 - Paths: `bl-dose-slider.js` (v4), `mpauldino/schedule-editor.js` (v9), `mpauldino/index.html` (gkPushNow 409 retry), `mpauldino/sw.js` (`-doseslider4`). Doses untouched.
