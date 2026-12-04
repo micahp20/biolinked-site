@@ -103,7 +103,22 @@ function gkPush(){
   }
   gkPushNow();
 }
-function gkPushNow(){
+/* Conflict merge: add compounds the server has (calculator / manual adds from another device) that this
+   phone does not, so the retried save does not drop them. Local edits win: they are the member's latest action. */
+function gkMergeServerOnly(p){
+  if(!p||!p.compounds) return;
+  var have={}; gkState.compounds.forEach(function(c){ have[c.id]=true; });
+  p.compounds.forEach(function(v){
+    if(!v||!v.id||have[v.id]||!/^(calc|man)-/.test(v.id)||!v.name) return;
+    gkState.compounds.push({ id:v.id, name:v.name, vial:v.vial||'Custom', dose:typeof v.dose==='number'?v.dose:0,
+      step:typeof v.step==='number'?v.step:0.25, unit:v.unit||'mg', draw:v.draw||'\u2014', recon:typeof v.recon==='string'?v.recon:'',
+      block:(v.block==='PM'?'PM':'AM'), days:Array.isArray(v.days)&&v.days.length?v.days.slice():[],
+      foundation:!!v.foundation, active:v.active!==false, runWeeks:v.runWeeks===undefined?null:v.runWeeks, archivedOn:v.archivedOn||null });
+  });
+  gkCacheLocal();
+}
+function gkPushNow(tries){
+  tries=typeof tries==='number'?tries:0;
   var attempt=JSON.stringify(gkState);
   blRpc('save_member_state',{p_slug:BL_SLUG,p_key:(typeof BL_KEY==="undefined"?null:BL_KEY),p_kind:'schedule',
                              p_payload:gkPayload(), p_expected_version:BL_VER.schedule})
@@ -114,7 +129,18 @@ function gkPushNow(){
         return;
       }
       if(r.status===401){ BL_KEYBAD=true; blForgetKey(); gkToast(blMessage(r)); gkRollback(); return; }
-      if(blIsConflict(r)){ blResync(); return; }
+      /* Saved first somewhere else: re-read the version, fold in server-only adds and save again (3 tries).
+         Never re-renders over an open editor and never changes the screen. */
+      if(blIsConflict(r)){
+        if(tries>=3){ gkToast('Saved on this phone. It will sync when you reopen the app.'); return; }
+        blRpc('get_member_state',{p_slug:BL_SLUG,p_key:(typeof BL_KEY==="undefined"?null:BL_KEY)}).then(function(g){
+          if(!g.ok) return;
+          var u=blUnwrap(g.data); BL_VER=u.versions||{};
+          try{ gkMergeServerOnly(u.state&&u.state.schedule); }catch(e){}
+          gkPushNow(tries+1);
+        }).catch(function(){ BL_ONLINE=false; });
+        return;
+      }
       gkToast(blMessage(r));
       gkRollback();
     })

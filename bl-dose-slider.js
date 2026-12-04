@@ -52,8 +52,9 @@
   var bareV=vialTxt.match(/^\s*(\d+(?:\.\d+)?)\s*$/);if(bareV)vialTxt=bareV[1]+(du==='iu'?' iu':' mg');
   if(/\b(tab|tabs|tablet|tablets|cap|caps|capsule|capsules)\b/i.test(vialTxt))return {why:'form'};
   var vu,conc,vialDesc,concTxt='',vialAmt=NaN;
+  if(/pre-?mix|premix|no recon|\boil\b|as supplied|\bn\/a\b/i.test(String(d.recon||''))||/\boil\b|pre-?mix/i.test(vialTxt))return {why:'oil'};
   var m=vialTxt.match(/^\s*(\d+(?:\.\d+)?)\s*(mg|mcg|iu)\s*\/\s*m[lL]/i);
-  if(m){
+  if(m){return {why:'oil'};
    conc=Number(m[1]);vu=m[2].toLowerCase();vialDesc=fmt(conc)+' '+unitLabel(vu)+'/mL';concTxt=concStr(conc,vu);
    var rest=vialTxt.slice(m[0].length),vol=rest.match(/(\d+(?:\.\d+)?)\s*m[lL]\b/i);
    if(vol){vialAmt=conc*Number(vol[1]);vialDesc=fmt(vialAmt)+' '+unitLabel(vu)+' ('+vialDesc+' \u00b7 '+fmt(Number(vol[1]))+' mL)';}
@@ -178,7 +179,7 @@
   refresh(host,d,'init');
  }
 
- var MESSAGES={form:'Tablets and capsules are counted, not drawn: type how many to take. The slider is for vials you mix.',
+ var MESSAGES={oil:'Ready to draw, no mixing needed (oil or pre-mixed). Use the syringe units shown above.',form:'Tablets and capsules are counted, not drawn: type how many to take. The slider is for vials you mix.',
   recon:'Enter the reconstitution volume above (for example 2 mL) to turn on the slider.',
   reconrange:'Reconstitution must be between '+RECON_MIN+' and '+RECON_MAX+' mL to use the slider. Check the number above.',
   iu:'IU doses need a vial listed in IU. Use the unit that matches your vial to turn on the slider.'};
@@ -209,7 +210,7 @@
    drawLn.textContent='';concLn.textContent='';
    if(dosesEl)dosesEl.textContent='\u2014';
    if(hint)hint.hidden=true;if(stats)stats.hidden=true;
-   if(!pm&&(source==='dose'||source==='recon'||source==='unit'||source==='vial')&&injectable(d)&&String(d.draw||'').trim()&&String(d.draw).trim()!=='\u2014'){d.draw='';if(drawIn)drawIn.value='';}
+   if(!pm&&c.why!=='oil'&&(source==='dose'||source==='recon'||source==='unit'||source==='vial')&&injectable(d)&&String(d.draw||'').trim()&&String(d.draw).trim()!=='\u2014'){d.draw='';if(drawIn)drawIn.value='';}
    note.textContent=msg;note.hidden=false;d.pdU=String(d.unit||'').toLowerCase();
    paintBar(el,0);
    return;
@@ -235,7 +236,7 @@
   if(source==='init'||source==='unit'){
    /* the saved / Master draw stays when it agrees with the dose within half a unit */
    if(typed>0&&exact>0&&Math.abs(typed-exact)<=0.5&&source==='init')units=typed;
-   else if(source==='init'&&typed>0&&d.reconFromSheet)units=typed;   /* never overwrite saved units from a sheet fallback: flag it */
+   else if(source==='init'&&typed>0)units=typed;   /* never overwrite a saved draw on open: flag a mismatch instead */
    else units=exact>0?snap(exact):NaN;
   }else if(source==='slider'){units=num(el.getAttribute('data-dsl-u'));}
   else if(source==='draw'){units=typed;}
@@ -273,8 +274,7 @@
     info.textContent='This dose is '+plural(units,'unit')+'. A 1 mL syringe has whole-unit marks; the closest mark is '+plural(snap(units),'unit')+'.';info.hidden=false;
    }
    if(source==='draw'&&units>0&&Math.abs(snap(units)-units)>1e-9){info.textContent='That is between marks on this syringe. The closest mark is '+plural(snap(units),'unit')+' (it tidies up when you leave the box).';info.hidden=false;}
-   if(source==='init'&&typed>0&&Math.abs(typed-exact)>0.5&&d.reconFromSheet){warn.textContent='Your saved draw ('+fmt(typed)+'u) does not match the Master sheet ('+fmt(snap(exact))+'u at '+d.recon+'). Not changed. Check with BioLinked before you change it.';warn.hidden=false;}
-   else if(source==='init'&&typed>0&&Math.abs(typed-exact)>0.5){warn.textContent='The saved draw ('+fmt(typed)+'u) did not match this dose on this vial, so it was recalculated to '+fmt(units)+'u. Check it, then save.';warn.hidden=false;d.draw=fmt(units)+'u';if(drawIn)drawIn.value=d.draw;}
+   if(source==='init'&&typed>0&&Math.abs(typed-exact)>0.5){warn.textContent='Your saved draw ('+fmt(typed)+'u) does not match the math for this dose ('+fmt(snap(exact))+'u at '+d.recon+'). Not changed. Check with BioLinked before you change it.';warn.hidden=false;}
    if(units>MAXU+0.001){
     warn.textContent='Over capacity: '+plural(units,'unit')+' is more than a 1 mL syringe holds (a full 1 mL syringe is 100 units). Check your dose, dose unit and reconstitution.';
     warn.hidden=false;

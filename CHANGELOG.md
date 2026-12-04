@@ -1,3 +1,8 @@
+## 2026-12-04 — Dose slider rolled out to every client protocol page (except vbernal-quintana)
+
+- Owner t1235u. Shared schedule-editor.js (v6) gets the /mpauldino/ slider work: calculator syringe bar, 1 mL only, Draw line, rounding/validation, Reset to protocol, Doses Per Vial, editor on existing cards, add form at top, blank recon prefilled from the Master sheet (a page recon always wins), HGH dose by client sex (nutState) else men. Saved draws are never rewritten on open; a mismatch is flagged. Day/timing-only edits never touch dose, draw or recon. schedule-engine.js (v6): 409 re-read, merge server-only adds, retry up to 3.
+- 152 shared-engine pages + mpauldino; sw CACHE `-ds7`. cpauldino and mp-gold skipped (older inline schedule with no editor). UI only; no schedule data changed.
+
 ## 2026-12-04 — Master sheet: HCG 2 mL / 500 IU / 20u; HGH 40 IU 3 mL (men 2 IU 15u, women 1 IU 7.5u)
 
 - Owner t1232u. Sheet rows updated; bl-dosing.js patched for those two rows only (other sheet drift not pulled in). /mpauldino/ bl-dosing ?v=4.

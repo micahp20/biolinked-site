@@ -1,3 +1,6 @@
+## 2026-12-04 — Dose slider rollout (branch rollout-dose-slider-1204)
+- Owner t1235u. Paths: schedule-editor.js v6, schedule-engine.js v6, bl-dose-slider.js v7, 153 index.html + sw.js. Checks: before/after schedule snapshots (fresh + old saved), WebKit 390 + Chromium 1280.
+
 ## 2026-12-04 — Dose slider v6, /mpauldino/ (branch mpauldino-slider6-1204)
 - Recon fallback from the Master sheet; `bl-dose-slider.js` v6, `schedule-editor.js` v10, sw `-doseslider6`. Doses untouched.
 
