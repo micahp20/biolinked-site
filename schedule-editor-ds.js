@@ -46,7 +46,9 @@ function sheetRecon(c){var v=String(vialFor(c)||''),m=v.match(/(\d+(?:\.\d+)?)\s
  var rows=(window.BL_DOSING||[]).filter(function(g){var gm=String(g.vial||'').match(/^\s*(\d+(?:\.\d+)?)\s*(mg|mcg|iu)\b/i),gn=String(g.name||'').toLowerCase();
   return gm&&Number(gm[1])===Number(m[1])&&(gn===nm||gn.indexOf(nm)===0||nm.indexOf(gn)===0);});
  var b=rows.length?String(rows[0].bac||'').match(/^\s*(\d+(?:\.\d+)?)\s*m[lL]\b/):null;return b?b[1]+' mL':'';}
-function fields(c){var sr=String(c.recon||'').trim()?'':sheetRecon(c);return {vial:vialFor(c),dose:c.dose,unit:c.unit,draw:c.draw||'',recon:c.recon||sr,reconFromSheet:!!sr,runWeeks:c.runWeeks==null?'':c.runWeeks,days:(c.days||[]).slice(),block:c.block==='PM'?'PM':'AM'};}
+/* Staff-only wording that must never show to a client (the value itself is unchanged). */
+function clientText(t){return String(t==null?'':t).replace(/\s*[\(\[]\s*(?:assumed|assumption|tbd|todo|confirm with micah|ask micah)[^\)\]]*[\)\]]\s*$/i,'').trim();}
+function fields(c){var rc=clientText(c.recon),sr=rc.trim()?'':sheetRecon(c);return {vial:vialFor(c),dose:c.dose,unit:c.unit,draw:c.draw||'',recon:rc||sr,reconFromSheet:!!sr,runWeeks:c.runWeeks==null?'':c.runWeeks,days:(c.days||[]).slice(),block:c.block==='PM'?'PM':'AM'};}
  function draft(c){if(!drafts[c.id]){drafts[c.id]=fields(c);drafts[c.id].base=JSON.stringify(fields(c));drafts[c.id].name=c.name||'';}return drafts[c.id];}
 /* "Protocol" values for a compound already on the schedule: the page seed, or the Master guide row for entries added from the master list. */
  function protocolFor(c){
@@ -99,6 +101,7 @@ function drawFrom(d,c){
  function doseUnchanged(d){
   if(!d||!d.base)return false;var b;try{b=JSON.parse(d.base);}catch(_){return false;}
   function t(v){return String(v==null?'':v).trim();}
+  if(window.BLDoseSlider&&BLDoseSlider.isRamp(b.draw))return true; /* stepped dose: fields are read-only, so only days/timing/weeks can change */
   return t(d.dose)===t(b.dose)&&d.unit===b.unit&&t(d.draw)===t(b.draw)&&t(d.recon)===t(b.recon);
  }
  function valid(d,c,host){
@@ -108,6 +111,20 @@ function drawFrom(d,c){
    if(d.runWeeks!==''&&d.runWeeks!=null&&(!Number.isInteger(Number(d.runWeeks))||Number(d.runWeeks)<1)){error(host,'Enter a whole number of weeks, or leave it blank.');return false;}
    return true;
   }
+  if(!Number.isFinite(Number(d.dose))||!(Number(d.dose)>0)){error(host,'Enter a dose greater than zero.');return false;}
+  if(!d.days.length){error(host,'Choose at least one day, or remove this compound.');return false;}
+  var vialType=String(vialFor(c)).match(/\b(mg|mcg|iu)\b/i), expectedUnit=vialType?vialType[1].toLowerCase():c.unit;
+  if((expectedUnit==='iu'&&d.unit!=='iu')||(expectedUnit!=='iu'&&vialType&&d.unit==='iu')){error(host,'IU cannot be converted to a mass dose. Use the unit type on your vial.');return false;}
+  var volume=String(d.recon||'').match(/(-?\d+(?:\.\d+)?)\s*m[lL]\b/)||String(d.recon||'').match(/^\s*(-?\d*\.?\d+)\s*$/);if(volume&&!(Number(volume[1])>0)){error(host,'Enter a reconstitution volume greater than zero.');return false;}
+  if(d.runWeeks!==''&&d.runWeeks!=null&&(!Number.isInteger(Number(d.runWeeks))||Number(d.runWeeks)<1)){error(host,'Enter a whole number of weeks, or leave it blank.');return false;}
+  if(units.indexOf(d.unit)<0){error(host,'Choose a dose unit.');return false;}
+  if(!String(d.draw||'').trim()&&c.draw&&c.draw!=='—'){error(host,'Enter the draw or tablet quantity for this dose.');return false;}
+  var expected=drawFrom(d,c), actual=String(d.draw||'').match(/^\s*~?\s*(\d+(?:\.\d+)?)\s*u\s*$/i);
+  if(actual&&!(Number(actual[1])>0)){error(host,'Enter a syringe draw greater than zero.');return false;}
+  if(expected!=null&&actual&&Math.abs(Number(actual[1])-expected)>0.26){error(host,'Dose and draw do not match this vial and reconstitution. Expected draw: '+expected+'u. Check your entries.');return false;}
+  if(expected==null&&/u\s*$/i.test(c.draw||'')&&(Number(d.dose)!==Number(c.dose)||d.unit!==c.unit)&&d.draw===c.draw){error(host,'Update the syringe draw to match your new dose. Use the Calculator if you need to check it.');return false;}
+  return true;
+ }
  /* Shared save for the editor's Save and Reset to protocol. A day/timing-only edit never touches dose, draw or recon. */
  function saveEdit(c,d,host,msg){
    if(window.BLDoseSlider&&!doseUnchanged(d))BLDoseSlider.normalize(host,d);
@@ -122,20 +139,6 @@ function drawFrom(d,c){
    if(typeof gkSyncAdded==='function')gkSyncAdded(c,c.active===false);
    delete drafts[c.id];gkState.open=null;gkSave(true);gkRender();focusRow(c.id);say();
    return true;
- }
-  if(!Number.isFinite(Number(d.dose))||!(Number(d.dose)>0)){error(host,'Enter a dose greater than zero.');return false;}
-  if(!d.days.length){error(host,'Choose at least one day, or remove this compound.');return false;}
-  var vialType=String(vialFor(c)).match(/\b(mg|mcg|iu)\b/i), expectedUnit=vialType?vialType[1].toLowerCase():c.unit;
-  if((expectedUnit==='iu'&&d.unit!=='iu')||(expectedUnit!=='iu'&&vialType&&d.unit==='iu')){error(host,'IU cannot be converted to a mass dose. Use the unit type on your vial.');return false;}
-  var volume=String(d.recon||'').match(/(-?\d+(?:\.\d+)?)\s*m[lL]\b/)||String(d.recon||'').match(/^\s*(-?\d*\.?\d+)\s*$/);if(volume&&!(Number(volume[1])>0)){error(host,'Enter a reconstitution volume greater than zero.');return false;}
-  if(d.runWeeks!==''&&d.runWeeks!=null&&(!Number.isInteger(Number(d.runWeeks))||Number(d.runWeeks)<1)){error(host,'Enter a whole number of weeks, or leave it blank.');return false;}
-  if(units.indexOf(d.unit)<0){error(host,'Choose a dose unit.');return false;}
-  if(!String(d.draw||'').trim()&&c.draw&&c.draw!=='—'){error(host,'Enter the draw or tablet quantity for this dose.');return false;}
-  var expected=drawFrom(d,c), actual=String(d.draw||'').match(/^\s*~?\s*(\d+(?:\.\d+)?)\s*u\s*$/i);
-  if(actual&&!(Number(actual[1])>0)){error(host,'Enter a syringe draw greater than zero.');return false;}
-  if(expected!=null&&actual&&Math.abs(Number(actual[1])-expected)>0.26){error(host,'Dose and draw do not match this vial and reconstitution. Expected draw: '+expected+'u. Check your entries.');return false;}
-  if(expected==null&&/u\s*$/i.test(c.draw||'')&&(Number(d.dose)!==Number(c.dose)||d.unit!==c.unit)&&d.draw===c.draw){error(host,'Update the syringe draw to match your new dose. Use the Calculator if you need to check it.');return false;}
-  return true;
  }
  /* Master guide line without repeats ("daily PM · daily PM" -> "daily PM"). */
 function guideParts(list){var out=[];list.forEach(function(x){x=String(x==null?'':x).trim();if(!x)return;var k=x.toLowerCase();if(out.some(function(o){var l=o.toLowerCase();return l===k||l.indexOf(k)>=0;}))return;out=out.filter(function(o){return k.indexOf(o.toLowerCase())<0;});out.push(x);});return out.join(' · ');}
