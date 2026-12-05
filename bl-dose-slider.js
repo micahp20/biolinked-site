@@ -33,6 +33,8 @@
   m=r.match(/(\d*\.?\d+)\s*(mg|iu)\s*\/\s*m[lL]/i);var rv=reconMl(r);if(m&&rv>0)out.push(fmt(Number(m[1])*rv)+' '+m[2]);
   return out;}
  function isOral(d){var u=String(d.unit||'').toLowerCase();return u==='tab'||u==='cap'||/\b(tab|tabs|tablet|tablets|cap|caps|capsule|capsules)\b/i.test(String(d.vial||''));}
+ /* A stepped (ramp) draw such as "2 \u2192 10u" or "10 -> 60u": the dose changes week by week, so there is no single dose to slide. */
+ function isRamp(v){return /^\s*~?\d+(?:\.\d+)?\s*u?\s*(?:\u2192|->|\u2013|\u2014|\bto\b)\s*~?\d+(?:\.\d+)?\s*u?\s*$/i.test(String(v==null?'':v));}
  function injectable(d){var u=String(d.unit||'').toLowerCase();return !isOral(d)&&(u==='mg'||u==='mcg'||u==='g'||u==='iu');}
  function parseUnits(v){var n=num(String(v==null?'':v).replace(/[~u]/gi,''));return n>0?n:NaN;}
  function mL(u){return (u/100).toFixed(3).replace(/0$/,'');}
@@ -54,6 +56,7 @@
  /* dose delivered by one syringe unit, in the dose unit; or {why} when the slider cannot work */
  function calc(d){
   var du=String(d.unit||'').toLowerCase();
+  if(isRamp(d.draw))return {why:'ramp'};
   if(!SCALE[du]&&du!=='iu')return {why:'form'};
   var vialTxt=String(d.vialFix||d.vial||'');
   var bareV=vialTxt.match(/^\s*(\d+(?:\.\d+)?)\s*$/);if(bareV)vialTxt=bareV[1]+(du==='iu'?' iu':' mg');
@@ -189,7 +192,7 @@
   refresh(host,d,'init');
  }
 
- var MESSAGES={oil:'Ready to draw, no mixing needed (oil or pre-mixed). Use the syringe units shown above.',form:'Tablets and capsules are counted, not drawn: type how many to take. The slider is for vials you mix.',
+ var MESSAGES={ramp:'Your dose steps up over the weeks, so there is no single dose to slide. Your step-up plan is not changed here. You can still change your days and timing.',oil:'Ready to draw, no mixing needed (oil or pre-mixed). Use the syringe units shown above.',form:'Tablets and capsules are counted, not drawn: type how many to take. The slider is for vials you mix.',
   recon:'Enter the reconstitution volume above (for example 2 mL) to turn on the slider.',
   reconrange:'Reconstitution must be between '+RECON_MIN+' and '+RECON_MAX+' mL to use the slider. Check the number above.',
   iu:'IU doses need a vial listed in IU. Use the unit that matches your vial to turn on the slider.'};
@@ -209,15 +212,24 @@
   if(help)help.textContent=oral?'How many tablets to take each time.':'1 unit = 0.01 mL on a 1 mL U-100 insulin syringe. Type 30 and it becomes 30u.';
   if(drawIn)drawIn.placeholder=oral?'e.g. 1':'e.g. 20u';
   warn.hidden=true;info.hidden=true;info.textContent='';
-  var pm=source==='slider'?'':problem(host,d,source!=='draw'&&source!=='drawcommit');
+  var ramp=c.why==='ramp';
+  var pm=(source==='slider'||ramp)?'':problem(host,d,source!=='draw'&&source!=='drawcommit');
   if(source==='init'&&pm&&!String(d.dose==null?'':d.dose).trim())pm='';
   err.textContent=pm;err.hidden=!pm;
   if(doseIn)doseIn.setAttribute('aria-invalid',String(!!pm&&/^Dose/.test(pm)));
+  /* Stepped doses: fields that hold the ramp are read-only so a save can never overwrite it */
+  ['dose','draw','recon'].forEach(function(k){var f=host.querySelector('[data-pe-field="'+k+'"]');if(f){f.readOnly=ramp;if(ramp)f.setAttribute('aria-readonly','true');else f.removeAttribute('aria-readonly');}});
+  var uSel=host.querySelector('[data-pe-field="unit"]');if(uSel)uSel.disabled=ramp;
+  if(doseIn)doseIn.placeholder=ramp?'steps up':'';
+  el.classList.toggle('dsl-ramp',ramp);
+  el.classList.remove('dsl-oil');
   if(c.why||pm){
    var msg=pm?'Fix the entry above to use the slider.':(c.why==='vial'?(host.hasAttribute('data-pe-id')?'No vial strength is saved for this entry, so there is no slider. Type your dose and syringe units, or add it again from the master list.':'Enter the vial strength (for example 10 mg) to turn on the slider.'):MESSAGES[c.why]);
    el.classList.add('dsl-off');el.classList.toggle('dsl-hide',!pm);
    if(bar){bar.setAttribute('aria-disabled','true');bar.removeAttribute('tabindex');}
    drawLn.textContent='';concLn.textContent='';
+   if(ramp){drawLn.textContent='Your step-up plan: '+String(d.draw).replace(/\s*->\s*/,' \u2192 ').trim();el.classList.add('dsl-oil');}
+   else if(!pm&&injectable(d)){var ou=parseUnits(d.draw);if(ou>0){drawLn.textContent='Draw '+plural(ou,'unit')+' ('+mL(ou)+' mL) on a 1 mL syringe';el.classList.add('dsl-oil');}}
    if(dosesEl)dosesEl.textContent='\u2014';
    if(hint)hint.hidden=true;if(stats)stats.hidden=true;
    if(!pm&&c.why!=='oil'&&(source==='dose'||source==='recon'||source==='unit'||source==='vial')&&injectable(d)&&String(d.draw||'').trim()&&String(d.draw).trim()!=='\u2014'){d.draw='';if(drawIn)drawIn.value='';}
@@ -399,7 +411,7 @@
  '#s-pe-add h1.scrn{position:absolute!important;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}'+
  '#pe-add-host .pe-about{margin-bottom:10px;padding:10px 12px!important}#pe-add-host .pe-add-mode{margin-bottom:10px}'+
  '.dsl{margin:2px 0 14px;padding:14px 12px 12px;border:1px solid var(--line,#d9d4c7);border-radius:10px;background:var(--card,#fff)}'+
- '.dsl-hide .dsl-draw,.dsl-hide .dsl-conc,.dsl-hide .pc-syr,.dsl-hide .pc-syr-head,.dsl-hide .pc-hint,.dsl-hide .dsl-stats{display:none}.dsl-hide{background:transparent;border-style:dashed}'+
+ '.dsl-hide .dsl-draw,.dsl-hide .dsl-conc,.dsl-hide .pc-syr,.dsl-hide .pc-syr-head,.dsl-hide .pc-hint,.dsl-hide .dsl-stats{display:none}.dsl.dsl-off .pc-syr-head,.dsl.dsl-hide .pc-syr-head,.dsl.dsl-off .dsl-stats,.dsl.dsl-hide .dsl-stats{display:none}.dsl.dsl-hide.dsl-oil .dsl-draw{display:block}.dsl.dsl-ramp .dsl-draw{background:var(--gold-soft,#f4ecd6);color:var(--ink,#111)}.pe-field input[readonly]{opacity:.8}.dsl-hide{background:transparent;border-style:dashed}'+
  '.dsl .pc-syr-head{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:9px}'+
  '.dsl .pc-syr-title{font-family:var(--sans,Montserrat,Arial,sans-serif);font-size:13px;font-weight:800;letter-spacing:1.3px;text-transform:uppercase;color:var(--muted,#666)}'+
  '.dsl .pc-syr-read{font-family:var(--serif,Georgia,serif);font-size:16px;color:var(--gold,#b89a4a)}'+
@@ -429,5 +441,5 @@
  '.pe-daynote{margin:0 0 8px;padding:9px 10px;border-left:4px solid var(--gold,#b89a4a);border-radius:6px;background:var(--gold-soft,#f4ecd6);color:var(--ink,#111);font:600 13px/1.5 var(--sans,Montserrat,Arial,sans-serif)}'+
  '#dsl-toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);max-width:min(92vw,520px);padding:16px 18px;border:2px solid var(--gold,#b89a4a);border-radius:12px;background:#111;color:#fff;font:700 17px/1.4 var(--sans,Montserrat,Arial,sans-serif);text-align:center;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:100000}#dsl-toast.on{opacity:1;transform:translate(-50%,0)}';
  document.head.appendChild(css);
- window.BLDoseSlider={reconMl:reconMl,mount:mount,refresh:refresh,onField:onField,calc:calc,normalize:normalize,problem:problem,settle:settle,toast:toast,dosesPerVial:dosesPerVial};
+ window.BLDoseSlider={reconMl:reconMl,mount:mount,refresh:refresh,onField:onField,calc:calc,normalize:normalize,problem:problem,settle:settle,isRamp:isRamp,toast:toast,dosesPerVial:dosesPerVial};
 })();

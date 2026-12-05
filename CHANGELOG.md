@@ -1,3 +1,12 @@
+## 2026-12-04 — Slider follow-ups (t1242u) + Save fix
+
+- schedule-editor-ds.js (v7): **Save and Reset to protocol work again.** #393 had saveEdit() nested inside valid(), so Save threw "saveEdit is not defined" on every rolled-out page. Hoisted; day/timing saves still never touch dose, draw or recon.
+- bl-dose-slider.js (v8): stepped/ramp draws ("2 → 10u", "10 → 60u": mderby, jhall, cgutierrez) now show the step-up plan read-only (no slider, dose/draw/recon locked, days and timing still editable); no start date or weekly table exists on those pages, so no week is guessed. Save/Cancel/untouched never change the ramp.
+- Oil, pre-mixed, tablet and no-vial cards no longer show the "Drag to set units 0 u" box (a CSS specificity bug); oils and other saved draws show "Draw N units (X mL)" instead.
+- mderby: recon "(assumed — confirm with Micah)" removed from client view (value 2 mL BAC water per vial unchanged); editor also hides that wording from any saved copy. No other client-visible staff wording found (vbernal-quintana: "Tablet strength and prescriber instructions to be confirmed." left as is).
+- Info/definition sheets (compound index + meds info) at desktop width: `.sheet .xp` now centres in the 820 px column like the title (text was spilling to the left edge). All pages except vbernal-quintana.
+- sw CACHE `-ds8`. UI/script only; no schedule data changed.
+
 ## 2026-12-04 — Dose slider rolled out to every client protocol page (except vbernal-quintana)
 
 - Owner t1235u. New schedule-editor-ds.js (v6) gets the /mpauldino/ slider work: calculator syringe bar, 1 mL only, Draw line, rounding/validation, Reset to protocol, Doses Per Vial, editor on existing cards, add form at top, blank recon prefilled from the Master sheet (a page recon always wins), HGH dose by client sex (nutState) else men. Saved draws are never rewritten on open; a mismatch is flagged. Day/timing-only edits never touch dose, draw or recon. schedule-engine-ds.js (v6): 409 re-read, merge server-only adds, retry up to 3. Oils and pre-mixed hide the bar. If a saved draw disagrees with the vial field but matches the vial strength in the card's own name or recon note, that strength is used (nothing saved changes). The old schedule-engine.js / schedule-editor.js are left byte-identical so vbernal-quintana is untouched.
