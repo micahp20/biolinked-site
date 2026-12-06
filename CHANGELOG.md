@@ -1,3 +1,9 @@
+## 2026-12-05 — Ken Miller Cycle 1 paid in full $219.97 and shipped
+
+- Owner t1252u: Cycle 1 · Bone & Tissue Recovery marked paid in full and shipped. Invoice status paid, $219.97 paid, due $0. Schedule, doses and notes unchanged.
+- Sale logged once in pl_sales (tag KMILLER-C1-PAID-PULL-20261205); inventory pulled once: Wolverine (BPC-157 + TB-500 10 mg) ×2, Cartalax 20 mg ×1, GHK-Cu 50 mg ×1, CJC-1295/Ipamorelin 10 mg ×2, BAC 10 mL ×2, shipping $9.99. Payment method not found in Stripe/order email; logged at the base $219.97 (manual-payment pattern).
+- cart-config regenerated so the paid quote cannot be charged again. Vanessa and other client pages not edited.
+
 ## 2026-12-05 — Ken Miller: Wolverine + Cartalax Mon–Fri; feature-parity audit vs /mpauldino/
 
 - Owner t1250u: Master Dosing sheet (tab Untitled) timing cells only — BPC-157 + TB-500 10 mg (Wolverine) "daily PM" → "Mon–Fri, PM"; Cartalax 20 mg "PM" → "Mon–Fri, PM". Other rows and existing client pages untouched. Site catalog /bl-dosing.js not regenerated (would bump every page); new standard applies going forward.
