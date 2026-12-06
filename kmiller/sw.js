@@ -1,6 +1,6 @@
 // BioLinked client protocol service worker — network-first so the protocol is
 // never stale. Scoped to /kmiller/.
-const CACHE = 'kmiller-protocol-v1-20261205';
+const CACHE = 'kmiller-protocol-v2-20261205-mf';
 const ASSETS = [
   '/portal-extras.css?v=1',
   '/portal-extras.js?v=6',
@@ -13,7 +13,7 @@ const ASSETS = [
   '/schedule-engine-ds.js?v=6',
   '/bl-dose-slider.js?v=8',
   '/schedule-editor-ds.js?v=7',
-  '/compound-library.js?v=2',
+  '/compound-library.js?v=3',
   '/kmiller/',
   '/kmiller/index.html',
   '/kmiller/manifest.json',
