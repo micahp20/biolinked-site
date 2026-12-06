@@ -1,3 +1,8 @@
+## 2026-12-05 — Ken Miller Cycle 1 paid in full and shipped
+- Request: owner t1252u, paid and shipped, update page and pull inventory.
+- Paths: `kmiller/index.html`, `kmiller/sw.js`, `cart-config.json` (+ edge-function copy). Ledger: pl_sales tag KMILLER-C1-PAID-PULL-20261205. Details in CHANGELOG.md.
+- Checks: node --check; health check --only kmiller; live cache-busted verify.
+
 ## 2026-12-05 — Ken Miller Mon–Fri Wolverine/Cartalax + mpauldino parity audit
 - Request: t1249u/t1250u — make /kmiller/ match /mpauldino/ updates; set Wolverine and Cartalax Mon–Fri on the Master sheet and on Ken's schedule.
 - Paths: `kmiller/index.html`, `kmiller/sw.js`. Master Dosing sheet cells G34 and G39 only. Details in CHANGELOG.md.
