@@ -1,3 +1,11 @@
+## 2026-12-05 — Ken Miller: new /kmiller/ portal (C1 fracture recovery)
+
+- New client page /kmiller/ (Ken Miller; hurt skiing, fractured C1), built from the /tgonzales/ layout with its own storage keys, manifest and service worker. Added to Share, Protocols and admin-customers. Bloodwork and DNA tiles say none on file. Notes and cycle text say the plan complements, never replaces, his doctor's care.
+- One unpaid quote, Cycle 1 · Bone & Tissue Recovery, $219.97: Wolverine (BPC-157 + TB-500) 10 mg x2 @ $30, Cartalax 20 mg x1 @ $25, GHK-Cu 50 mg x1 @ $25 (qty not given by owner, assumed 1), CJC-1295/Ipamorelin 10 mg (5/5) x2 @ $45, BAC 10 mL x2 @ $4.99, 2-Day UPS $9.99. Prices, vials and recon from the Master Dosing sheet.
+- Doses (Master Dosing, tab Untitled, after owner t1246u): Wolverine 10 mg, 2 mL, 1 mg (20u), daily PM; GHK-Cu 50 mg, 3 mL, ~1.67 mg (10u), Mon-Fri AM fasted; CJC-1295/Ipamorelin 10 mg, 2 mL, 500 mcg (10u), Mon-Fri PM fasted (Ipamorelin Mon-Fri standing rule); Cartalax 20 mg, 2 mL, 1 mg (10u), PM. Cartalax has no days in the sheet, so it has no scheduled days until the owner sets them.
+- Master Dosing sheet edited by owner request t1246u: Wolverine row dose 500 mcg/10u -> 1 mg/20u; Cartalax timing blank -> PM. Other rows and existing client pages untouched; /bl-dosing.js not regenerated here.
+- cart-config.json regenerated (card + Apple Pay on); create-payment-intent must be redeployed with it.
+
 ## 2026-12-04 — Slider follow-ups (t1242u) + Save fix
 
 - schedule-editor-ds.js (v7): **Save and Reset to protocol work again.** #393 had saveEdit() nested inside valid(), so Save threw "saveEdit is not defined" on every rolled-out page. Hoisted; day/timing saves still never touch dose, draw or recon.

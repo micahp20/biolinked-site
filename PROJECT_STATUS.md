@@ -1,3 +1,9 @@
+## 2026-12-05 — Ken Miller new portal /kmiller/
+- Request: owner t1245u asked for a protocol for Ken Miller (C1 fracture from skiing): Wolverine 10 mg x2, Cartalax 20 mg x1, GHK-Cu 50 mg, CJC-IPA 10 mg x2. t1246u: Wolverine and Cartalax recon 2 mL, dose 1 mg, PM in the Master sheet.
+- Paths: `kmiller/`, `share/index.html`, `protocols/index.html`, `admin-customers.html`, `cart-config.json` (+ edge-function copy). Details in CHANGELOG.md.
+- Open: Cartalax days not in the Master sheet (not scheduled); GHK-Cu quantity assumed 1 vial.
+- Checks: node --check on inline scripts and sw.js; local render at 390 and 1280 (home tiles, protocol, schedule, invoice) with no page errors or horizontal scroll. Health check and live verification recorded in the PR.
+
 ## 2026-12-04 — Dose slider rollout (branch rollout-dose-slider-1204)
 - Owner t1235u. Paths: schedule-editor-ds.js v6, schedule-engine-ds.js v6 (old shared files unchanged for vbernal-quintana), bl-dose-slider.js v7, 153 index.html + sw.js. Skipped cpauldino, mp-gold, nprince, rhurst. Checks: before/after schedule snapshots (fresh + old saved), WebKit 390 + Chromium 1280.
 
