@@ -1,3 +1,9 @@
+## 2026-12-05 — Ken Miller Mon–Fri Wolverine/Cartalax + mpauldino parity audit
+- Request: t1249u/t1250u — make /kmiller/ match /mpauldino/ updates; set Wolverine and Cartalax Mon–Fri on the Master sheet and on Ken's schedule.
+- Paths: `kmiller/index.html`, `kmiller/sw.js`. Master Dosing sheet cells G34 and G39 only. Details in CHANGELOG.md.
+- Open: none for this page. Site-wide /bl-dosing.js regen deferred so other client pages are not bumped.
+- Checks: node --check; health check --only kmiller; live cache-busted 1280+390 Chromium+WebKit.
+
 ## 2026-12-05 — Ken Miller new portal /kmiller/
 - Request: owner t1245u asked for a protocol for Ken Miller (C1 fracture from skiing): Wolverine 10 mg x2, Cartalax 20 mg x1, GHK-Cu 50 mg, CJC-IPA 10 mg x2. t1246u: Wolverine and Cartalax recon 2 mL, dose 1 mg, PM in the Master sheet.
 - Paths: `kmiller/`, `share/index.html`, `protocols/index.html`, `admin-customers.html`, `cart-config.json` (+ edge-function copy). Details in CHANGELOG.md.
