@@ -1,3 +1,11 @@
+## 2026-12-07 — Vendor Directory (private, admin sign-in) — PR only, not published
+
+- Owner pt1292u (Micah: suppliers tab directory of his vendors + Greg's "Reta Unfiltered" vendor sheet, with pricing, mobile friendly).
+- New `/admin-vendors.html`: searchable vendor cards (My vendors 6 · From Greg's list 9 · Past vendors 4), tap-to-WhatsApp/Telegram/email/phone links, expandable latest-cost price list with "Prices as of" date, terms/shipping/notes. Same Supabase admin sign-in as `/admin-customers.html`.
+- Data lives in `app_private.bl_vendor_directory` (not exposed to the API). Read only through `public.admin_vendor_directory()` (SECURITY DEFINER, requires signed-in confirmed admin via `app_private.bl_is_admin()`; anon has no EXECUTE). Prices are computed live from `pl_orders` (latest order per vendor + product), so they refresh when orders are logged. No change to pl_vendors, pl_orders, pl_products, pl_sales.
+- `/suppliers` tab bar gets a "Vendor Directory 🔒" link tab; Admin Hub gets a Vendor Directory card. No contacts added to any public page.
+- SQL: `tools/supabase/06_vendor_directory.sql` (applied to Supabase 2026-12-07; idempotent).
+
 ## 2026-12-07 — Rocky Holm Cycle 2 + Collin Reidle Cycle 1 marked paid
 
 - Owner t1285u (Micah: "rocky and Collin are paid and yes log"). /rholm/ Cycle 2 · Retatrutide 60 mg ($214.98, card 12/6) and /creidle/ Cycle 1 · Fat Loss ($119.99, Venmo) set to status paid with the ✔ Paid label; PAID/DUE: rholm 364.97/0, creidle 119.99/0. Schedules and doses unchanged (GK_PROTOCOL_REV not bumped).
