@@ -32,11 +32,14 @@
     if (stripeP) return stripeP;
     stripeP = new Promise(function(res, rej){
       if (window.Stripe) return res(window.Stripe(PK));
-      var s = document.createElement('script');
-      s.src = 'https://js.stripe.com/v3/'; s.async = true;
-      s.onload = function(){ res(window.Stripe(PK)); }; s.onerror = rej;
+      var stale = document.querySelector('script[data-bl-stripe]'); if (stale) stale.remove();
+      var s = document.createElement('script'), done = false;
+      s.src = 'https://js.stripe.com/v3/'; s.async = true; s.setAttribute('data-bl-stripe', '1');
+      var t = setTimeout(function(){ if (done) return; done = true; s.remove(); rej(new Error('stripe_timeout')); }, 15000);
+      s.onload = function(){ if (done) return; done = true; clearTimeout(t); window.Stripe ? res(window.Stripe(PK)) : rej(new Error('stripe_missing')); };
+      s.onerror = function(){ if (done) return; done = true; clearTimeout(t); s.remove(); rej(new Error('stripe_load')); };
       document.head.appendChild(s);
-    });
+    }).catch(function(e){ stripeP = null; throw e; });   /* a failed load must not be remembered: the next tap tries again */
     return stripeP;
   }
   function msg(el, cls, text){
@@ -114,7 +117,8 @@
       form.className='bl-card-form'; form.onsubmit=function(event){event.preventDefault()}; form.append(field,submit,status);
       var secret;
       try{
-        var stripe=await loadStripe(), card=stripe.elements().create('card');
+        var stripe; try{ stripe=await loadStripe(); }catch(e1){ stripe=await loadStripe(); }   /* one automatic retry on a flaky connection */
+        var card=stripe.elements().create('card');
         button.after(form); card.mount(field);
         button.innerHTML=label; button.removeAttribute('aria-busy'); button.hidden=true; var rn=button.parentElement.querySelector('.bl-card-retry'); if(rn) rn.remove();
         form.onsubmit=async function(event){
