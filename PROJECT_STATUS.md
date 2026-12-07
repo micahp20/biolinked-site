@@ -1,3 +1,8 @@
+## 2026-12-07 — Kyle Nelson: Gorilla Stack restored to main protocol
+- Request: owner t1273u, put the original Gorilla Stack back on Kyle's protocol; keep the new Reta dose; leave invoices and P/L alone.
+- Paths: `knelson/index.html`, `knelson/sw.js`. Details in CHANGELOG.md.
+- Checks: node --check; health check --only knelson; live cache-busted 1280+390 Chromium+WebKit.
+
 ## 2026-12-07 — Kyle Nelson Order 2 paid pickup (2× Reta 60 mg)
 - Request: owner t1272u, update protocol from skills, log P/L and pull inventory, pickup (no shipping).
 - Paths: `knelson/index.html`, `knelson/sw.js`. Ledger: pl_sales tag KNELSON-O2-PAID-PULL-20261207. Details in CHANGELOG.md.

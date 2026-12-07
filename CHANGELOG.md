@@ -1,3 +1,8 @@
+## 2026-12-07 — Kyle Nelson: restore Gorilla Stack on the main protocol
+
+- Owner t1273u: add the Gorilla Stack back to Kyle's protocol. The original 16-week stack (HGH, 5-Amino-1MQ, CJC-1295/Ipamorelin, L-Carnitine IM, IGF-1 LR3) lived on `/knelson/gorilla-stack.html` after the May 22, 2026 Test + Recomp page became the main `/knelson/` portal. PR #399 did not delete that page or its More-menu link; it also did not put those compounds on the main schedule. They are now on the main Schedule, protocol cards, Notes & Tips, and MINE, using the original main-phase doses. Retatrutide stays 2 mg (10u) Mon + Thu AM. Order 1 $440 and Order 2 $200 invoices, PAID $640, and due $0 were not changed. No P/L or inventory changes.
+- GK_PROTOCOL_REV 2→3; knelson sw.js CACHE bumped. The standalone Gorilla Stack tracker page is unchanged.
+
 ## 2026-12-07 — Kyle Nelson Order 2: 2× Retatrutide 60 mg paid pickup
 
 - Owner t1272u: Kyle Nelson ordered 2× Retatrutide 60 mg, recon 3 mL, 10 units (2 mg) Monday and Thursday, pickup, paid in full. Added paid Order 2 invoice $200.00 (Master sheet sale $100/vial; no shipping; no BAC on the order). PAID $440 → $640, due $0. No Pay now.
