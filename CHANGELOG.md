@@ -1,3 +1,9 @@
+## 2026-12-07 — Kyle Nelson Order 2: 2× Retatrutide 60 mg paid pickup
+
+- Owner t1272u: Kyle Nelson ordered 2× Retatrutide 60 mg, recon 3 mL, 10 units (2 mg) Monday and Thursday, pickup, paid in full. Added paid Order 2 invoice $200.00 (Master sheet sale $100/vial; no shipping; no BAC on the order). PAID $440 → $640, due $0. No Pay now.
+- Schedule / protocol card / Notes & Tips / MINE updated to 2 mg (10u) Mon + Thu AM (60 mg / 3 mL = 20 mg/mL). GK_PROTOCOL_REV 1→2. TRT and Tesamorelin unchanged. Other client pages and the Master sheet not edited.
+- Venmo $200.00 received 2026-12-07 (Micah Gmail); no 3% fee. pl_sales + inventory pull tagged KNELSON-O2-PAID-PULL-20261207 (product 45, inventory 78). Order 1 sales (ids 54–56) left untouched. knelson was not in cart-config (no unpaid quote), so cart-config was not regenerated.
+
 ## 2026-12-05 — Ken Miller Cycle 1 paid in full $219.97 and shipped
 
 - Owner t1252u: Cycle 1 · Bone & Tissue Recovery marked paid in full and shipped. Invoice status paid, $219.97 paid, due $0. Schedule, doses and notes unchanged.
