@@ -1,3 +1,9 @@
+## 2026-12-07 — Rocky Holm Cycle 2 + Collin Reidle Cycle 1 marked paid
+
+- Owner t1285u (Micah: "rocky and Collin are paid and yes log"). /rholm/ Cycle 2 · Retatrutide 60 mg ($214.98, card 12/6) and /creidle/ Cycle 1 · Fat Loss ($119.99, Venmo) set to status paid with the ✔ Paid label; PAID/DUE: rholm 364.97/0, creidle 119.99/0. Schedules and doses unchanged (GK_PROTOCOL_REV not bumped).
+- Both quotes dropped from cart-config.json (and the edge-function copy) so they cannot be charged again. sw.js CACHE bumped for rholm and creidle only.
+- P/L (Supabase): pl_sales 958, 961, 962 (RHOLM-C2-PAID-PULL-20261207); 959, 963, 964 (CREIDLE-C1-PAID-PULL-20261207); 960 Annaleah free Tesa 20 mg replacement (ANNALEAH-TESA20-REPLACEMENT-PULL-20261207).
+
 ## 2026-12-07 — Kyle Nelson: apply SCH_ON_REV after cloud schedule sync
 
 - #403 adopted new Gorilla Stack compounds in local schLoad, but a previously synced `biolinked-sched-knelson` on-map (Test / Tesamorelin / Retatrutide only, v:1) was applied from the server on every open and wrote v:1 back, leaving those compounds under "Not on schedule." csApply now runs the same SCH_ON_REV merge, and csRead/csApply persist v:SCH_ON_REV.
