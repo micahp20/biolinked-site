@@ -1,3 +1,9 @@
+## 2026-12-07 — Rocky Holm Cycle 2 + Collin Reidle Cycle 1 marked paid
+
+- Owner t1285u (Micah: "rocky and Collin are paid and yes log"). /rholm/ Cycle 2 · Retatrutide 60 mg ($214.98, card 12/6) and /creidle/ Cycle 1 · Fat Loss ($119.99, Venmo) set to status paid with the ✔ Paid label; PAID/DUE: rholm 364.97/0, creidle 119.99/0. Schedules and doses unchanged (GK_PROTOCOL_REV not bumped).
+- Both quotes dropped from cart-config.json (and the edge-function copy) so they cannot be charged again. sw.js CACHE bumped for rholm and creidle only.
+- P/L (Supabase): pl_sales 958, 961, 962 (RHOLM-C2-PAID-PULL-20261207); 959, 963, 964 (CREIDLE-C1-PAID-PULL-20261207); 960 Annaleah free Tesa 20 mg replacement (ANNALEAH-TESA20-REPLACEMENT-PULL-20261207).
+
 ## 2026-12-07 — Kyle Nelson: SCH_ON_REV also after cloud schedule sync
 - Follow-up to #403: synced on-maps overwrote the local adoption of Gorilla Stack compounds. csApply now merges them. Details in CHANGELOG.md.
 - Paths: `knelson/index.html`, `knelson/sw.js`.
