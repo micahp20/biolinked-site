@@ -1,3 +1,8 @@
+## 2026-12-07 — Kyle Nelson Order 2 paid pickup (2× Reta 60 mg)
+- Request: owner t1272u, update protocol from skills, log P/L and pull inventory, pickup (no shipping).
+- Paths: `knelson/index.html`, `knelson/sw.js`. Ledger: pl_sales tag KNELSON-O2-PAID-PULL-20261207. Details in CHANGELOG.md.
+- Checks: node --check; health check --only knelson; live cache-busted 1280+390 Chromium+WebKit.
+
 ## 2026-12-05 — Ken Miller Cycle 1 paid in full and shipped
 - Request: owner t1252u, paid and shipped, update page and pull inventory.
 - Paths: `kmiller/index.html`, `kmiller/sw.js`, `cart-config.json` (+ edge-function copy). Ledger: pl_sales tag KMILLER-C1-PAID-PULL-20261205. Details in CHANGELOG.md.
