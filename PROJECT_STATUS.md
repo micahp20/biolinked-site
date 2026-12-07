@@ -1,3 +1,8 @@
+## 2026-12-07 — Kyle Nelson: original detailed protocol restored
+- Request: owner t1275u, restore original content word for word from git history; only add the Reta schedule and paid Order 2.
+- Paths: `knelson/index.html` (from 14f7f7e99 + Order 2 + current 10u Mon/Thu card), `knelson/sw.js`. Details in CHANGELOG.md.
+- Checks: node --check; live cache-bust; health check --only knelson; chromium + webkit 1280+390.
+
 ## 2026-12-07 — Kyle Nelson: Gorilla Stack restored to main protocol
 - Request: owner t1273u, put the original Gorilla Stack back on Kyle's protocol; keep the new Reta dose; leave invoices and P/L alone.
 - Paths: `knelson/index.html`, `knelson/sw.js`. Details in CHANGELOG.md.
