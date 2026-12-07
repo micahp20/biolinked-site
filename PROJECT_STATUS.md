@@ -1,3 +1,8 @@
+## 2026-12-07 — Kyle Nelson: SCH_ON_REV so Gorilla Stack shows on existing devices
+- Follow-up to #402: saved schedule-on maps from before the Gorilla Stack was added back left those compounds under "Not on schedule." Page-only SCH_ON_REV=2 adopts them. Details in CHANGELOG.md.
+- Paths: `knelson/index.html`, `knelson/sw.js`.
+- Checks: node --check; live cache-bust; health check --only knelson; chromium + webkit 1280+390 with a fresh profile (compounds on their days).
+
 ## 2026-12-07 — Kyle Nelson: fleet layout, full Gorilla Stack entries
 - Request: owner t1276u, same layout as the new protocol/skills, add the Gorilla Stack compounds back to his list as full entries (not a summary, not the old custom page).
 - Paths: `knelson/index.html`, `knelson/sw.js`. gorilla-stack.html unchanged and still linked from the More menu. No P/L changes. Details in CHANGELOG.md.

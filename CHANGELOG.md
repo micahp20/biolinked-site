@@ -1,3 +1,8 @@
+## 2026-12-07 — Kyle Nelson: adopt Gorilla Stack onto existing device schedules
+
+- Devices that had already opened /knelson/ kept only Test, Tesamorelin, and Retatrutide on the day view, because a saved `biolinked-sched-knelson` on-map does not pick up newly added CMP compounds. SCH_ON_REV=2 now turns on any prescribed compound that was not in that saved map, so the Gorilla Stack entries appear on the Schedule without wiping existing on/off or AM/PM choices for the compounds already there.
+- GK_PROTOCOL_REV 4→5; knelson sw.js CACHE bumped to …-schon1207. Invoices and P/L unchanged.
+
 ## 2026-12-07 — Kyle Nelson: fleet layout with full Gorilla Stack compound entries
 
 - Owner t1276u: /knelson/ goes back to the current standard fleet protocol layout (same as other new client pages). Every Gorilla Stack compound is on the main list as a full entry — protocol card with the condensed definition plus original dose, days, timing, and recon; gkSeed schedule; Notes & Tips; and the MINE list. Doses are from gorilla-stack.html and the Oct 7, 2026 custom page (14f7f7e99), not invented; Master Dosing was used only where no original value existed (none were missing except L-Carnitine, which is not on the Master sheet and keeps the original IM 500 mg / 0.85 mL).
