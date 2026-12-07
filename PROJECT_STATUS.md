@@ -1,3 +1,8 @@
+## 2026-12-07 — Kyle Nelson: SCH_ON_REV also after cloud schedule sync
+- Follow-up to #403: synced on-maps overwrote the local adoption of Gorilla Stack compounds. csApply now merges them. Details in CHANGELOG.md.
+- Paths: `knelson/index.html`, `knelson/sw.js`.
+- Checks: node --check; live cache-bust; health check --only knelson; chromium + webkit 1280+390, including a stale cloud/local on-map.
+
 ## 2026-12-07 — Kyle Nelson: SCH_ON_REV so Gorilla Stack shows on existing devices
 - Follow-up to #402: saved schedule-on maps from before the Gorilla Stack was added back left those compounds under "Not on schedule." Page-only SCH_ON_REV=2 adopts them. Details in CHANGELOG.md.
 - Paths: `knelson/index.html`, `knelson/sw.js`.

@@ -1,3 +1,8 @@
+## 2026-12-07 — Kyle Nelson: apply SCH_ON_REV after cloud schedule sync
+
+- #403 adopted new Gorilla Stack compounds in local schLoad, but a previously synced `biolinked-sched-knelson` on-map (Test / Tesamorelin / Retatrutide only, v:1) was applied from the server on every open and wrote v:1 back, leaving those compounds under "Not on schedule." csApply now runs the same SCH_ON_REV merge, and csRead/csApply persist v:SCH_ON_REV.
+- GK_PROTOCOL_REV 5→6; sw.js CACHE bumped to …-csapply1207. Invoices and P/L unchanged.
+
 ## 2026-12-07 — Kyle Nelson: adopt Gorilla Stack onto existing device schedules
 
 - Devices that had already opened /knelson/ kept only Test, Tesamorelin, and Retatrutide on the day view, because a saved `biolinked-sched-knelson` on-map does not pick up newly added CMP compounds. SCH_ON_REV=2 now turns on any prescribed compound that was not in that saved map, so the Gorilla Stack entries appear on the Schedule without wiping existing on/off or AM/PM choices for the compounds already there.
