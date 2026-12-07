@@ -1,3 +1,8 @@
+## 2026-12-07 — Vendor Directory: remove contact seed data from the public repo
+
+- The committed `tools/supabase/06_vendor_directory.sql` held the directory's vendor contact seed (phones, WhatsApp/Telegram, discount terms). It now holds only the schema, the admin-only RPC and grants. The seed lives in a private local file outside the repo and is applied straight to Supabase. No history rewrite.
+- Directory page: price-list links (e.g. Zora HYBC's live price list) now show on the card face, not only inside Terms.
+
 ## 2026-12-07 — Vendor Directory (private, admin sign-in) — PR only, not published
 
 - Owner pt1292u (Micah: suppliers tab directory of his vendors + Greg's "Reta Unfiltered" vendor sheet, with pricing, mobile friendly).
