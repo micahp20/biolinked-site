@@ -298,7 +298,7 @@
   if(!me || !Array.isArray(window.INV)) return;
   var single=me.quotes.length<2; /* one open quote: no checkbox, its Pay button opens the card / Apple Pay sheet directly */
   if(me.card && !document.querySelector('script[src*="/applepay.js"]')){
-    var script=document.createElement('script'); script.src='/applepay.js?v=cart4'; document.head.append(script);
+    var script=document.createElement('script'); script.src='/applepay.js?v=cart5'; document.head.append(script);
     var css=document.createElement('link');css.rel='stylesheet';css.href='/applepay.css?v=3';document.head.append(css);
   }
   var hero=document.getElementById('payhero'), choices=document.getElementById('paylist');

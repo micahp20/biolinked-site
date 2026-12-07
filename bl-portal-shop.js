@@ -434,10 +434,12 @@ function getInlineStripe(){
   if(inlineStripePromise)return inlineStripePromise;
   inlineStripePromise=new Promise(function(resolve,reject){
     if(window.Stripe)return resolve(window.Stripe(INLINE_PK));
-    var script=document.createElement('script');
-    script.src='https://js.stripe.com/v3/';script.async=true;
-    script.onload=function(){resolve(window.Stripe(INLINE_PK));};
-    script.onerror=function(){reject(new Error('Secure payment service is unavailable.'));};
+    var stale=document.querySelector('script[data-bl-stripe]');if(stale)stale.remove();
+    var script=document.createElement('script'),done=false;
+    script.src='https://js.stripe.com/v3/';script.async=true;script.setAttribute('data-bl-stripe','1');
+    var timer=setTimeout(function(){if(done)return;done=true;script.remove();reject(new Error('Secure payment service is unavailable.'));},15000);
+    script.onload=function(){if(done)return;done=true;clearTimeout(timer);window.Stripe?resolve(window.Stripe(INLINE_PK)):reject(new Error('Secure payment service is unavailable.'));};
+    script.onerror=function(){if(done)return;done=true;clearTimeout(timer);script.remove();reject(new Error('Secure payment service is unavailable.'));};
     document.head.appendChild(script);
   }).catch(function(e){inlineStripePromise=null;throw e;});
   return inlineStripePromise;
@@ -518,12 +520,12 @@ function setupInlinePayment(){
   var holder=$('bls-card-wrap');
   if(holder)holder.hidden=choice!=='Pay with card';
   if(choice==='Pay with card'&&!inlineCard){
-    getInlineStripe().then(function(stripe){
+    getInlineStripe().catch(function(){return getInlineStripe();}).then(function(stripe){   /* one automatic retry on a flaky connection */
       if(!document.getElementById('bls-card-field')||inlineCard)return;
       inlineCard=stripe.elements().create('card',{hidePostalCode:false});
       inlineCard.mount('#bls-card-field');
       inlineStatus('');
-    }).catch(function(){inlineStatus('Secure card form could not load. Please try again.');});
+    }).catch(function(){inlineStatus('Secure card form could not load. Tap Pay with card again to retry.');});
   }
   if(choice==='Apple Pay'&&!inlineWallet){
     getInlineStripe().then(function(stripe){
@@ -595,6 +597,8 @@ function renderCart(){
   h.innerHTML=o.join('');
   $('bls-form').onsubmit=submitOrder;
   $('bls-form').addEventListener('change',function(){refreshCheckoutAction();setupInlinePayment();});
+  /* tapping the already-selected card/Apple Pay option fires no 'change': let it retry a failed Stripe load */
+  $('bls-form').addEventListener('click',function(e){if(e.target&&e.target.closest&&e.target.closest('#bls-pays')&&!inlineCard)setupInlinePayment();});
   if($('bls-ship-check')) $('bls-ship-check').addEventListener('change',updateDeliveryUI);
   ['name','line1','line2','city','state','postal_code'].forEach(function(k){
     var field=$('bls-addr-'+k);if(!field)return;
