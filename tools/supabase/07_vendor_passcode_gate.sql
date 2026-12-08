@@ -1,0 +1,13 @@
+-- Vendor Directory passcode gate (2026-12-07). SCHEMA ONLY — safe for the public repo.
+-- The passcode, its bcrypt hash and the pepper live only in app_private.bl_vendor_gate (set directly in Supabase
+-- from the untracked private file /workspace/ledger/private/vendor-passcode-gate-1207.sql). Never commit them.
+--
+-- Objects (created in Supabase):
+--   app_private.bl_vendor_gate           one row: bcrypt(pepper || passcode), pepper, limits (5 per IP, 10 overall, 15 min)
+--   app_private.bl_vendor_gate_attempts  attempt log (hashed IP, ok, time) for rate limiting
+--   app_private.bl_vendor_directory_payload()   directory JSON shared by both RPCs (no auth check)
+--   public.vendor_directory_passcode(p_passcode text)
+--       returns {"ok":true,"directory":{...}} | {"ok":false,"error":"wrong_passcode","tries_left":n}
+--             | {"ok":false,"error":"locked","retry_after_s":n}
+--       EXECUTE granted to anon + authenticated; the passcode check and lockout happen inside.
+--   public.admin_vendor_directory()      unchanged behaviour (Supabase admin sign-in), now calls the shared payload.
