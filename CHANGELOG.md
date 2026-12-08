@@ -1,3 +1,10 @@
+## 2026-12-07 — Vendor Directory: passcode gate replaces the admin sign-in
+
+- `admin-vendors.html`: the Supabase email/password admin sign-in is replaced by a simple passcode box. The passcode is checked server-side by the Supabase RPC `public.vendor_directory_passcode`, which compares it against a bcrypt hash (with a random pepper) stored in `app_private`. Neither the passcode nor its hash is in the repo.
+- The passcode is kept in `sessionStorage` for the browser session only; "Lock" clears it.
+- Rate limiting: 5 wrong tries per IP, and 10 wrong tries overall, per 15 minutes locks the gate (the right code is refused while locked).
+- The Customers admin login (`admin-customers.html`) and `public.admin_vendor_directory` are unchanged.
+
 ## 2026-12-07 — Suppliers page: vendor contacts moved to the admin Vendor Directory (security fix)
 
 - `suppliers.html`: the Uther "Contact & Ordering" block (WhatsApp / Telegram / email) is replaced by a neutral line, "Contacts are in the admin Vendor Directory 🔒" (links `/admin-vendors.html`). The Uther order-minimum term no longer points to "the email above".
