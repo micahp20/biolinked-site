@@ -1,3 +1,9 @@
+## 2026-12-07 — Suppliers page: vendor contacts moved to the admin Vendor Directory (security fix)
+
+- `suppliers.html`: the Uther "Contact & Ordering" block (WhatsApp / Telegram / email) is replaced by a neutral line, "Contacts are in the admin Vendor Directory 🔒" (links `/admin-vendors.html`). The Uther order-minimum term no longer points to "the email above".
+- The contacts were already stored in the private vendor directory (Supabase `app_private.bl_vendor_directory` and the untracked private seed), so nothing was lost.
+- Sweep of all tracked files on main (html, js, json, sql, md, csv, xlsx) found no other vendor contact details.
+
 ## 2026-12-07 — Paul (/pcress/) Cycle 3: regular Adamax 5 mg, add Armodafinil, cognitive trio PRN
 
 - Owner t1300u + follow-ups (Micah): "update the adamax to just regular for this one and add armodaflia 50 tablets"; regular Adamax 5 mg at the Master Dosing sheet price $25; Adamax, N-Acetyl Semax Amidate and N-Acetyl Selank Amidate all "As needed (PRN), AM".
