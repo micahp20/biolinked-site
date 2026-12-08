@@ -1,3 +1,13 @@
+## 2026-12-07 — Paul (/pcress/) Cycle 3: regular Adamax 5 mg, add Armodafinil, cognitive trio PRN
+
+- Owner t1300u + follow-ups (Micah): "update the adamax to just regular for this one and add armodaflia 50 tablets"; regular Adamax 5 mg at the Master Dosing sheet price $25; Adamax, N-Acetyl Semax Amidate and N-Acetyl Selank Amidate all "As needed (PRN), AM".
+- Cycle 3 · Cognitive Enhancement quote: "1× N-Acetyl Adamax Amidate 5 mg" ($50, recon 1 mL, 500 mcg = 10u, M/W/F AM) → "1× Adamax 5 mg" ($25, recon 2 mL, 250 mcg = 10u, As needed (PRN), AM). Added "Armodafinil · 250 mg × 50 tablets @ $1" ($50). Semax/Selank sub lines now "As needed (PRN), AM". Total $150 → $175.
+- Protocol cards (ALL) + gkSeed: same PRN change (cad PRN, days []), Adamax renamed/re-dosed, Armodafinil card added (oral, Master notes: half tablet first 5–10 doses, max 5 days a row then 48-hour break). Semax note "so three days a week holds the effect" removed. Cycle 3 timingReference text updated (not rendered).
+- Timing renderer: a PRN label that already ends in ", AM" is no longer followed by " · AM".
+- Saved schedules: page-local sync takes seed names (old "N-Acetyl Adamax Amidate" → "Adamax · 5 mg") and adds the inactive Armodafinil seed entry when missing. GK_PROTOCOL_REV 1→2. sw.js CACHE `-cog1207`.
+- cart-config.json (+ edge copy): pcress cycle-3 merch 15000 → 17500, Adamax 5 mg $25, Armodafinil 50 × $1.
+- Cycles 1, 2, 4–6 untouched.
+
 ## 2026-12-07 — Rocky Holm Cycle 2 + Collin Reidle Cycle 1 marked paid
 
 - Owner t1285u (Micah: "rocky and Collin are paid and yes log"). /rholm/ Cycle 2 · Retatrutide 60 mg ($214.98, card 12/6) and /creidle/ Cycle 1 · Fat Loss ($119.99, Venmo) set to status paid with the ✔ Paid label; PAID/DUE: rholm 364.97/0, creidle 119.99/0. Schedules and doses unchanged (GK_PROTOCOL_REV not bumped).
