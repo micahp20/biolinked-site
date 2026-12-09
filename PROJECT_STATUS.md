@@ -1,3 +1,8 @@
+## 2026-12-09 — Zachery (/zmiera/) quotes replaced with the new quote
+
+- Request: owner t1320u. Paths: `zmiera/index.html`, `zmiera/sw.js`, `cart-config.json` (+ edge-function copy). Details in CHANGELOG.md. Script: /workspace/ledger/scripts/build_zmiera_1209.py.
+- Checks: node --check; local chromium + webkit 1280/390 (fresh and saved-device states); live cache-bust and health check --only zmiera after merge.
+
 ## 2026-12-07 — Paul (/pcress/) Cycle 3: regular Adamax 5 mg, add Armodafinil, cognitive trio PRN
 
 - Owner t1300u + follow-ups (Micah): "update the adamax to just regular for this one and add armodaflia 50 tablets"; regular Adamax 5 mg at the Master Dosing sheet price $25; Adamax, N-Acetyl Semax Amidate and N-Acetyl Selank Amidate all "As needed (PRN), AM".
