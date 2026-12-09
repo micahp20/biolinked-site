@@ -1,3 +1,11 @@
+## 2026-12-09 — Zachery (/zmiera/): unpaid quotes removed, new quote added
+
+- Owner t1320u (Micah): remove all his other quotes, keep what he paid for, new quote = 6 Wolverine 10 mg, 3 Retatrutide 30 mg, 3 MOTS-c 40 mg.
+- Kept the paid Fat Loss invoice ($175, P/L pl_sales 519-521) and its Retatrutide, 5-Amino-1MQ and GHK-Cu cards, MINE rows and schedule entries unchanged. Removed the four unpaid "Not Ordered" cycle quotes and their 11 compounds (cards, MINE, schedule seed, cart-config).
+- New quote (Master Dosing sheet prices): Wolverine 6 x $30, Retatrutide 3 x $50, MOTS-c 3 x $50, BAC Water 30 mL $9.99 (30 mL needed), Shipping $9.99 once = $499.98. New Wolverine and MOTS-c cards, MINE rows and seed entries (inactive, under Not on schedule until paid). Schedule of paid compounds unchanged; GK_PROTOCOL_REV 1 to 2 and a page-local add of the two quoted entries on saved devices.
+- Notes & Tips rewritten to match (Tip 01 order status; HGH/week-by-week tips and cycle references removed).
+- cart-config.json (+ edge copy): zmiera now one quote. sw.js CACHE bumped.
+
 ## 2026-12-07 — Vendor Directory: passcode gate replaces the admin sign-in
 
 - `admin-vendors.html`: the Supabase email/password admin sign-in is replaced by a simple passcode box. The passcode is checked server-side by the Supabase RPC `public.vendor_directory_passcode`, which compares it against a bcrypt hash (with a random pepper) stored in `app_private`. Neither the passcode nor its hash is in the repo.
