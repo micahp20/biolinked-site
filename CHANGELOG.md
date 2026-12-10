@@ -1,3 +1,9 @@
+## 2026-12-10 — Sonya Wald (/swald/) new protocol page
+
+- New intake (2026-12-09, 46 F, primary goal Muscle Building; all 7 goals ticked). Seven quotes from the Master Cycles sheet, primary first: C1 Muscle Building $429.97, C2 Fat Loss $244.96 (+ NAD+ price pending), C3 Cognitive $129.98, C4 Recovery & Healing $179.97, C5 Longevity $289.97, C6 Sexual Health (TRT omitted: male-only on the sheet) $119.97, C7 Sleep & Stress $184.97. Checkbox cart (eprice pattern), shipping once. BAC = ceil(mL/10) × 10 mL.
+- Schedule: Cycle 1 only (CJC/Ipa Mon–Fri PM, KLOW Mon–Fri AM, 5-Amino-1MQ M/W/F AM); IGF-1 LR3 + AOD-9604 unscheduled (Master has no days/timing). Cycles 2–7 future. Cognitive compounds PRN AM. Latex-allergy note in Notes & Tips. Bloodwork tile empty (not received yet).
+- AGENTS.md: payment-order line no longer lists Cash App.
+
 ## 2026-12-09 — Cash App removed from /vbernal-quintana/, /rterry/ and /cpauldino/
 
 - Owner (Micah, pt1329u "Yes"): remove Cash App from the three formerly off-limits pages too. Approval covers ONLY the Cash App removal.
