@@ -4,7 +4,7 @@
    report, or a functional window inside the reference range), 3 = inside the reference range but at an edge
    of it or short of a written target, 1 = outside the reference range.
    Not scored: BUN/creatinine ratio, globulin, VLDL and free testosterone (all calculated from other results
-   on the same report). PhenoAge is not computed: CRP and lymphocyte % were not on this panel. */
+   on the same report). PhenoAge: CRP and lymphocyte % were not on this panel, so the biological-age card shows an estimate from typical assumed values. */
 (function () {
   function row(id, name, value, unit, ref, pc, pill, vc, pts, tip) {
     return { id: id, n: name, v: value, u: unit, ref: ref, pc: pc, p: pill, vc: vc, pts: pts, tip: tip };
@@ -126,14 +126,31 @@
     score: String(total.score),
     outof: '/100',
     g: 'Good panel · ' + total.score + '/100 · four results outside the range',
-    c: 'Informational only, not a diagnosis. No urgent or critical result is apparent from this report alone. Creatinine 1.16 is high, eGFR 59 is one point under its cutoff and CO2 18 is low; Sonya takes creatine, which can raise creatinine, but her clinician should still review the three together. Ferritin 28 is slightly low and the clinician already wrote iron bisglycinate 25mg PO daily on the report. Hormone results (FSH 3.9, estradiol 103, progesterone 12.9) fit a cycling woman, so menopause is not assumed. Biological age (PhenoAge) is not calculated because CRP and lymphocyte % were not on this panel.',
+    c: 'Informational only, not a diagnosis. No urgent or critical result is apparent from this report alone. Creatinine 1.16 is high, eGFR 59 is one point under its cutoff and CO2 18 is low; Sonya takes creatine, which can raise creatinine, but her clinician should still review the three together. Ferritin 28 is slightly low and the clinician already wrote iron bisglycinate 25mg PO daily on the report. Hormone results (FSH 3.9, estradiol 103, progesterone 12.9) fit a cycling woman, so menopause is not assumed. Biological age (PhenoAge) is shown as an estimate in the card above because CRP and lymphocyte % were not on this panel.',
+    bioAge: {
+      /* Same card as /mpauldino/ (window.BioAge, Levine PhenoAge). Age 46 at the 12/07/2026 draw per the report. DOB not shown.
+         crp and lymph are intentionally left out: they were not on this panel, so the card shows "Needs CRP (hs-CRP) and Lymphocyte %". */
+      age: 46,
+      draw: 'Labcorp panel collected 12/07/2026',
+      /* Estimate mode: CRP and lymphocyte % not tested; swept across typical values. Auto-switches to exact once both are filled in. */
+      estimate: { scenarios: [ { crp: 0.5, lymph: 35 }, { crp: 1, lymph: 30 }, { crp: 3, lymph: 25 } ], central: 1 },
+      m: {
+        albumin:    { v: 4.5,  u: 'g/dL',      src: '12/07/2026' },
+        creatinine: { v: 1.16, u: 'mg/dL',     src: '12/07/2026, flagged high' },
+        glucose:    { v: 86,   u: 'mg/dL',     src: '12/07/2026, fasting status not printed' },
+        mcv:        { v: 97,   u: 'fL',        src: '12/07/2026' },
+        rdw:        { v: 12.1, u: '%',         src: '12/07/2026' },
+        alp:        { v: 52,   u: 'U/L',       src: '12/07/2026' },
+        wbc:        { v: 6.7,  u: 'x10E3/uL',  src: '12/07/2026' }
+      }
+    },
     domains: domains,
     bannerattr: '',
     banner: 'Custom wellness score, not a validated diagnosis. A marker scores 4 when it is optimal: it meets a cutoff printed on this report, a target the clinician wrote on the report, or a functional window inside the reference range. It scores 3 when it is inside the reference range but sits at an edge of it or short of a written target. It scores 1 when it is outside the reference range. This panel is ' +
       total.c4 + ' × 4 + ' + total.c3 + ' × 3 + ' + total.c1 + ' × 1 = ' + total.pts + ' points. ' + total.pts + ' ÷ ' + (total.n * 4) + ' × 100 = ' + (total.pts / (total.n * 4) * 100).toFixed(2) + ', rounded to ' + total.score + '. ' + total.n +
       ' results are scored. Not scored because they are calculated from other results on the same report: BUN/creatinine ratio, globulin, VLDL and free testosterone. Fasting status was not printed. Tap a marker for what it measures and her result.',
     secs: secs,
-    note: 'Informational only, not a diagnosis or a treatment plan. Clinician notes written on the report, shown as written: "iron bisglycinate 25mg PO daily" (next to ferritin); targets TSH ~1–2.0, B12 >700, LDL <100, total cholesterol <200, TG <100, HDL >70, testosterone "optimal 30–70", "bioavailable 4.82". Biological age (PhenoAge) needs CRP and lymphocyte %, which were not on this panel, so it is not shown. For research use only. Not medical advice.'
+    note: 'Informational only, not a diagnosis or a treatment plan. Clinician notes written on the report, shown as written: "iron bisglycinate 25mg PO daily" (next to ferritin); targets TSH ~1–2.0, B12 >700, LDL <100, total cholesterol <200, TG <100, HDL >70, testosterone "optimal 30–70", "bioavailable 4.82". Biological age (PhenoAge) needs CRP and lymphocyte %, which were not on this panel, so the biological-age card shows an estimate from typical assumed values. For research use only. Not medical advice.'
   };
   if (total.score !== 86 || total.n !== 43 || total.pts !== 148) {
     throw new Error('labs score mismatch ' + total.pts + ' ' + total.n + ' ' + total.score);

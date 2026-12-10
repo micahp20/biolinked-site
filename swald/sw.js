@@ -1,6 +1,6 @@
 // BioLinked client protocol service worker — network-first so the protocol is
 // never stale. Scoped to /swald/.
-const CACHE = 'swald-protocol-v1-20261210b';
+const CACHE = 'swald-protocol-v1-20261210c';
 const ASSETS = [
   '/portal-extras.css?v=1',
   '/portal-extras.js?v=8',
@@ -14,6 +14,7 @@ const ASSETS = [
   '/bl-dose-slider.js?v=9',
   '/schedule-editor-ds.js?v=8',
   '/compound-library.js?v=3',
+  '/bio-age.js?v=3',
   '/swald/labs-dec2026.js?v=1',
   '/swald/',
   '/swald/index.html',
@@ -40,7 +41,7 @@ self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
   const url = new URL(e.request.url);
   if (url.origin !== location.origin) return;
-  if (!url.pathname.startsWith('/swald/') && !url.pathname.startsWith('/icon-') && url.pathname !== '/calc-feedback.js') return;
+  if (!url.pathname.startsWith('/swald/') && !url.pathname.startsWith('/icon-') && url.pathname !== '/calc-feedback.js' && url.pathname !== '/bio-age.js') return;
   e.respondWith(
     fetch(e.request, (e.request.mode === 'navigate' || (e.request.headers.get('accept') || '').includes('text/html')) ? { cache: 'no-store' } : undefined).then(res => {
       if (res && res.status === 200 && res.type === 'basic') {
