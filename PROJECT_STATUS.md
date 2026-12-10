@@ -1,3 +1,7 @@
+## 2026-12-09 — Zachery (/zmiera/) BAC water removed from quote
+
+- Request: Micah. Paths: `zmiera/index.html`, `zmiera/sw.js`, `cart-config.json` (+ edge-function copy). New quote total $489.99. Details in CHANGELOG.md.
+
 ## 2026-12-09 — Zachery (/zmiera/) quotes replaced with the new quote
 
 - Request: owner t1320u. Paths: `zmiera/index.html`, `zmiera/sw.js`, `cart-config.json` (+ edge-function copy). Details in CHANGELOG.md. Script: /workspace/ledger/scripts/build_zmiera_1209.py.
