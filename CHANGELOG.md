@@ -2,6 +2,11 @@
 
 - Owner t1322u (Micah): custom energy protocol, Retatrutide 60 mg (2 mg / 10u), 5-Amino-1MQ 50 mg (2 mg / 10u), MOTS-c 40 mg (~1.67 mg / 12.5u), all Mon/Wed/Fri AM, vials sized to last 8+ weeks. One open quote $214.98 (Master prices, 10 mL BAC water, shipping once). Added to share list and cart-config.json.
 
+## 2026-12-09 — Zachery (/zmiera/): BAC water removed from the new quote
+
+- Owner (Micah): remove the BAC Water 30 mL line from the new quote because he already has enough.
+- New quote: Wolverine 6 x $30 = $180, Retatrutide 3 x $50 = $150, MOTS-c 3 x $50 = $150, Shipping $9.99 once = $489.99 (was $499.98). Tip 01 now says no BAC water is on the quote because he has enough. cart-config.json (+ edge copy) rebuilt; sw.js CACHE bumped.
+
 ## 2026-12-09 — Zachery (/zmiera/): unpaid quotes removed, new quote added
 
 - Owner t1320u (Micah): remove all his other quotes, keep what he paid for, new quote = 6 Wolverine 10 mg, 3 Retatrutide 30 mg, 3 MOTS-c 40 mg.

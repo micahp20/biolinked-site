@@ -4,6 +4,10 @@
 - Custom doses (Micah's, not Master): Retatrutide 60 mg, 3 mL, 2 mg (10u) Mon/Wed/Fri AM (30 doses, 10 weeks); 5-Amino-1MQ 50 mg, 2.5 mL, 2 mg (10u) Mon/Wed/Fri AM (25 doses, covers 8 weeks); MOTS-c 40 mg, 3 mL, ~1.67 mg (12.5u) Mon/Wed/Fri AM (24 doses, 8 weeks). Quote: 1 vial each (qty assumed), Master prices $100/$50/$50, BAC 10 mL $4.99, shipping $9.99 = $214.98. No P/L or inventory change.
 - Checks: see /workspace/ledger/notes/barry-wbaskin.txt. Commit/merge/deploy states recorded there.
 
+## 2026-12-09 — Zachery (/zmiera/) BAC water removed from quote
+
+- Request: Micah. Paths: `zmiera/index.html`, `zmiera/sw.js`, `cart-config.json` (+ edge-function copy). New quote total $489.99. Details in CHANGELOG.md.
+
 ## 2026-12-09 — Zachery (/zmiera/) quotes replaced with the new quote
 
 - Request: owner t1320u. Paths: `zmiera/index.html`, `zmiera/sw.js`, `cart-config.json` (+ edge-function copy). Details in CHANGELOG.md. Script: /workspace/ledger/scripts/build_zmiera_1209.py.
