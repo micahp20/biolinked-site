@@ -1,3 +1,7 @@
+## 2026-12-09 — Wendi Baskin (/wbaskin/): new custom protocol page
+
+- Owner t1322u (Micah): custom energy protocol, Retatrutide 60 mg (2 mg / 10u), 5-Amino-1MQ 50 mg (2 mg / 10u), MOTS-c 40 mg (~1.67 mg / 12.5u), all Mon/Wed/Fri AM, vials sized to last 8+ weeks. One open quote $214.98 (Master prices, 10 mL BAC water, shipping once). Added to share list and cart-config.json.
+
 ## 2026-12-09 — Zachery (/zmiera/): BAC water removed from the new quote
 
 - Owner (Micah): remove the BAC Water 30 mL line from the new quote because he already has enough.
