@@ -1,3 +1,8 @@
+## 2026-12-10 — Sonya Wald (/swald/) biological-age estimate set to ~42 (single conservative assumption)
+
+- Request: Micah pt1338u ("42 go with"). Paths: `bio-age.js` (single-scenario estimate: no range line, "about N years" wording, conservative-assumption wording), `swald/{labs-dec2026.js,index.html,sw.js}` (estimate = CRP 5 mg/L, lymphocytes 20%; bio-age.js?v=4; cache -20261210d).
+- Recomputed: 42.08 at age 46 -> "Estimated ~42", "about 4 years younger than real age 46". Estimate label, 7-real-marker breakdown and auto-switch to exact PhenoAge kept. Rebuild reproduces (no diff).
+
 ## 2026-12-10 — Sonya Wald (/swald/) biological-age estimate card
 
 - Request: Micah pt1336u ("I thought we were going biological age as well like mpauldino"; then "do the best you can"). Paths: `bio-age.js` (opt-in estimate mode via `cfg.estimate`; exact card unchanged when all 9 inputs exist), `swald/{labs-dec2026.js,index.html,sw.js}` (bio-age.js?v=3, cache bump).

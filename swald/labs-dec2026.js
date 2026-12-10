@@ -4,7 +4,7 @@
    report, or a functional window inside the reference range), 3 = inside the reference range but at an edge
    of it or short of a written target, 1 = outside the reference range.
    Not scored: BUN/creatinine ratio, globulin, VLDL and free testosterone (all calculated from other results
-   on the same report). PhenoAge: CRP and lymphocyte % were not on this panel, so the biological-age card shows an estimate from typical assumed values. */
+   on the same report). PhenoAge: CRP and lymphocyte % were not on this panel, so the biological-age card shows an estimate from a conservative assumed value. */
 (function () {
   function row(id, name, value, unit, ref, pc, pill, vc, pts, tip) {
     return { id: id, n: name, v: value, u: unit, ref: ref, pc: pc, p: pill, vc: vc, pts: pts, tip: tip };
@@ -133,7 +133,8 @@
       age: 46,
       draw: 'Labcorp panel collected 12/07/2026',
       /* Estimate mode: CRP and lymphocyte % not tested; swept across typical values. Auto-switches to exact once both are filled in. */
-      estimate: { scenarios: [ { crp: 0.5, lymph: 35 }, { crp: 1, lymph: 30 }, { crp: 3, lymph: 25 } ], central: 1 },
+      /* Single conservative assumption (Micah pt1338u): CRP 5 mg/L, lymphocytes 20% -> 42.08 at age 46. */
+      estimate: { conservative: true, scenarios: [ { crp: 5, lymph: 20 } ], central: 0 },
       m: {
         albumin:    { v: 4.5,  u: 'g/dL',      src: '12/07/2026' },
         creatinine: { v: 1.16, u: 'mg/dL',     src: '12/07/2026, flagged high' },
@@ -150,7 +151,7 @@
       total.c4 + ' × 4 + ' + total.c3 + ' × 3 + ' + total.c1 + ' × 1 = ' + total.pts + ' points. ' + total.pts + ' ÷ ' + (total.n * 4) + ' × 100 = ' + (total.pts / (total.n * 4) * 100).toFixed(2) + ', rounded to ' + total.score + '. ' + total.n +
       ' results are scored. Not scored because they are calculated from other results on the same report: BUN/creatinine ratio, globulin, VLDL and free testosterone. Fasting status was not printed. Tap a marker for what it measures and her result.',
     secs: secs,
-    note: 'Informational only, not a diagnosis or a treatment plan. Clinician notes written on the report, shown as written: "iron bisglycinate 25mg PO daily" (next to ferritin); targets TSH ~1–2.0, B12 >700, LDL <100, total cholesterol <200, TG <100, HDL >70, testosterone "optimal 30–70", "bioavailable 4.82". Biological age (PhenoAge) needs CRP and lymphocyte %, which were not on this panel, so the biological-age card shows an estimate from typical assumed values. For research use only. Not medical advice.'
+    note: 'Informational only, not a diagnosis or a treatment plan. Clinician notes written on the report, shown as written: "iron bisglycinate 25mg PO daily" (next to ferritin); targets TSH ~1–2.0, B12 >700, LDL <100, total cholesterol <200, TG <100, HDL >70, testosterone "optimal 30–70", "bioavailable 4.82". Biological age (PhenoAge) needs CRP and lymphocyte %, which were not on this panel, so the biological-age card shows an estimate from a conservative assumed value. For research use only. Not medical advice.'
   };
   if (total.score !== 86 || total.n !== 43 || total.pts !== 148) {
     throw new Error('labs score mismatch ' + total.pts + ' ' + total.n + ' ' + total.score);

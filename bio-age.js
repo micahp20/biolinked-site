@@ -81,8 +81,8 @@
     var scen = scs.map(function (sc, i) { return 'CRP ' + sc.crp + ' mg/L with lymphocytes ' + sc.lymph + '% gives ' + f1(vals[i]); }).join('; ');
     o.push('<div class="score bage best"><div class="l">Biological age · estimate</div>' +
       '<div class="n" style="font-size:34px">Estimated ~' + Math.round(mid) + '<small>years</small></div>' +
-      '<div class="bdiff' + (younger ? '' : ' older') + '">Range ' + Math.round(lo) + '–' + Math.round(hi) + ' · ' + f1(ad) + ' years ' + (younger ? 'younger' : 'older') + ' than real age ' + f1(age) + '</div>' +
-      '<div class="c"><b>This is an estimate, not her exact biological age.</b> ' + r.missing.join(' and ') + ' ' + (r.missing.length > 1 ? 'were' : 'was') + ' not tested on this panel, so ' + (r.missing.length > 1 ? 'they were' : 'it was') + ' assumed at typical values. Assumptions swept: ' + scen + '. ' +
+      '<div class="bdiff' + (younger ? '' : ' older') + '">' + (scs.length > 1 ? 'Range ' + Math.round(lo) + '–' + Math.round(hi) + ' · ' + f1(ad) + ' years ' : 'about ' + Math.round(ad) + ' years ') + (younger ? 'younger' : 'older') + ' than real age ' + Math.round(age) + '</div>' +
+      '<div class="c"><b>This is an estimate, not her exact biological age.</b> ' + r.missing.join(' and ') + ' ' + (r.missing.length > 1 ? 'were' : 'was') + ' not tested on this panel, so ' + (r.missing.length > 1 ? 'they were ' : 'it was ') + (scs.length > 1 ? 'assumed at ' + (es.conservative ? 'conservative' : 'typical') + ' values. Assumptions swept: ' + scen : 'assumed at a conservative value: ' + scen) + '. ' +
       'A retest with hs-CRP and a CBC with differential gives the exact number, and this card switches to it automatically.</div>' +
       (r.have.length ? '<div class="c">Her real results used: ' + r.have.join(', ') + '. Real age ' + f1(age) + '.</div>' : '') +
       '</div>');
@@ -108,7 +108,7 @@
         '<div class="ltip" id="' + id + '"><strong>' + mt.n + '.</strong> ' + mt.why +
         ' Your ' + val + (m.src ? ' (' + m.src + ')' : '') + ' versus a reference of ' + mt.ref + ' ' + mt.u + ' ' +
         (zero ? 'makes no difference.' : (d > 0 ? 'adds ' : 'takes off ') + Math.abs(d).toFixed(1) + ' years.') +
-        ' Computed on the estimated card by re-running the formula with only this marker set to the reference value, holding the assumed values at the middle assumption. The reference is a typical healthy mid-range value, not a target or a treatment goal.</div></div>');
+        ' Computed on the estimated card by re-running the formula with only this marker set to the reference value, holding the assumed CRP and lymphocyte values at the assumption used for this estimate. The reference is a typical healthy mid-range value, not a target or a treatment goal.</div></div>');
     });
     o.push('</div>');
     return o.join('');
