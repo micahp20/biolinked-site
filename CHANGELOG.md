@@ -1,3 +1,10 @@
+## 2026-12-09 — Cash App removed from /vbernal-quintana/, /rterry/ and /cpauldino/
+
+- Owner (Micah, pt1329u "Yes"): remove Cash App from the three formerly off-limits pages too. Approval covers ONLY the Cash App removal.
+- Same edit as #415 on each page: removed the "Pay with Cash App" button from `payButtons()`, the `cashapp` key from `var PAY`, the `.paybtn.ca` CSS and the Cash App sentence in the hand-off comment. Venmo and Zelle kept; Vanessa's own card / Apple Pay balance buttons kept; nothing added to Cassidy's page.
+- Shared-asset cache-busters brought to current main (files unchanged, so the three pages now load the Cash App-free shared JS): portal-extras.js v8 (Vanessa was v3, Roman v7), bl-portal-shop.js v23 (Vanessa was v18, Roman and Cassidy v22), applepay.js cart6 (Vanessa was v2). sw.js CACHE suffix `-cashapp0` on all three.
+- No prices, doses, schedules, invoices, layout, or Cassidy billing/inventory logic changed.
+
 ## 2026-12-09 — HGH 36 IU Master standard (3 mL / 2.4 IU men / 1.2 IU women) + schedule editor hardening
 
 - Owner (Micah, via t1326u/t1327u + follow-up): on /rgreen/ the saved "HGH · 36 IU vial" card showed a blank Reconstitution, Syringe Units "11units" and a frozen 0 slider; Add from master pre-filled the text "per recon" and left the slider off. New standard: HGH 36 IU vial = 3 mL BAC (12 IU/mL), men 2.4 IU = 20u, women 1.2 IU = 10u (rounded up to an even unit count), AM fasted. Master Dosing sheet row 19 updated (D19:F19 only).

@@ -1,3 +1,8 @@
+## 2026-12-09 — Cash App removed from /vbernal-quintana/, /rterry/, /cpauldino/
+
+- Request: Micah pt1329u ("Yes", Cash App removal only). Paths: `{vbernal-quintana,rterry,cpauldino}/index.html` + `sw.js`. Health check `bl-healthcheck.py`: Cash App exemption list emptied (WARN -> FAIL). Details in CHANGELOG.md.
+- Checks and live verification: /workspace/ledger/notes/barry-cashapp-removal-1209.txt.
+
 ## 2026-12-09 — HGH 36 IU Master standard + schedule editor draw/recon hardening
 
 - Request: owner (Micah) t1326u/t1327u. Paths: `bl-dosing.js` (HGH 36 iu row), `bl-dose-slider.js`, `schedule-editor-ds.js`, `schedule-engine-ds.js`, `*/index.html` + `*/sw.js` version/cache bumps (off-limits pages skipped). Details in CHANGELOG.md.
