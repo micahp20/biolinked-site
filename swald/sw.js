@@ -1,6 +1,6 @@
 // BioLinked client protocol service worker — network-first so the protocol is
 // never stale. Scoped to /swald/.
-const CACHE = 'swald-protocol-v1-20261210';
+const CACHE = 'swald-protocol-v1-20261210b';
 const ASSETS = [
   '/portal-extras.css?v=1',
   '/portal-extras.js?v=8',
@@ -14,6 +14,7 @@ const ASSETS = [
   '/bl-dose-slider.js?v=9',
   '/schedule-editor-ds.js?v=8',
   '/compound-library.js?v=3',
+  '/swald/labs-dec2026.js?v=1',
   '/swald/',
   '/swald/index.html',
   '/swald/manifest.json',
