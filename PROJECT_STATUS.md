@@ -1,3 +1,8 @@
+## 2026-12-10 — Sonya Wald (/swald/) Labs tab: Labcorp panel 12/07/2026
+
+- Request: Micah pt1335u. Paths: `swald/{labs-dec2026.js,index.html,sw.js}`. Score 86/100 (148 / 172, 43 scored). Flags: creatinine 1.16 H, eGFR 59 L, CO2 18 L (P2, creatine confound), ferritin 28 L (P3, prescriber iron note shown as written).
+- Checks: node --check; local then live chromium + webkit 1280/390 (`/workspace/ledger/scripts/swald_labs_verify.py`); `bl-healthcheck.py --only swald`. Log: /workspace/ledger/notes/barry-swald.txt.
+
 ## 2026-12-10 — Sonya Wald (/swald/) new protocol page: 7 saved cycles
 
 - Request: Micah pt1333u (build from Master skills + saved cycles). Paths: `swald/{index.html,manifest.json,sw.js}` (from the current /wbaskin/ = kmiller layout), `share/index.html`, `cart-config.json` (+ edge copy). Script: /workspace/ledger/scripts/build_swald_1210.py.

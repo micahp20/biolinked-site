@@ -1,3 +1,9 @@
+## 2026-12-10 — Sonya Wald (/swald/) Labs tab: Labcorp panel 12/07/2026
+
+- Request: Micah pt1335u (upload Sonya's bloodwork; direct ask = approval to publish the Labs tab). Paths: `swald/labs-dec2026.js` (new, window.SW_LABS), `swald/index.html` (script tag, `var LABS=window.SW_LABS||null`, `labTip` honors `nodef` for the ranked-findings rows), `swald/sw.js` (asset + cache bump).
+- Panel: 43 markers scored, 27 x 4 + 12 x 3 + 4 x 1 = 148 / 172 = 86. Not scored (calculated): BUN/creatinine ratio, globulin, VLDL, free testosterone. PhenoAge not shown (no CRP or lymphocyte %). Prescriber note "iron bisglycinate 25mg PO daily" and the handwritten targets shown as written; no physician or account identifiers on the page.
+- Not changed: cycles, doses, schedule, invoice, prices, Stripe, cart-config. `build_swald_1210.py` now applies `swald_labs_patch.py` so a rebuild keeps the Labs tab.
+
 ## 2026-12-10 — Sonya Wald (/swald/) new protocol page
 
 - New intake (2026-12-09, 46 F, primary goal Muscle Building; all 7 goals ticked). Seven quotes from the Master Cycles sheet, primary first: C1 Muscle Building $429.97, C2 Fat Loss $244.96 (+ NAD+ price pending), C3 Cognitive $129.98, C4 Recovery & Healing $179.97, C5 Longevity $289.97, C6 Sexual Health (TRT omitted: male-only on the sheet) $119.97, C7 Sleep & Stress $184.97. Checkbox cart (eprice pattern), shipping once. BAC = ceil(mL/10) × 10 mL.
