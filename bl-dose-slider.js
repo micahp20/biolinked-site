@@ -36,7 +36,9 @@
  /* A stepped (ramp) draw such as "2 \u2192 10u" or "10 -> 60u": the dose changes week by week, so there is no single dose to slide. */
  function isRamp(v){return /^\s*~?\d+(?:\.\d+)?\s*u?\s*(?:\u2192|->|\u2013|\u2014|\bto\b)\s*~?\d+(?:\.\d+)?\s*u?\s*$/i.test(String(v==null?'':v));}
  function injectable(d){var u=String(d.unit||'').toLowerCase();return !isOral(d)&&(u==='mg'||u==='mcg'||u==='g'||u==='iu');}
- function parseUnits(v){var n=num(String(v==null?'':v).replace(/[~u]/gi,''));return n>0?n:NaN;}
+ /* Stored draws typed with a unit word ("11units", "11 units", "11 u", "11U") mean the same as "11u". Returns the clean "11u" form, or '' when the text is not a plain unit count. */
+ function cleanDraw(v){var m=String(v==null?'':v).trim().match(/^(~?)\s*(\d+(?:\.\d+)?)\s*(?:u|units?)?\s*$/i);return m?m[1]+m[2]+'u':'';}
+ function parseUnits(v){var c=cleanDraw(v),n=num((c||String(v==null?'':v)).replace(/[~u]/gi,''));return n>0?n:NaN;}
  function mL(u){return (u/100).toFixed(3).replace(/0$/,'');}
  function snap(u){return Math.round(u/MARK+1e-9)*MARK;}
  function altDose(dose,du){
@@ -105,7 +107,7 @@
   if(dose===''||!isFinite(Number(dose)))return dose===''?'Enter a dose greater than 0.':'Dose can only be a number, with no letters.';
   if(!(Number(dose)>0))return 'Dose must be greater than 0 (no zero or negative).';
   if(injectable(d)&&String(d.draw||'').trim()!==''&&String(d.draw).trim()!=='\u2014'){
-   var du=String(d.draw).trim();
+   var du=cleanDraw(d.draw)||String(d.draw).trim();
    if(!/^~?\s*\d+(\.\d+)?\s*u?$/i.test(du))return /^-/.test(du)?'Syringe units must be greater than 0 (no negatives).':'Syringe units can only be a number like 20 or 20u, with no letters.';
    if(!(parseUnits(du)>0))return 'Syringe units must be greater than 0.';
    if(!lenient&&parseUnits(du)>100)return 'Syringe units cannot be more than 100 (a full 1 mL syringe). Check your dose, dose unit and reconstitution.';
@@ -152,6 +154,7 @@
   var oldE=host.querySelector('.dsl-help,.dsl-err');while(oldE){oldE.parentNode.removeChild(oldE);oldE=host.querySelector('.dsl-help,.dsl-err');}
   var grid=host.querySelector('.pe-grid');if(!grid)return;
   if(d.reconOrig===undefined)d.reconOrig=d.recon;
+  if(d.draw!=null&&d.draw!=='\u2014'){var cd0=cleanDraw(d.draw);if(cd0&&cd0!==d.draw){d.draw=cd0;var di0=host.querySelector('[data-pe-field="draw"]');if(di0)di0.value=cd0;}}
   /* saved draw disagrees with the vial field? if the page's own name or recon note gives a vial strength that matches the saved draw, use that (nothing saved changes) */
   if(d.vialFix===undefined){d.vialFix='';try{var c0=calc(d),t0=parseUnits(d.draw),x0=num(d.dose);
    if(!c0.why&&injectable(d)&&t0>0&&x0>0&&Math.abs(t0-x0/c0.per)>0.5){var al=altVials(d);for(var k=0;k<al.length;k++){d.vialFix=al[k];var c1=calc(d);if(!c1.why&&Math.abs(t0-x0/c1.per)<=0.5)break;d.vialFix='';}}}catch(_){d.vialFix='';}}
@@ -318,7 +321,7 @@
   if(rm&&Number(rm[1])>0){d.recon=fmt(Number(rm[1]))+' mL';if(ri)ri.value=d.recon;changed=true;}
   if(!injectable(d))return changed;
   var di=host&&host.querySelector('[data-pe-field="draw"]'),oi=host&&host.querySelector('[data-pe-field="dose"]');
-  var m=String(d.draw==null?'':d.draw).match(/^\s*~?\s*(\d+(?:\.\d+)?)\s*u?\s*$/i);
+  var m=cleanDraw(d.draw).match(/^~?(\d+(?:\.\d+)?)u$/i);
   var c=calc(d);
   if(!c.why&&!problem(host,d,true)&&num(d.dose)>0){
    var typed=m?Number(m[1]):NaN;
@@ -441,5 +444,5 @@
  '.pe-daynote{margin:0 0 8px;padding:9px 10px;border-left:4px solid var(--gold,#b89a4a);border-radius:6px;background:var(--gold-soft,#f4ecd6);color:var(--ink,#111);font:600 13px/1.5 var(--sans,Montserrat,Arial,sans-serif)}'+
  '#dsl-toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);max-width:min(92vw,520px);padding:16px 18px;border:2px solid var(--gold,#b89a4a);border-radius:12px;background:#111;color:#fff;font:700 17px/1.4 var(--sans,Montserrat,Arial,sans-serif);text-align:center;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:100000}#dsl-toast.on{opacity:1;transform:translate(-50%,0)}';
  document.head.appendChild(css);
- window.BLDoseSlider={reconMl:reconMl,mount:mount,refresh:refresh,onField:onField,calc:calc,normalize:normalize,problem:problem,settle:settle,isRamp:isRamp,toast:toast,dosesPerVial:dosesPerVial};
+ window.BLDoseSlider={cleanDraw:cleanDraw,reconMl:reconMl,mount:mount,refresh:refresh,onField:onField,calc:calc,normalize:normalize,problem:problem,settle:settle,isRamp:isRamp,toast:toast,dosesPerVial:dosesPerVial};
 })();

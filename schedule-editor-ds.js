@@ -21,7 +21,7 @@
   var vial=rec.v||String(row.n||'').split(' · ')[1]||'Custom';
   var c={id:id,name:row.n,vial:vial,sa:row.sa||null,runWeeks:rec.rw==null?null:rec.rw,dose:dose?Number(dose[1]):0,
    unit:dose?(dose[2].toLowerCase()==='ml'?'mL':dose[2].toLowerCase()):'mg',
-   draw:String(row.u||''),recon:String(row.rec||''),
+   draw:String(tidyDraw(row.u||'')),recon:String(row.rec||''),
    days:typeof gkLegacyDays==='function'?gkLegacyDays(row):[gkState.selected],
    block:row.b==='PM'?'PM':'AM',active:true,step:0.25,foundation:false};
   gkState.compounds.push(c);
@@ -48,7 +48,12 @@ function sheetRecon(c){var v=String(vialFor(c)||''),m=v.match(/(\d+(?:\.\d+)?)\s
  var b=rows.length?String(rows[0].bac||'').match(/^\s*(\d+(?:\.\d+)?)\s*m[lL]\b/):null;return b?b[1]+' mL':'';}
 /* Staff-only wording that must never show to a client (the value itself is unchanged). */
 function clientText(t){return String(t==null?'':t).replace(/\s*[\(\[]\s*(?:assumed|assumption|tbd|todo|confirm with micah|ask micah)[^\)\]]*[\)\]]\s*$/i,'').trim();}
-function fields(c){var rc=clientText(c.recon),sr=rc.trim()?'':sheetRecon(c);return {vial:vialFor(c),dose:c.dose,unit:c.unit,draw:c.draw||'',recon:rc||sr,reconFromSheet:!!sr,runWeeks:c.runWeeks==null?'':c.runWeeks,days:(c.days||[]).slice(),block:c.block==='PM'?'PM':'AM'};}
+/* Stored draws like "11units", "11 units", "11 u" mean "11u": show and edit them that way instead of erroring. */
+function cleanDraw(v){var m=String(v==null?'':v).trim().match(/^(~?)\s*(\d+(?:\.\d+)?)\s*(?:u|units?)?\s*$/i);return m?m[1]+m[2]+'u':'';}
+function tidyDraw(v){var c=cleanDraw(v);return c||(v==null?'':v);}
+/* Master-list placeholder text instead of a volume ("per recon", "TBD") counts as missing, so the field is blank and the slider prompts for the mL. Real notes (oil, pre-mixed, oral) are kept. */
+function usableRecon(t){t=String(t==null?'':t).trim();if(!t)return '';return /^(?:per\s+recon\w*|per\s+vial|per\s+plan|tbd|varies|\u2014|-)$/i.test(t)?'':t;}
+function fields(c){var rc=usableRecon(clientText(c.recon)),sr=rc.trim()?'':sheetRecon(c);return {vial:vialFor(c),dose:c.dose,unit:c.unit,draw:tidyDraw(c.draw||''),recon:rc||sr,reconFromSheet:!!sr,runWeeks:c.runWeeks==null?'':c.runWeeks,days:(c.days||[]).slice(),block:c.block==='PM'?'PM':'AM'};}
  function draft(c){if(!drafts[c.id]){drafts[c.id]=fields(c);drafts[c.id].base=JSON.stringify(fields(c));drafts[c.id].name=c.name||'';}return drafts[c.id];}
 /* "Protocol" values for a compound already on the schedule: the page seed, or the Master guide row for entries added from the master list. */
  function protocolFor(c){
@@ -77,7 +82,7 @@ function fields(c){var rc=clientText(c.recon),sr=rc.trim()?'':sheetRecon(c);retu
  gkCard=function(c){var open=gkState.open===c.id, name=c.name;
   if(/^\s*\d/.test(c.vial||'')&&name.toLowerCase().indexOf(String(c.vial).toLowerCase())<0)name+=' · '+cardVial(c)+(/iu/i.test(cardVial(c))?' vial':'');
   var real=find(c.id), canEdit=!!real || /^sa-/.test(c.id||'');
-  return '<div class="pe-item"><button type="button" class="drow pe-head'+(c.block==='PM'?' pm':'')+'" data-nm="'+esc(c.name)+'" data-pe-open="'+esc(c.id)+'" aria-expanded="'+open+'" aria-controls="pe-panel-'+esc(c.id)+'"><span class="uu">'+esc(c.draw&&c.draw!=='—'?c.draw:gkFmt(c.dose)+' '+c.unit)+'</span><span class="pe-title"><span class="nm">'+esc(name)+'</span><span class="mt">'+esc([(gkFmt(c.dose)+' '+c.unit).trim(),gkDayText(c.days)].filter(Boolean).join(' · '))+'</span></span>'+(canEdit?'<span class="pe-chevron" aria-hidden="true">⌄</span>':'')+'</button>'+(open&&real?panel(real):'')+'</div>';
+  return '<div class="pe-item"><button type="button" class="drow pe-head'+(c.block==='PM'?' pm':'')+'" data-nm="'+esc(c.name)+'" data-pe-open="'+esc(c.id)+'" aria-expanded="'+open+'" aria-controls="pe-panel-'+esc(c.id)+'"><span class="uu">'+esc(c.draw&&c.draw!=='—'?tidyDraw(c.draw):gkFmt(c.dose)+' '+c.unit)+'</span><span class="pe-title"><span class="nm">'+esc(name)+'</span><span class="mt">'+esc([(gkFmt(c.dose)+' '+c.unit).trim(),gkDayText(c.days)].filter(Boolean).join(' · '))+'</span></span>'+(canEdit?'<span class="pe-chevron" aria-hidden="true">⌄</span>':'')+'</button>'+(open&&real?panel(real):'')+'</div>';
  };
  gkDayView=function(rows){var html='';['AM','PM'].forEach(function(block){var list=rows.filter(function(c){return c.block===block;});html+='<div class="seclbl">'+(block==='AM'?'Morning':'Night')+'<span class="cnt">'+list.length+' COMPOUND'+(list.length===1?'':'S')+'</span></div><div class="dgrp">'+(list.length?list.map(gkCard).join(''):'<p class="pe-no-doses">Nothing scheduled '+(block==='AM'?'this morning':'tonight')+'.</p>')+'</div>';});return html+gkMedsSection();};
 
@@ -202,7 +207,7 @@ function toTop(){var go=function(){try{window.scrollTo(0,0);if(document.scrollin
   }
  });
  document.addEventListener('change',function(e){
-  var t=e.target;if(t.id==='pe-master'&&addDraft){if(t.value===''){addDraft.guide=null;addView();return;}var index=Number(t.value),g=(window.BL_DOSING||[])[index];if(!g)return;var m=sexDose(g.dose);var u=String(g.units||'').match(/^\s*(\d+(?:\.\d+)?)\s*u?\s*$/i);Object.assign(addDraft,{guide:index,name:g.vial?g.name+' · '+g.vial:g.name,vial:g.vial||'',dose:m?Number(m[1]):'',unit:m?(m[2].toLowerCase()==='ml'?'mL':m[2].toLowerCase()):'mg',draw:u?u[1]+'u':'',recon:g.bac||'',days:sourceDays(g.freq),block:/\bpm\b|night|bed|evening/i.test(g.timing||g.freq||'')?'PM':'AM',runWeeks:(String(g.dur||'').match(/^\s*(\d+)\s*(?:weeks?|wks?)\b/i)||[])[1]||'',reconOrig:g.bac||'',halfMarks:false,daysNote:daysNote(g.freq),guideDose:m?Number(m[1]):'',guideUnit:m?(m[2].toLowerCase()==='ml'?'mL':m[2].toLowerCase()):'',guideText:guideParts([g.dose,g.freq,g.timing,g.dur])});addView();var ah=document.getElementById('pe-add-host');if(!window.BLDoseSlider)autoDraw(addDraft,addDraft,ah);return;}
+  var t=e.target;if(t.id==='pe-master'&&addDraft){if(t.value===''){addDraft.guide=null;addView();return;}var index=Number(t.value),g=(window.BL_DOSING||[])[index];if(!g)return;var m=sexDose(g.dose);var u=String(g.units||'').match(/^\s*(\d+(?:\.\d+)?)\s*u?\s*$/i),grec=usableRecon(g.bac);Object.assign(addDraft,{guide:index,name:g.vial?g.name+' · '+g.vial:g.name,vial:g.vial||'',dose:m?Number(m[1]):'',unit:m?(m[2].toLowerCase()==='ml'?'mL':m[2].toLowerCase()):'mg',draw:u?u[1]+'u':'',recon:grec,days:sourceDays(g.freq),block:/\bpm\b|night|bed|evening/i.test(g.timing||g.freq||'')?'PM':'AM',runWeeks:(String(g.dur||'').match(/^\s*(\d+)\s*(?:weeks?|wks?)\b/i)||[])[1]||'',reconOrig:grec,halfMarks:false,daysNote:daysNote(g.freq),guideDose:m?Number(m[1]):'',guideUnit:m?(m[2].toLowerCase()==='ml'?'mL':m[2].toLowerCase()):'',guideText:guideParts([g.dose,g.freq,g.timing,g.dur])});addView();var ah=document.getElementById('pe-add-host');if(!window.BLDoseSlider)autoDraw(addDraft,addDraft,ah);return;}
   var host=t.closest&& (t.closest('[data-pe-id]')||t.closest('#pe-add-host'));if(!host||!editable())return;var d=host.id==='pe-add-host'?addDraft:drafts[host.getAttribute('data-pe-id')];if(!d)return;
   if(t.hasAttribute('data-pe-day')){var day=Number(t.getAttribute('data-pe-day'));d.days=t.checked?Array.from(new Set(d.days.concat(day))):d.days.filter(function(v){return v!==day;});}
   if(t.hasAttribute('data-pe-field')){var key=t.getAttribute('data-pe-field');d[key]=t.value;if(window.BLDoseSlider&&BLDoseSlider.onField(host,d,key)){}else if(['dose','unit','recon'].indexOf(key)>=0)autoDraw(d,host.id==='pe-add-host'?d:find(host.getAttribute('data-pe-id')),host);}
