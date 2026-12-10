@@ -1,6 +1,6 @@
 ## 2026-12-10 — Sonya Wald (/swald/) new protocol page: 7 saved cycles
 
-- Request: Micah pt1333u (build from Master skills + saved cycles). Paths: `swald/{index.html,manifest.json,sw.js}` (from the current /wbaskin/ = kmiller layout), `share/index.html`, `cart-config.json` (+ edge copy), AGENTS.md (Cash App wording). Script: /workspace/ledger/scripts/build_swald_1210.py.
+- Request: Micah pt1333u (build from Master skills + saved cycles). Paths: `swald/{index.html,manifest.json,sw.js}` (from the current /wbaskin/ = kmiller layout), `share/index.html`, `cart-config.json` (+ edge copy). Script: /workspace/ledger/scripts/build_swald_1210.py.
 - Cycles from Master Cycles for every intake goal, primary Muscle Building first; doses/recon/days/sell from Master Dosing. 8-week cycles, one at a time; only Cycle 1 on the schedule. Flags (sheet blanks, not guessed) in /workspace/ledger/notes/barry-swald.txt.
 
 ## 2026-12-09 — Cash App removed from /vbernal-quintana/, /rterry/, /cpauldino/
