@@ -1,6 +1,6 @@
 // BioLinked client protocol service worker — network-first so the protocol is
 // never stale. Scoped to /melissaholm/.
-const CACHE = 'melissaholm-protocol-v1-20261124-edsave1-cart2-card3-defs1128-cartcard1128-bac10first1129-shipaddr1129-shipaddrfix1129-quotesent1201-orderform1201-ds7-ds8-stripe1207-cashapp0';
+const CACHE = 'melissaholm-protocol-v1-20261124-edsave1-cart2-card3-defs1128-cartcard1128-bac10first1129-shipaddr1129-shipaddrfix1129-quotesent1201-orderform1201-ds7-ds8-stripe1207-cashapp0-hgh36-1209';
 const ASSETS = [
   '/portal-extras.css?v=1',
   '/portal-extras.js?v=8',
@@ -11,9 +11,9 @@ const ASSETS = [
   '/protocol-context.css?v=1',
   '/schedule-protocol-consistency.css?v=1',
   '/client-schedule-controls.css?v=melissaholm-3',
-  '/schedule-engine-ds.js?v=melissaholm-7-ds1',
-  '/bl-dose-slider.js?v=8',
-  '/schedule-editor-ds.js?v=7',
+  '/schedule-engine-ds.js?v=7',
+  '/bl-dose-slider.js?v=9',
+  '/schedule-editor-ds.js?v=8',
   '/melissaholm/compound-library.js?v=1',
   '/melissaholm/',
   '/melissaholm/index.html',

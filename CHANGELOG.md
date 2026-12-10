@@ -1,3 +1,12 @@
+## 2026-12-09 — HGH 36 IU Master standard (3 mL / 2.4 IU men / 1.2 IU women) + schedule editor hardening
+
+- Owner (Micah, via t1326u/t1327u + follow-up): on /rgreen/ the saved "HGH · 36 IU vial" card showed a blank Reconstitution, Syringe Units "11units" and a frozen 0 slider; Add from master pre-filled the text "per recon" and left the slider off. New standard: HGH 36 IU vial = 3 mL BAC (12 IU/mL), men 2.4 IU = 20u, women 1.2 IU = 10u (rounded up to an even unit count), AM fasted. Master Dosing sheet row 19 updated (D19:F19 only).
+- `/bl-dosing.js`: HGH 36 iu row only (bac "3 mL", dose "2.4 IU men / 1.2 IU women", units "20u men / 10u women"); other sheet drift deliberately NOT pulled in. Version ?v=5.
+- `/bl-dose-slider.js` (?v=9): `cleanDraw()` treats "11units", "11 units", "11 u", "11U" as "11u" in the validator, unit parser and normalize (no more "can only be a number" error / frozen slider). Exported as BLDoseSlider.cleanDraw.
+- `/schedule-editor-ds.js` (?v=8): saved draws are shown/edited in the clean "11u" form (card header, editor field, findForEdit); master-list recon placeholder text such as "per recon" is treated as missing (blank field, normal "enter the reconstitution volume" prompt) instead of being pre-filled. `/schedule-engine-ds.js` (?v=7): a saved draw with a unit word is read as "11u" (format only).
+- Pages: version params + sw.js CACHE suffix `-hgh36-1209` on every page that loads these assets (not /vbernal-quintana/, /rterry/, /cpauldino/: off-limits). No client's dose, days, recon or schedule seed changed; /rgreen/ seed unchanged (his HGH entry is a saved user-added card, not a seed row; GK_PROTOCOL_REV not bumped).
+- Sweep: no gkSeed draw with a unit word and no "per recon" recon on any page; only the shared master list had "per recon" (HGH 24 iu and old 36 iu rows; 24 iu row still blank in the sheet).
+
 ## 2026-12-09 — Cash App removed from every payment option
 
 - Owner (Micah, pt1324u): "I officially am not taking any more Cash App payments. Remove that entirely from all payment options." Checkout is now Apple Pay + Stripe card + Venmo + Zelle.

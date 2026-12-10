@@ -1,6 +1,6 @@
 // BioLinked client protocol service worker — network-first so the protocol is
 // never stale. Scoped to /wbaskin/.
-const CACHE = 'wbaskin-protocol-v1-20261209-cashapp0';
+const CACHE = 'wbaskin-protocol-v1-20261209-cashapp0-hgh36-1209';
 const ASSETS = [
   '/portal-extras.css?v=1',
   '/portal-extras.js?v=8',
@@ -10,9 +10,9 @@ const ASSETS = [
   '/protocol-context.css?v=1',
   '/schedule-protocol-consistency.css?v=1',
   '/client-schedule-controls.css?v=1',
-  '/schedule-engine-ds.js?v=6',
-  '/bl-dose-slider.js?v=8',
-  '/schedule-editor-ds.js?v=7',
+  '/schedule-engine-ds.js?v=7',
+  '/bl-dose-slider.js?v=9',
+  '/schedule-editor-ds.js?v=8',
   '/compound-library.js?v=3',
   '/wbaskin/',
   '/wbaskin/index.html',

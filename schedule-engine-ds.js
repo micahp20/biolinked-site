@@ -29,6 +29,8 @@ function gkLoad(){
       if((!c.draw || c.draw==='\u2014') && sd[c.id] && sd[c.id]!=='\u2014') c.draw=sd[c.id];
     });
   }catch(e){}
+  /* Format only: a draw saved as "11units" / "11 units" / "11 u" is the same value as "11u". */
+  try{ (st.compounds||[]).forEach(function(c){ var m=typeof c.draw==='string'&&c.draw.trim().match(/^(~?)\s*(\d+(?:\.\d+)?)\s*(?:u|units?)\s*$/i); if(m) c.draw=m[1]+m[2]+'u'; }); }catch(e){}
   return gkApplyProtocol(st);
 }
 /* Local write is the offline cache and happens immediately so the UI never

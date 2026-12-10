@@ -1,6 +1,6 @@
 // BioLinked client protocol service worker — network-first to serve fresh updates on every visit.
 // Falls back to cache only when offline. Cache version bumped on each deploy to clear stale assets.
-const CACHE = 'sample-v2-labdefs1-tapfix1-rel1-sch1-days1-font1-tp1-shop1-g1-ord2-o3-o4-ipad1-ctl20-homefix1-v3-context-v1-controls-v1-calcact1-sgk1-dedupe1-legacy1-nostore1-nopriceBtns1-edsave1-defs1128-cartcard1128-bac10first1129-shipaddr1129-shipaddrfix1129-quotesent1201-orderform1201-ds7-ds8-stripe1207-cashapp0';
+const CACHE = 'sample-v2-labdefs1-tapfix1-rel1-sch1-days1-font1-tp1-shop1-g1-ord2-o3-o4-ipad1-ctl20-homefix1-v3-context-v1-controls-v1-calcact1-sgk1-dedupe1-legacy1-nostore1-nopriceBtns1-edsave1-defs1128-cartcard1128-bac10first1129-shipaddr1129-shipaddrfix1129-quotesent1201-orderform1201-ds7-ds8-stripe1207-cashapp0-hgh36-1209';
 const ASSETS = [
   '/calc-feedback.js?v=2',
   '/protocol-copy.js?v=3',
@@ -8,9 +8,9 @@ const ASSETS = [
   '/protocol-context.css?v=1',
   '/schedule-protocol-consistency.css?v=1',
   '/client-schedule-controls.css?v=1',
-  '/schedule-engine-ds.js?v=6',
-  '/bl-dose-slider.js?v=8',
-  '/schedule-editor-ds.js?v=7',
+  '/schedule-engine-ds.js?v=7',
+  '/bl-dose-slider.js?v=9',
+  '/schedule-editor-ds.js?v=8',
   '/sample/',
   '/sample/index.html',
   '/sample/manifest.json',

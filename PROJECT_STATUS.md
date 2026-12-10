@@ -1,3 +1,8 @@
+## 2026-12-09 — HGH 36 IU Master standard + schedule editor draw/recon hardening
+
+- Request: owner (Micah) t1326u/t1327u. Paths: `bl-dosing.js` (HGH 36 iu row), `bl-dose-slider.js`, `schedule-editor-ds.js`, `schedule-engine-ds.js`, `*/index.html` + `*/sw.js` version/cache bumps (off-limits pages skipped). Details in CHANGELOG.md.
+- Checks: node --check; local chromium + webkit 1280/390 on /rgreen/ (saved "11units" card, Add from master HGH 36 IU). Live checks and health check after merge: /workspace/ledger/notes/barry-rgreen.txt.
+
 ## 2026-12-09 — Cash App removed from all payment options
 
 - Request: Micah pt1324u. Paths: 158 `*/index.html` client/template pages (+ `sw.js` caches), `portal-extras.js`, `bl-portal-shop.js`, `applepay.js`, `product-line/index.html`, `supabase/functions/{create-payment-intent,order-confirm,_shared/order-email.ts}`, `tools/tests/*`, `AGENTS.md`. Details in CHANGELOG.md. Script: /workspace/ledger/scripts/bl-remove-cashapp-pages.py.
