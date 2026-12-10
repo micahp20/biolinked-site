@@ -143,13 +143,13 @@
             }
             status.textContent=(result.paymentIntent.status==='succeeded'?'Payment received.':'Payment submitted for processing.')+(mailed?' A confirmation email is on its way.':'');
             submit.hidden=true; card.unmount();
-          }catch(error){status.textContent=(error&&error.message?error.message+' ':'')+'Nothing was charged unless you see a receipt. Tap Confirm to try again, or use Venmo, Cash App or Zelle.';submit.textContent='Confirm card payment';submit.disabled=false;}
+          }catch(error){status.textContent=(error&&error.message?error.message+' ':'')+'Nothing was charged unless you see a receipt. Tap Confirm to try again, or use Venmo or Zelle.';submit.textContent='Confirm card payment';submit.disabled=false;}
         };
       }catch(error){
         form.remove(); button.innerHTML=label; button.removeAttribute('aria-busy'); button.hidden=false; button.disabled=false;
         var note=button.parentElement.querySelector('.bl-card-retry')||document.createElement('small');
         note.className='bl-card-retry'; note.setAttribute('role','alert');
-        note.textContent='The card form didn\u2019t open. Check your connection and tap Pay with card again, or use Venmo, Cash App or Zelle.';
+        note.textContent='The card form didn\u2019t open. Check your connection and tap Pay with card again, or use Venmo or Zelle.';
         button.after(note);
       }
     };

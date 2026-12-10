@@ -1,3 +1,9 @@
+## 2026-12-09 — Cash App removed from all payment options
+
+- Request: Micah pt1324u. Paths: 158 `*/index.html` client/template pages (+ `sw.js` caches), `portal-extras.js`, `bl-portal-shop.js`, `applepay.js`, `product-line/index.html`, `supabase/functions/{create-payment-intent,order-confirm,_shared/order-email.ts}`, `tools/tests/*`, `AGENTS.md`. Details in CHANGELOG.md. Script: /workspace/ledger/scripts/bl-remove-cashapp-pages.py.
+- Left (off-limits): `/vbernal-quintana/`, `/rterry/`, `/cpauldino/` still have Cash App markup (health check WARNs).
+- Checks: node --check on changed JS; local chromium + webkit 1280/390 on 11 pages (0 Cash App, no overflow, no JS errors); live checks after merge in /workspace/ledger/notes/barry-cashapp-removal-1209.txt.
+
 ## 2026-12-09 — Wendi Baskin (/wbaskin/) new custom protocol page
 
 - Request: owner t1322u (Micah). Paths: `wbaskin/{index.html,manifest.json,sw.js}` (from the current /kmiller/ layout), `share/index.html`, `cart-config.json` (+ edge copy). Script: /workspace/ledger/scripts/build_wbaskin_1209.py.

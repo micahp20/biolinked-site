@@ -22,7 +22,7 @@ function quoteIds(quoteId: string) {
   if (/^cart-[1-9](?:-[1-9]){1,8}$/.test(quoteId)) return quoteId.slice(5).split("-").map((n) => `cycle-${n}`);
   return [quoteId];
 }
-// Manual-pay only (Venmo / Cash App / Zelle): same pricing rule, from the records list.
+// Manual-pay only (Venmo / Zelle): same pricing rule, from the records list.
 function recordQuote(slug: string, quoteId: string): Quote | undefined {
   const c = RECORD_CLIENTS[slug];
   if (!c) return undefined;
@@ -118,7 +118,7 @@ const SB = Deno.env.get("SUPABASE_URL") || "";
 const SR = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
 const FROM = "BioLinked Solutions <admin@biolinkedsolutions.com>";
 const OWNER = "admin@biolinkedsolutions.com";
-const PAY: Record<string, string> = { "Venmo": "@micahp20", "Cash App": "$micahpauldino", "Zelle": "720-938-0698" };
+const PAY: Record<string, string> = { "Venmo": "@micahp20", "Zelle": "720-938-0698" };
 const dbHeaders = () => ({ apikey: SR, Authorization: "Bearer " + SR, "Content-Type": "application/json" });
 const safe = (s: unknown, max = 200) => String(s ?? "").trim().slice(0, max);
 const esc = (s: unknown) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]!));
@@ -290,7 +290,7 @@ Deno.serve(async (req: Request) => {
     const handle = PAY[method];
     if (!handle) return json({ error: "invalid_payment_method" }, 400, origin);
     if (!SB || !SR) return json({ error: "not_configured" }, 503, origin);
-    // "I sent payment" from Venmo / Cash App / Zelle: the client says it was sent; Micah verifies.
+    // "I sent payment" from Venmo / Zelle: the client says it was sent; Micah verifies.
     const pending = body.payment?.sent === true;
     if (body.probe === true) {
       // Health check: everything the real submit checks, but no insert and no email.

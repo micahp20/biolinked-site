@@ -1,9 +1,9 @@
 // BioLinked client protocol service worker — network-first so the protocol is
 // never stale. Scoped to /jestrada/.
-const CACHE = 'jestrada-protocol-v1-20261128-reta12-card3-defs1128-cartcard1128-bac10first1129-shipaddr1129-shipaddrfix1129-paid1130-c2off-retamon1130-c1sched1130-quotesent1201-orderform1201-ds7-ds8-stripe1207';
+const CACHE = 'jestrada-protocol-v1-20261128-reta12-card3-defs1128-cartcard1128-bac10first1129-shipaddr1129-shipaddrfix1129-paid1130-c2off-retamon1130-c1sched1130-quotesent1201-orderform1201-ds7-ds8-stripe1207-cashapp0';
 const ASSETS = [
   '/portal-extras.css?v=1',
-  '/portal-extras.js?v=7',
+  '/portal-extras.js?v=8',
   '/calc-feedback.js?v=2',
   '/protocol-copy.js?v=3',
   '/protocol-context.js?v=1',

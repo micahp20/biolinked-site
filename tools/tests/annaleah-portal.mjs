@@ -252,10 +252,10 @@ async function main() {
         if (!sheet.classList.contains('on')) problems.push('modal did not reopen');
         rows = links();
         const venmo = rows.find((r) => r.cls.indexOf('vm') >= 0);
-        const cash = rows.find((r) => r.cls.indexOf('ca') >= 0);
+        const cash = rows.find((r) => r.cls.indexOf('ca') >= 0 || /cash/i.test(r.href || ''));
         const zelle = rows.find((r) => r.cls.indexOf('zl') >= 0);
         if (!venmo || venmo.href !== 'https://venmo.com/u/Micahp20' || venmo.note !== 'BioLinked — Annaleah — Cycle 1') problems.push('venmo ' + JSON.stringify(venmo));
-        if (!cash || cash.href !== 'https://cash.app/$micahpauldino/434.96') problems.push('cash ' + JSON.stringify(cash));
+        if (cash) problems.push('cash payment option must be gone ' + JSON.stringify(cash));
         if (!zelle || zelle.text.indexOf('720-938-0698') < 0) problems.push('zelle ' + JSON.stringify(zelle));
         const body = (document.getElementById('i-items') || {}).innerText || '';
         if (!/\\$434\\.96/.test(body) || !/\\$14\\.97/.test(body) || !/2-Day UPS/.test(body)) problems.push('modal lines');
@@ -310,8 +310,7 @@ async function main() {
         const problems = [];
         const sheet = document.getElementById('s-inv');
         if (!sheet || !sheet.classList.contains('on')) problems.push('phone modal');
-        const cash = document.querySelector('#i-pay a.ca');
-        if (!cash || cash.getAttribute('href') !== 'https://cash.app/$micahpauldino/434.96') problems.push('phone cash');
+        if (document.querySelector('#i-pay a.ca, #i-pay a[href*="cash.app"]')) problems.push('phone cash payment option must be gone');
         if (!/\\$434\\.96/.test((document.getElementById('i-items')||{}).innerText||'')) problems.push('phone total');
         return problems;
       })()`);

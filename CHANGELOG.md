@@ -1,3 +1,12 @@
+## 2026-12-09 — Cash App removed from every payment option
+
+- Owner (Micah, pt1324u): "I officially am not taking any more Cash App payments. Remove that entirely from all payment options." Checkout is now Apple Pay + Stripe card + Venmo + Zelle.
+- Removed the Cash App button, link, handle and CSS from 158 client/template pages (`*/index.html`, incl. `sample/`, `workout-demo/`, `mpauldino/hb/`), plus page-specific copy in `/dbarajas/`, `/msalenti/` and the `/product-line/` store cart (radio option, confirm screen link, hint text).
+- Shared JS: `portal-extras.js` (quote sheet / checkbox cart: no Cash App link, no Cash App method in "I sent payment", stale "Cash App" pending state cleared), `bl-portal-shop.js` (in-page shop cart pay list + order-received screen), `applepay.js` (error text). Versions bumped (portal-extras v8, bl-portal-shop v23, applepay cart6) on every non-off-limits page and sw.js; CACHE names suffixed `-cashapp0`.
+- Edge functions `create-payment-intent` and `order-confirm`: `PAY` map no longer has Cash App (a stale page posting it gets `invalid_payment_method`); comments and `_shared/order-email.ts` text updated. cart-config.json unchanged (no quote or price changed).
+- Tests: `tools/tests/annaleah-portal.mjs` now asserts Cash App is gone; `calc-add-actions.mjs` no longer intercepts cash.app. Health check (`/workspace/ledger/scripts/bl-healthcheck.py`) requires Venmo + Zelle + Stripe card + Apple Pay and FAILs on any Cash App option (WARN only on the three off-limits pages).
+- Left on purpose: `/vbernal-quintana/`, `/rterry/`, `/cpauldino/` (off-limits) still contain their old Cash App markup; past "Cash App" payment-method records and older CHANGELOG/AGENTS history lines are history. No prices, doses, schedules, 3% card fee or Stripe descriptions changed.
+
 ## 2026-12-09 — Wendi Baskin (/wbaskin/): new custom protocol page
 
 - Owner t1322u (Micah): custom energy protocol, Retatrutide 60 mg (2 mg / 10u), 5-Amino-1MQ 50 mg (2 mg / 10u), MOTS-c 40 mg (~1.67 mg / 12.5u), all Mon/Wed/Fri AM, vials sized to last 8+ weeks. One open quote $214.98 (Master prices, 10 mL BAC water, shipping once). Added to share list and cart-config.json.

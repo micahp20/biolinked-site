@@ -1,9 +1,9 @@
 // BioLinked client protocol service worker — network-first so the protocol is
 // never stale. Scoped to /rholm/.
-const CACHE = 'rholm-protocol-mwf-v1-20261124-edsave1-cart2-card3-defs1128-cartcard1128-bac10first1129-shipaddr1129-shipaddrfix1129-quotesent1201-orderform1201-reta60q-tesa3ml1203-c2append1203-ds7-ds8-stripe1207-c2paid1207';
+const CACHE = 'rholm-protocol-mwf-v1-20261124-edsave1-cart2-card3-defs1128-cartcard1128-bac10first1129-shipaddr1129-shipaddrfix1129-quotesent1201-orderform1201-reta60q-tesa3ml1203-c2append1203-ds7-ds8-stripe1207-c2paid1207-cashapp0';
 const ASSETS = [
   '/portal-extras.css?v=1',
-  '/portal-extras.js?v=7',
+  '/portal-extras.js?v=8',
   '/bio-age.js?v=2',
   '/calc-feedback.js?v=2',
   '/rholm/protocol-copy.js?v=3',

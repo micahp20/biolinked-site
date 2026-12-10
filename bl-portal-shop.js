@@ -588,12 +588,12 @@ function renderCart(){
       '<div class="bls-address-row"><label class="bls-fld"><span>State</span><input id="bls-addr-state" maxlength="2" autocomplete="shipping address-level1" placeholder="CO" value="'+esc(deliveryDraft.state)+'"></label>'+
       '<label class="bls-fld"><span>ZIP code</span><input id="bls-addr-postal_code" inputmode="numeric" autocomplete="shipping postal-code" placeholder="80516" value="'+esc(deliveryDraft.postal_code)+'"></label></div>'+
     '</div><p id="bls-fulfillment-note" class="bls-note">'+(optionalShipping()?'Uncheck shipping to pick up in person. No shipping fee will be charged.':'Enter the delivery address before placing your order. $9.99 UPS 2-Day shipping is added to every order.')+'</p>'+
-    '<div class="seclbl">Pay with</div><div class="bls-pays" id="bls-pays">'+(inlineSupported()?(SLUG==='gmahan'?['Apple Pay','Pay with card','Venmo','Cash App','Zelle']:['Apple Pay','Pay with card','Cash App','Venmo','Zelle']):['Cash App','Venmo','Zelle']).filter(function(m){return m!=='Apple Pay'||(window.ApplePaySession&&window.ApplePaySession.canMakePayments&&window.ApplePaySession.canMakePayments());}).map(function(m){return '<label class="bls-pay"><input type="radio" name="bls-pay" value="'+m+'"><span>'+m+'</span></label>';}).join('')+'</div><em class="bls-err" id="bls-payerr">Choose how you’ll pay.</em>'+
+    '<div class="seclbl">Pay with</div><div class="bls-pays" id="bls-pays">'+(inlineSupported()?['Apple Pay','Pay with card','Venmo','Zelle']:['Venmo','Zelle']).filter(function(m){return m!=='Apple Pay'||(window.ApplePaySession&&window.ApplePaySession.canMakePayments&&window.ApplePaySession.canMakePayments());}).map(function(m){return '<label class="bls-pay"><input type="radio" name="bls-pay" value="'+m+'"><span>'+m+'</span></label>';}).join('')+'</div><em class="bls-err" id="bls-payerr">Choose how you’ll pay.</em>'+
     (inlineSupported()?'<p class="bls-note">Apple Pay and card include a 3% fee.</p>':'')+
     '<div id="bls-card-total" class="bls-note" aria-live="polite"></div>'+
     (inlineSupported()?'<div id="bls-card-wrap" hidden><label class="bls-fld"><span>Credit or debit card</span><div id="bls-card-field" style="padding:14px;background:var(--card);border:1px solid var(--line);border-radius:9px;min-height:50px"></div></label><p class="bls-note">Your card is securely processed by Stripe. BioLinked never sees your card details.</p></div>':'')+
     '<button type="submit" class="bls-btn bls-wide" id="bls-submit">Choose payment method</button><em class="bls-err" id="bls-suberr"></em>'+
-    '<p class="bls-note">'+(inlineSupported()?'Apple Pay opens a secure payment sheet here; cards are entered directly above. ':'')+'For Cash App, Venmo or Zelle, you pay after submitting. Your order ships once payment is confirmed.</p></form>');
+    '<p class="bls-note">'+(inlineSupported()?'Apple Pay opens a secure payment sheet here; cards are entered directly above. ':'')+'For Venmo or Zelle, you pay after submitting. Your order ships once payment is confirmed.</p></form>');
   h.innerHTML=o.join('');
   $('bls-form').onsubmit=submitOrder;
   $('bls-form').addEventListener('change',function(){refreshCheckoutAction();setupInlinePayment();});
@@ -674,10 +674,9 @@ function verifyStripeReturn(){
 function showConfirm(grand,mailed){
   var M=money(grand), amt=grand.toFixed(2);
   $('bls-cart').innerHTML='<h1 class="bls-h">Order received</h1><p class="sub">Total '+M+(optionalShipping()?(deliveryShip?' (includes $9.99 shipping).':' (free local pickup).'):' (includes $9.99 UPS 2-Day shipping).')+' Choose a payment option:</p>'+
-    '<a class="bls-btn bls-wide" href="https://cash.app/$micahpauldino/'+amt+'" target="_blank" rel="noopener">Pay with Cash App</a>'+
     '<a class="bls-btn bls-wide" href="https://venmo.com/micahp20?txn=pay&amount='+amt+'&note='+encodeURIComponent('BioLinked Order')+'" target="_blank" rel="noopener">Pay with Venmo</a>'+
     '<button type="button" class="bls-btn bls-wide" id="bls-zelle">Copy Zelle payment details</button><p class="bls-note" id="bls-zs"></p>'+
-    '<p class="bls-note">If a button doesn’t open, send '+M+' to Cash App $micahpauldino, Venmo @micahp20, or Zelle 720-938-0698. Your order ships once payment is confirmed.'+(mailed?' A confirmation email is on its way.':'')+'</p>'+
+    '<p class="bls-note">If a button doesn’t open, send '+M+' to Venmo @micahp20 or Zelle 720-938-0698. Your order ships once payment is confirmed.'+(mailed?' A confirmation email is on its way.':'')+'</p>'+
     '<button type="button" class="bls-btn bls-wide bls-ghost" id="bls-done">Back to my protocol</button>';
   $('bls-zelle').onclick=function(){var n='720-938-0698',detail='Zelle recipient: '+n+' · Amount: '+M,d=function(){$('bls-zs').textContent='Zelle: '+n+' · Amount '+M+'. Details copied; enter the amount in your banking app.';};if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(detail).then(d,d);else d();};
 }
