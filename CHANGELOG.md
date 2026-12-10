@@ -1,3 +1,9 @@
+## 2026-12-10 — Sonya Wald (/swald/) biological-age estimate card
+
+- Request: Micah pt1336u ("I thought we were going biological age as well like mpauldino"; then "do the best you can"). Paths: `bio-age.js` (opt-in estimate mode via `cfg.estimate`; exact card unchanged when all 9 inputs exist), `swald/{labs-dec2026.js,index.html,sw.js}` (bio-age.js?v=3, cache bump).
+- Card sits between the Labs subtitle and the score card, same as /mpauldino/. Shows "Estimated ~39 (range 38–41) vs age 46": CRP 0.5/lymph 35% = 37.6, CRP 1/lymph 30% = 39.0, CRP 3/lymph 25% = 40.9 (recomputed in code). Breakdown lists only her 7 real markers. Switches to the exact PhenoAge automatically once CRP and lymphocyte % are filled in.
+- Rebuild: `build_swald_1210.py` + `swald_labs_patch.py` reproduce the page with no diff.
+
 ## 2026-12-10 — Sonya Wald (/swald/) Labs tab: Labcorp panel 12/07/2026
 
 - Request: Micah pt1335u (upload Sonya's bloodwork; direct ask = approval to publish the Labs tab). Paths: `swald/labs-dec2026.js` (new, window.SW_LABS), `swald/index.html` (script tag, `var LABS=window.SW_LABS||null`, `labTip` honors `nodef` for the ranked-findings rows), `swald/sw.js` (asset + cache bump).

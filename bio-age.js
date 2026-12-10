@@ -67,9 +67,59 @@
       '.bage-list .bbar{height:4px;border-radius:2px;background:var(--line2);margin-top:6px;position:relative;overflow:hidden}' +
       '.bage-list .bbar i{position:absolute;top:0;bottom:0;border-radius:2px}</style>';
   }
+  function fullX(cfg, sc) {
+    var x = {};
+    KEYS.forEach(function (k) { var m = cfg.m && cfg.m[k]; x[k] = (m && typeof m.v === 'number' && m.v > 0) ? m.v : sc[k]; });
+    return x;
+  }
+  function renderEstimate(cfg, r, o) {
+    var es = cfg.estimate, scs = es.scenarios, age = cfg.age;
+    var vals = scs.map(function (sc) { return phenoAge(fullX(cfg, sc), age); });
+    var ci = es.central != null ? es.central : Math.floor(scs.length / 2);
+    var lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals), mid = vals[ci];
+    var younger = mid < age, ad = Math.abs(age - mid);
+    var scen = scs.map(function (sc, i) { return 'CRP ' + sc.crp + ' mg/L with lymphocytes ' + sc.lymph + '% gives ' + f1(vals[i]); }).join('; ');
+    o.push('<div class="score bage best"><div class="l">Biological age · estimate</div>' +
+      '<div class="n" style="font-size:34px">Estimated ~' + Math.round(mid) + '<small>years</small></div>' +
+      '<div class="bdiff' + (younger ? '' : ' older') + '">Range ' + Math.round(lo) + '–' + Math.round(hi) + ' · ' + f1(ad) + ' years ' + (younger ? 'younger' : 'older') + ' than real age ' + f1(age) + '</div>' +
+      '<div class="c"><b>This is an estimate, not her exact biological age.</b> ' + r.missing.join(' and ') + ' ' + (r.missing.length > 1 ? 'were' : 'was') + ' not tested on this panel, so ' + (r.missing.length > 1 ? 'they were' : 'it was') + ' assumed at typical values. Assumptions swept: ' + scen + '. ' +
+      'A retest with hs-CRP and a CBC with differential gives the exact number, and this card switches to it automatically.</div>' +
+      (r.have.length ? '<div class="c">Her real results used: ' + r.have.join(', ') + '. Real age ' + f1(age) + '.</div>' : '') +
+      '</div>');
+    /* contribution breakdown: only markers actually on her report, computed at the middle assumption */
+    var x = fullX(cfg, scs[ci]), base = phenoAge(x, age);
+    var real = KEYS.filter(function (k) { var m = cfg.m && cfg.m[k]; return m && typeof m.v === 'number' && m.v > 0; });
+    var contrib = real.map(function (k) { var y = {}; KEYS.forEach(function (j) { y[j] = x[j]; }); y[k] = META[k].ref; return { k: k, d: base - phenoAge(y, age) }; })
+      .sort(function (a, b) { return Math.abs(b.d) - Math.abs(a.d); });
+    var max = 0; contrib.forEach(function (c) { if (Math.abs(c.d) > max) max = Math.abs(c.d); });
+    o.push('<div class="seclbl">What moves it<span class="cnt">her results only · years vs reference</span></div><div class="list bage-list">');
+    contrib.forEach(function (c) {
+      var mt = META[c.k], m = cfg.m[c.k], id = 'bage-' + c.k;
+      var d = Math.round(c.d * 10) / 10, zero = d === 0;
+      var cls = zero ? 'normal' : (d > 0 ? 'hi' : 'ok');
+      var sign = zero ? '±0.0' : (d > 0 ? '+' : '−') + Math.abs(d).toFixed(1);
+      var w = max ? Math.max(2, Math.abs(c.d) / max * 50) : 0;
+      var bar = zero ? '' : '<div class="bbar"><i style="' + (d > 0 ? 'left:50%' : 'right:50%') + ';width:' + w.toFixed(1) + '%;background:var(--' + (d > 0 ? 'warn' : 'ok') + ')"></i></div>';
+      var val = bnd(m) + m.v + ' ' + (m.u || mt.u);
+      o.push('<div class="lrow" onclick="tt(\'' + id + '\')"><div class="lt"><span class="qm">?</span>' +
+        '<span class="ln">' + mt.n + '</span><span class="lv ' + cls + '">' + sign + '<em> yrs</em></span></div>' +
+        '<div class="lmeta"><span class="lref">' + val + ' · reference ' + mt.ref + ' ' + mt.u + '</span>' +
+        '<span class="pill ' + cls + '">' + (zero ? 'Neutral' : d > 0 ? 'Adds' : 'Subtracts') + '</span></div>' + bar +
+        '<div class="ltip" id="' + id + '"><strong>' + mt.n + '.</strong> ' + mt.why +
+        ' Your ' + val + (m.src ? ' (' + m.src + ')' : '') + ' versus a reference of ' + mt.ref + ' ' + mt.u + ' ' +
+        (zero ? 'makes no difference.' : (d > 0 ? 'adds ' : 'takes off ') + Math.abs(d).toFixed(1) + ' years.') +
+        ' Computed on the estimated card by re-running the formula with only this marker set to the reference value, holding the assumed values at the middle assumption. The reference is a typical healthy mid-range value, not a target or a treatment goal.</div></div>');
+    });
+    o.push('</div>');
+    return o.join('');
+  }
   function renderCard(cfg) {
     var r = compute(cfg), o = [css()];
     var foot = 'Estimated from 9 blood markers using the published PhenoAge formula (Levine 2018). Not a diagnosis.';
+    /* Estimate mode (opt-in via cfg.estimate): some inputs were not tested. Show a clearly labeled
+       estimate by re-running the published formula across assumed typical values for the missing inputs.
+       Only used when inputs are missing; once they are on the report the exact card above/below is shown. */
+    if (!r.ok && cfg && cfg.estimate && cfg.estimate.scenarios && cfg.estimate.scenarios.length) return renderEstimate(cfg, r, o);
     if (!r.ok) {
       o.push('<div class="score bage"><div class="l">Biological age</div>' +
         '<div class="n" style="font-size:26px">' + (r.missing.length <= 2 ? 'Needs ' + r.missing.join(' and ') : 'Needs ' + r.missing.length + ' more') + '</div>' +
