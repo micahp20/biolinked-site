@@ -6,7 +6,7 @@ import { clientEmailHtml, ownerEmailHtml, clientSubject, ownerSubject } from "..
 const ORIGINS = ["https://biolinkedsolutions.com", "https://www.biolinkedsolutions.com", "http://localhost:8812"];
 const OWNER = "admin@biolinkedsolutions.com";
 const FROM = "BioLinked Solutions <admin@biolinkedsolutions.com>"; // verified Resend domain (biolinkedsolutions.com)
-const PAY: Record<string, string> = { "Venmo": "@micahp20", "Cash App": "$micahpauldino", "Zelle": "720-938-0698" };
+const PAY: Record<string, string> = { "Venmo": "@micahp20", "Zelle": "720-938-0698" };
 const SHIPPING = 9.99;
 const PICKUP = new Set(["mjohnson", "mberto", "gmahan"]);
 const SB = Deno.env.get("SUPABASE_URL")!, SR = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;

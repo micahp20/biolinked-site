@@ -200,7 +200,7 @@
     return fetch(CPI_FN,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'record',client:slug,quote:quote,name:d.name,contact:d.contact,fulfillment:d.fulfillment,payment:{method:method,sent:true}})})
       .then(function(r){return r.json().then(function(j){if(!r.ok||!j.ok)throw new Error(j.error||'Could not record this order.');return j;});});
   }
-  /* Venmo / Cash App / Zelle on a quote: the shipping address is required before the
+  /* Venmo / Zelle on a quote: the shipping address is required before the
      link opens (it opens natively, so iPhone does not block it). Then "I sent my
      <method> payment" records the order and emails the itemized confirmation to the
      client and to Micah, marked pending verification. */
@@ -246,7 +246,6 @@
     var method='';
     var label=(t.textContent||'')+' '+(t.getAttribute('href')||'');
     if(/venmo/i.test(label)) method='Venmo';
-    else if(/cash ?app/i.test(label)) method='Cash App';
     else if(/zelle/i.test(label)||t.getAttribute('data-zelle')) method='Zelle';
     if(!method) return;
     var d=window.BLQuoteCheckoutDetails();
@@ -257,7 +256,7 @@
     }
     var bx=qel('bl-sent-pay'); if(bx){ bx.querySelector('button').hidden=false; bx.querySelector('.bl-sent-hint').hidden=false; bx.querySelector('.bl-sent-status').textContent=''; }
     /* valid: let the page's own link / Zelle handler run, then offer "I sent payment".
-       Remembered on this device so it is offered again if Venmo / Cash App opened in this tab. */
+       Remembered on this device so it is offered again if Venmo opened in this tab. */
     setPending({m:method,q:window.__blQuoteId||currentQuoteId(),i:window.__blInvIdx,sel:window.__blCartSel||null,t:Date.now()});
     showSent(method, t);
   }
@@ -273,9 +272,10 @@
     window.__blInvIdx=i; window.__blCartSel=null;
     mountQuoteDetails(document.getElementById('i-pay'), invQuoteId(i));
   };
-  /* Came back from Venmo / Cash App without tapping "I sent payment": reopen that quote and offer it. */
+  /* Came back from Venmo without tapping "I sent payment": reopen that quote and offer it. */
   setTimeout(function(){
     var pend=getPending(); if(!pend) return;
+    if(pend.m!=='Venmo'&&pend.m!=='Zelle'){ setPending(null); return; }
     var inv=Array.isArray(window.INV)?window.INV:[];
     var open=function(i){return inv[i]&&(inv[i].status==='due'||inv[i].status==='quote');};
     try{
@@ -377,7 +377,7 @@
       line.className=row[0]==='Order total'?'irow tot':'irow'; name.className='in'; value.className='iv'; name.textContent=row[0]; value.textContent=money(row[1]); line.append(name,value); items.append(line);
     });
     var pay=document.getElementById('i-pay'), amount=total.toFixed(2), m=money(total);
-    pay.innerHTML='<div class="cycle-pay"><a class="paybtn" target="_blank" rel="noopener">Venmo · <span class="pay-amt"></span></a><a class="paybtn" target="_blank" rel="noopener">Cash App · <span class="pay-amt"></span></a><button type="button" class="paybtn" data-zelle="1">Zelle · <span class="pay-amt"></span></button><small role="status"></small></div>';
+    pay.innerHTML='<div class="cycle-pay"><a class="paybtn" target="_blank" rel="noopener">Venmo · <span class="pay-amt"></span></a><button type="button" class="paybtn" data-zelle="1">Zelle · <span class="pay-amt"></span></button><small role="status"></small></div>';
     pay.querySelectorAll('.pay-amt').forEach(function(el){el.textContent=m});
     var methods=pay.firstElementChild;
     mountQuoteDetails(pay, qs.length===1?qs[0].id:'cart:'+qs.map(function(q){return q.id}).join('+'));
@@ -389,12 +389,11 @@
       wallet.dataset.label=orders.length===1?orders[0].label:'Selected quotes'; wallet.dataset.amount=charge.toFixed(2);
       var card=document.createElement('button'); card.type='button'; card.className='paybtn'; card.dataset.cartCard='1';
       card.innerHTML='Pay with card · <span class="pay-amt"></span>'; card.querySelector('.pay-amt').textContent=money(charge);
-      var fee=document.createElement('small'); fee.textContent='Card and Apple Pay: '+money(charge)+' (includes '+FEE+'% card fee). Venmo, Cash App and Zelle: '+m+'.';
+      var fee=document.createElement('small'); fee.textContent='Card and Apple Pay: '+money(charge)+' (includes '+FEE+'% card fee). Venmo and Zelle: '+m+'.';
       methods.prepend(wallet,card,fee);
     }
     var links=pay.querySelectorAll('a');
     links[0].href='https://venmo.com/u/'+PAY.venmo;
-    links[1].href='https://cash.app/$'+PAY.cashapp+'/'+amount;
     var zelle=pay.querySelector('[data-zelle]'); zelle.dataset.amount=amount;
     zelle.onclick=function(){var details='Zelle to '+PAY.zelle+' · '+m;var st=pay.querySelector('.cycle-pay > small[role=status]');st.textContent=details+(navigator.clipboard?' (copied)':'');if(navigator.clipboard)navigator.clipboard.writeText(details).catch(function(){})};
     sheet('inv');

@@ -98,7 +98,7 @@ def build():
         quotes = quotes_for(json.loads(m.group(1)))
         if quotes is None: continue
         if d.name in NO_CARD or d.name in OWN_CARD:
-            # Never charged from this file. Only lets "I sent payment" (Venmo / Cash App / Zelle)
+            # Never charged from this file. Only lets "I sent payment" (Venmo / Zelle)
             # record the order and send the itemized confirmation emails.
             if quotes: out['records'][d.name] = {'quotes': quotes}
             continue

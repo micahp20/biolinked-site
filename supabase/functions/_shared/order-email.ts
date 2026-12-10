@@ -16,7 +16,7 @@ export type OrderEmail = {
   handle?: string;
   fulfillment: Fulfillment;
   paid: boolean;
-  /** Client tapped "I sent payment" (Venmo / Cash App / Zelle); Micah still has to verify it. */
+  /** Client tapped "I sent payment" (Venmo / Zelle); Micah still has to verify it. */
   pending?: boolean;
   test: boolean;
   orderId: string;

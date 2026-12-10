@@ -1,5 +1,5 @@
 // BioLinked client protocol service worker — network-first to serve fresh updates on every visit.
-const CACHE = 'ameris-daughter-v26-navfix1-nostore1-cartcard1128-bac10first1129-quotesent1201-stripe1207';
+const CACHE = 'ameris-daughter-v26-navfix1-nostore1-cartcard1128-bac10first1129-quotesent1201-stripe1207-cashapp0';
 const ASSETS = [
   '/ameris-daughter/',
   '/ameris-daughter/index.html',

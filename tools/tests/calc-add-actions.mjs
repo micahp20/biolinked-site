@@ -127,7 +127,6 @@ async function main() {
   await s('Fetch.enable', {patterns: [
     {urlPattern: '*supabase.co*', requestStage: 'Request'},
     {urlPattern: '*stripe.com*', requestStage: 'Request'},
-    {urlPattern: '*cash.app*', requestStage: 'Request'},
     {urlPattern: '*venmo.com*', requestStage: 'Request'}
   ]});
 
