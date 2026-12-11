@@ -1,7 +1,7 @@
 // BioLinked client protocol service worker — network-first so the protocol is
 // never stale. Scoped to /mpauldino/, which is now the real page: the app layout
 // was promoted here from the /mpauldino/app/ pilot.
-const CACHE = 'mpauldino-master-locked-v7-context-v1-controls-v1-consistency-v2-editor-v1-controls-repair-v1-calcact1-labs-nov2026-rescore4-bioage2-extras1-explain1-sync1-key1-plainlink2-nopriceBtns1-sheet1-sheet2-reverts1-edsave1-defs1128-cartcard1128-bac10first1129-shipaddr1129-shipaddrfix1129-quotesent1201-orderform1201-doseslider6-hcghgh1-ds7-ds8-stripe1207-cashapp0-hgh36-1209-venmo1211';
+const CACHE = 'mpauldino-master-locked-v7-context-v1-controls-v1-consistency-v2-editor-v1-controls-repair-v1-calcact1-labs-nov2026-rescore4-bioage2-extras1-explain1-sync1-key1-plainlink2-nopriceBtns1-sheet1-sheet2-reverts1-edsave1-defs1128-cartcard1128-bac10first1129-shipaddr1129-shipaddrfix1129-quotesent1201-orderform1201-doseslider6-hcghgh1-ds7-ds8-stripe1207-cashapp0-hgh36-1209-venmo1211-venmopriv1211';
 const ASSETS = [
   '/portal-extras.css?v=1',
   '/calc-feedback.js?v=2',

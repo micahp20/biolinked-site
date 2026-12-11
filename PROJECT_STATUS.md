@@ -1,3 +1,7 @@
+## 2026-12-11 — "Venmo: Make private!" reminder under Venmo payment options
+
+- Request: Micah pt1346u follow-up ("put in the notes for clients 'make private!'"). Compact small line under every `payButtons()` pay row on all client pages (160 pages incl. dbarajas), under the Venmo button in `bl-portal-shop.js` (?v=25) cart confirm and `product-line/index.html`. Venmo URL memo stays strictly `note=Consulting`. Off-limits vbernal-quintana, rterry, cpauldino untouched. Build scripts assert the template carries it; healthcheck checks `.vmpriv`.
+
 ## 2026-12-11 — Venmo note prefill is always "Consulting"
 
 - Request: Micah pt1346u. Every client page (160 slugs + `mpauldino/hb`) `payVenmo()` now sends `note=Consulting` (data-note="Consulting"); `bl-portal-shop.js` (?v=24) and `product-line/index.html` Venmo links use `note=Consulting`; `dbarajas` Venmo button now uses payVenmo. Recipient, no-amount behavior, Apple Pay / card +3% / Zelle unchanged. Off-limits `/vbernal-quintana/`, `/rterry/`, `/cpauldino/` untouched (they pick up the shared shop JS note only). Healthcheck asserts the note. Log: /workspace/ledger/notes/barry-venmo-consulting.txt.
