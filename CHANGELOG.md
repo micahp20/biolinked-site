@@ -1,3 +1,8 @@
+## 2026-12-11 — Wendi Baskin (/wbaskin/) Cycle 1 marked paid
+
+- Request: Micah (pt1343u, confirmed Wendi paid $214.98 quote by card / Apple Pay, site_order 2bfe6893). Paths: `wbaskin/{index.html,sw.js}` (invoice status paid, `PAID=214.98, DUE=0`, no Pay now; schedule unchanged, no shipped marker), `cart-config.json` (+ edge copy; wbaskin dropped).
+- P/L pl_sales 977-981 tag WBASKIN-PAID-PULL-20261211 and inventory pulled once (details in /workspace/ledger/notes/barry-wbaskin.txt). 3% card fee not booked as a line (same as Rocky).
+
 ## 2026-12-11 — Shelli (/shelli/) new protocol page
 
 - Request: Micah pt1340u ("Build protocol for Shelli … Reta 60mg $100 only on the quote"; last name unknown, no intake). Paths: `shelli/{index.html,manifest.json,sw.js}` (from current /kmiller/, no Cash App; storage `biolinked-sched-shelli-gk-v1`, cache `shelli-protocol-v1-20261211`), `share/index.html` CLIENTS, `cart-config.json` (+ edge copy).

@@ -1,3 +1,7 @@
+## 2026-12-11 — Wendi Baskin (/wbaskin/) Cycle 1 paid
+
+- Request: Micah pt1343u. Cycle 1 $214.98 marked paid (due $0, no Pay now); wbaskin dropped from cart-config; P/L pl_sales 977-981 + inventory pulled once. Log: /workspace/ledger/notes/barry-wbaskin.txt.
+
 ## 2026-12-11 — Shelli (/shelli/) new protocol page
 
 - Request: Micah pt1340u. Paths: `shelli/{index.html,manifest.json,sw.js}` (from current /kmiller/ layout), `share/index.html`, `cart-config.json` (+ edge copy). Open quote $114.98: Retatrutide 60 mg × 1 $100, BAC 10 mL $4.99, shipping $9.99. Monday AM Reta ramp from 0.5 mg (2.5u), Master 60 mg recon 3 mL. Last name and intake unknown.
