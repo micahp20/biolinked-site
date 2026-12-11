@@ -1,6 +1,6 @@
 // BioLinked client protocol service worker — network-first so the protocol is
 // never stale. Scoped to /shelli/.
-const CACHE = 'shelli-protocol-v1-20261211';
+const CACHE = 'shelli-protocol-v1-20261211-venmo1211';
 const ASSETS = [
   '/portal-extras.css?v=1',
   '/portal-extras.js?v=8',

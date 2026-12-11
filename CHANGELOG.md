@@ -1,3 +1,7 @@
+## 2026-12-11 — Venmo payment note is now "Consulting" everywhere
+
+- Request: Micah pt1346u ("Let's do consulting"). Paths: all client `*/index.html` + `*/sw.js` (cache suffix `-venmo1211`; off-limits vbernal-quintana, rterry, cpauldino excluded), `mpauldino/hb/index.html`, `bl-portal-shop.js` (?v=24), `product-line/index.html`. Venmo link prefills `note=Consulting` regardless of quote label; amount stays unfilled on the app deep link; Venmo can't force Private, so that stays a sender-side toggle.
+
 ## 2026-12-11 — Wendi Baskin (/wbaskin/) Cycle 1 marked paid
 
 - Request: Micah (pt1343u, confirmed Wendi paid $214.98 quote by card / Apple Pay, site_order 2bfe6893). Paths: `wbaskin/{index.html,sw.js}` (invoice status paid, `PAID=214.98, DUE=0`, no Pay now; schedule unchanged, no shipped marker), `cart-config.json` (+ edge copy; wbaskin dropped).
