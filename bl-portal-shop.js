@@ -675,6 +675,7 @@ function showConfirm(grand,mailed){
   var M=money(grand), amt=grand.toFixed(2);
   $('bls-cart').innerHTML='<h1 class="bls-h">Order received</h1><p class="sub">Total '+M+(optionalShipping()?(deliveryShip?' (includes $9.99 shipping).':' (free local pickup).'):' (includes $9.99 UPS 2-Day shipping).')+' Choose a payment option:</p>'+
     '<a class="bls-btn bls-wide" href="https://venmo.com/micahp20?txn=pay&amount='+amt+'&note='+encodeURIComponent('Consulting')+'" target="_blank" rel="noopener">Pay with Venmo</a>'+
+    '<p class="bls-note vmpriv" style="margin:6px 0 10px;text-align:center">Venmo: Make private!</p>'+
     '<button type="button" class="bls-btn bls-wide" id="bls-zelle">Copy Zelle payment details</button><p class="bls-note" id="bls-zs"></p>'+
     '<p class="bls-note">If a button doesn’t open, send '+M+' to Venmo @micahp20 or Zelle 720-938-0698. Your order ships once payment is confirmed.'+(mailed?' A confirmation email is on its way.':'')+'</p>'+
     '<button type="button" class="bls-btn bls-wide bls-ghost" id="bls-done">Back to my protocol</button>';

@@ -1,3 +1,7 @@
+## 2026-12-11 — Client reminder "Venmo: Make private!" next to Venmo options
+
+- Request: Micah pt1346u follow-up. Paths: client `*/index.html` + `*/sw.js` (cache `-venmopriv1211`), `bl-portal-shop.js` (?v=25), `product-line/index.html`. Reminder is separate small text (no prices on buttons, no change to the Venmo memo `Consulting`).
+
 ## 2026-12-11 — Venmo payment note is now "Consulting" everywhere
 
 - Request: Micah pt1346u ("Let's do consulting"). Paths: all client `*/index.html` + `*/sw.js` (cache suffix `-venmo1211`; off-limits vbernal-quintana, rterry, cpauldino excluded), `mpauldino/hb/index.html`, `bl-portal-shop.js` (?v=24), `product-line/index.html`. Venmo link prefills `note=Consulting` regardless of quote label; amount stays unfilled on the app deep link; Venmo can't force Private, so that stays a sender-side toggle.
