@@ -1,3 +1,8 @@
+## 2026-12-11 — Shelli (/shelli/) new protocol page
+
+- Request: Micah pt1340u. Paths: `shelli/{index.html,manifest.json,sw.js}` (from current /kmiller/ layout), `share/index.html`, `cart-config.json` (+ edge copy). Open quote $114.98: Retatrutide 60 mg × 1 $100, BAC 10 mL $4.99, shipping $9.99. Monday AM Reta ramp from 0.5 mg (2.5u), Master 60 mg recon 3 mL. Last name and intake unknown.
+- Checks: node --check; local chromium + webkit 1280/390 (`bl-render-check.py` + Monday schedule check). Log: /workspace/ledger/notes/barry-shelli.txt.
+
 ## 2026-12-10 — Sonya Wald (/swald/) biological-age estimate set to ~42 (single conservative assumption)
 
 - Request: Micah pt1338u ("42 go with"). Paths: `bio-age.js` (single-scenario estimate: no range line, "about N years" wording, conservative-assumption wording), `swald/{labs-dec2026.js,index.html,sw.js}` (estimate = CRP 5 mg/L, lymphocytes 20%; bio-age.js?v=4; cache -20261210d).

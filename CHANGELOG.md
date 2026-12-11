@@ -1,3 +1,10 @@
+## 2026-12-11 — Shelli (/shelli/) new protocol page
+
+- Request: Micah pt1340u ("Build protocol for Shelli … Reta 60mg $100 only on the quote"; last name unknown, no intake). Paths: `shelli/{index.html,manifest.json,sw.js}` (from current /kmiller/, no Cash App; storage `biolinked-sched-shelli-gk-v1`, cache `shelli-protocol-v1-20261211`), `share/index.html` CLIENTS, `cart-config.json` (+ edge copy).
+- Quote (unpaid; no P/L row, no inventory pull): Retatrutide 60 mg × 1 @ $100 + BAC Water 10 mL $4.99 (3 mL needed) + Shipping 2-Day UPS $9.99 = $114.98.
+- Master Dosing 60 mg row: 3 mL BAC (20 mg/mL), start 0.5 mg = 2.5u. Schedule: one Monday AM shot (Micah Reta standard 2026-12-01), ramp 0.5 mg (2.5u) wk 1–2, 1 mg (5u) wk 3, 2 mg (10u) wk 4, 3 mg (15u) wk 5, 4 mg (20u) wk 6+ held to goal weight; one vial ≈ 18 weeks. Schedule seeds the 0.5 mg starting dose.
+- Build: `/workspace/ledger/scripts/build_shelli.py`.
+
 ## 2026-12-10 — Sonya Wald (/swald/) biological-age estimate set to ~42 (single conservative assumption)
 
 - Request: Micah pt1338u ("42 go with"). Paths: `bio-age.js` (single-scenario estimate: no range line, "about N years" wording, conservative-assumption wording), `swald/{labs-dec2026.js,index.html,sw.js}` (estimate = CRP 5 mg/L, lymphocytes 20%; bio-age.js?v=4; cache -20261210d).
