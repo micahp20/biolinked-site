@@ -1,3 +1,7 @@
+## 2026-12-11 — Venmo note prefill is always "Consulting"
+
+- Request: Micah pt1346u. Every client page (160 slugs + `mpauldino/hb`) `payVenmo()` now sends `note=Consulting` (data-note="Consulting"); `bl-portal-shop.js` (?v=24) and `product-line/index.html` Venmo links use `note=Consulting`; `dbarajas` Venmo button now uses payVenmo. Recipient, no-amount behavior, Apple Pay / card +3% / Zelle unchanged. Off-limits `/vbernal-quintana/`, `/rterry/`, `/cpauldino/` untouched (they pick up the shared shop JS note only). Healthcheck asserts the note. Log: /workspace/ledger/notes/barry-venmo-consulting.txt.
+
 ## 2026-12-11 — Wendi Baskin (/wbaskin/) Cycle 1 paid
 
 - Request: Micah pt1343u. Cycle 1 $214.98 marked paid (due $0, no Pay now); wbaskin dropped from cart-config; P/L pl_sales 977-981 + inventory pulled once. Log: /workspace/ledger/notes/barry-wbaskin.txt.
