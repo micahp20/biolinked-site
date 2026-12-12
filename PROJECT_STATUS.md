@@ -1,3 +1,7 @@
+## 2026-12-12 — Shelli (/shelli/) Cycle 1 paid
+
+- Request: Micah pt1359u. Paid $100 (BAC + shipping comped); due $0, no Pay now, shipped 12/11; shelli dropped from cart-config; P/L pl_sales 982-984 + inventory pulled once. Log: /workspace/ledger/notes/barry-shelli.txt.
+
 ## 2026-12-11 — "Venmo: Make private!" reminder under Venmo payment options
 
 - Request: Micah pt1346u follow-up ("put in the notes for clients 'make private!'"). Compact small line under every `payButtons()` pay row on all client pages (160 pages incl. dbarajas), under the Venmo button in `bl-portal-shop.js` (?v=25) cart confirm and `product-line/index.html`. Venmo URL memo stays strictly `note=Consulting`. Off-limits vbernal-quintana, rterry, cpauldino untouched. Build scripts assert the template carries it; healthcheck checks `.vmpriv`.

@@ -1,3 +1,8 @@
+## 2026-12-12 — Shelli (/shelli/) Cycle 1 marked paid
+
+- Request: Micah (pt1359u): Shelli paid $100 of the $114.98 quote (BAC + 2-Day UPS shipping comped); label shipped 12/11. Paths: shelli/index.html + shelli/sw.js (invoice status paid, PAID=100, DUE=0, no Pay now, lines sum to $100, shipped note; Reta Monday ramp schedule unchanged), cart-config.json (+ edge copy; shelli dropped).
+- P/L pl_sales 982-984 tag SHELLI-PAID-PULL-20261211; inventory pulled once (Reta 60 mg 9->8, BAC 10 mL 112->111). Details in /workspace/ledger/notes/barry-shelli.txt.
+
 ## 2026-12-11 — Client reminder "Venmo: Make private!" next to Venmo options
 
 - Request: Micah pt1346u follow-up. Paths: client `*/index.html` + `*/sw.js` (cache `-venmopriv1211`), `bl-portal-shop.js` (?v=25), `product-line/index.html`. Reminder is separate small text (no prices on buttons, no change to the Venmo memo `Consulting`).
