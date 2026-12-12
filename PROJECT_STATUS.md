@@ -1,3 +1,7 @@
+## 2026-12-12 — Misha Berto (/mberto/) stack: KLOW removed, discount to $249.99
+
+- Request: Micah pt1360u. Paths: mberto/index.html + mberto/sw.js (cache `-stack1212`, GK_PROTOCOL_REV 2), cart-config.json (+ edge copy). One quote "Cycle 1 · Basic Muscle Building Stack" = CJC/Ipamorelin 2x90 + 5-Amino-1MQ 50 + Reta 60 mg 100 + BAC 4.99 + shipping 9.99 - Client Discount 4.99 = $249.99 (KLOW, IGF-1 LR3, AOD-9604 and the Advanced alternative removed). Schedule: Reta 30 mg MWF (unchanged), CJC/Ipa PM Mon-Fri 500 mcg 10u, 5-Amino M/W/F AM ~1.67 mg 10u; Reta 60 mg listed as next vial, off schedule. Notes Tip 04 rewritten. Log: /workspace/ledger/notes/barry-mberto.txt.
+
 ## 2026-12-12 — Shelli (/shelli/) Cycle 1 paid
 
 - Request: Micah pt1359u. Paid $100 (BAC + shipping comped); due $0, no Pay now, shipped 12/11; shelli dropped from cart-config; P/L pl_sales 982-984 + inventory pulled once. Log: /workspace/ledger/notes/barry-shelli.txt.
