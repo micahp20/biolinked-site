@@ -1,3 +1,7 @@
+## 2026-12-12 — Misha Berto (/mberto/) 5-Amino-1MQ replaced with MOTS-c 40 mg
+
+- Request: Micah pt1361u ("Replace with mots c for 5 amino"). Paths: mberto/index.html + mberto/sw.js (cache `-motsc1212`, GK_PROTOCOL_REV 3), cart-config.json (+ edge copy). INV: 5-Amino-1MQ 50 mg $50 -> MOTS-c 40 mg $50; quote stays $249.99 with the -$4.99 Client Discount. Protocol card, ALL, schedule (MOTS-c ~1.67 mg 12.5u, Mon/Wed/Fri AM, 3 mL BAC water), Notes Tip 04 and MINE updated; no 5-Amino references remain. Log: /workspace/ledger/notes/barry-mberto.txt.
+
 ## 2026-12-12 — Misha Berto (/mberto/) stack: KLOW removed, discount to $249.99
 
 - Request: Micah pt1360u. Paths: mberto/index.html + mberto/sw.js (cache `-stack1212`, GK_PROTOCOL_REV 2), cart-config.json (+ edge copy). One quote "Cycle 1 · Basic Muscle Building Stack" = CJC/Ipamorelin 2x90 + 5-Amino-1MQ 50 + Reta 60 mg 100 + BAC 4.99 + shipping 9.99 - Client Discount 4.99 = $249.99 (KLOW, IGF-1 LR3, AOD-9604 and the Advanced alternative removed). Schedule: Reta 30 mg MWF (unchanged), CJC/Ipa PM Mon-Fri 500 mcg 10u, 5-Amino M/W/F AM ~1.67 mg 10u; Reta 60 mg listed as next vial, off schedule. Notes Tip 04 rewritten. Log: /workspace/ledger/notes/barry-mberto.txt.
