@@ -1,3 +1,7 @@
+## 2026-12-13 — /jlillard/: Master updates (IGF-1 post-workout, AOD Mon–Fri AM fasted, NAD+ $50/vial)
+
+- Request: Micah pt1365u. Master Dosing/Cycles updated (IGF-1 LR3 right after workouts, AOD-9604 Mon–Fri AM fasted, NAD+ sell $50). Rebuilt via build_jlillard.py: Cycle 2 IGF-1/AOD timing text, Cycle 7 NAD+ 2 vials @ $50 (cycle $344.96), all-cycles total $1,679.79. cart-config.json (+ edge copy) NAD+ 2 x 5000 (68177 bytes). Schedule unchanged (only Cycle 1 active). Other client pages untouched.
+
 ## 2026-12-13 — Jennifer Lillard portal /jlillard/: 7 saved-cycle quotes + Labs tab (83/100)
 
 - Request: Micah pt1364u ("Build protocol for this client and update her lab blood work from your saved skills. Saved cycles as well"). Built from /swald/ (same 7 Master Cycles, checkbox cart) via /workspace/ledger/scripts/build_jlillard.py. Paths: jlillard/index.html, manifest.json, sw.js (CACHE `jlillard-protocol-v1-20261213`), jlillard/labs-dec2026.js (window.JL_LABS), share/index.html CLIENTS, cart-config.json (+ edge copy).
