@@ -1,3 +1,9 @@
+## 2026-12-13 — Jennifer Lillard portal /jlillard/: 7 saved-cycle quotes + Labs tab (83/100)
+
+- Request: Micah pt1364u ("Build protocol for this client and update her lab blood work from your saved skills. Saved cycles as well"). Built from /swald/ (same 7 Master Cycles, checkbox cart) via /workspace/ledger/scripts/build_jlillard.py. Paths: jlillard/index.html, manifest.json, sw.js (CACHE `jlillard-protocol-v1-20261213`), jlillard/labs-dec2026.js (window.JL_LABS), share/index.html CLIENTS, cart-config.json (+ edge copy).
+- Cycles (all open quotes, primary goal first, Fat Loss last because she is at goal weight): C1 Longevity & Anti-Aging $289.97 (on schedule: Cortagen + Cerebrolysin daily AM until empty, FOXO4-DRI M/W/F week 1, Glutathione M/W/F AM), C2 Muscle Building $429.97, C3 Sleep & Stress $184.97, C4 Cognitive (PRN AM) $129.98, C5 Recovery & Healing $179.97, C6 Sexual Health & Hormonal Balance $119.97 (TRT omitted, male only), C7 Fat Loss $244.96 (NAD+ price pending). Doses/days/prices from Master Dosing 12/13. Storage key `biolinked-sched-jlillard-gk-v1`.
+- Labs: 22 scored, 13x4 + 6x3 + 3x1 = 73/88 = 83. Flags ALT 36 (H), LDL 104 (H), vitamin D 25 (L); total protein 6.4 and HDL 47 at the edge. QC indices not scored. PhenoAge shows "Needs 5 more" (CRP, lymph %, MCV, RDW, WBC not tested). No P/L or inventory (unpaid quotes).
+
 ## 2026-12-12 — Misha Berto (/mberto/) 5-Amino-1MQ replaced with MOTS-c 40 mg
 
 - Request: Micah pt1361u ("Replace with mots c for 5 amino"). Paths: mberto/index.html + mberto/sw.js (cache `-motsc1212`, GK_PROTOCOL_REV 3), cart-config.json (+ edge copy). INV: 5-Amino-1MQ 50 mg $50 -> MOTS-c 40 mg $50; quote stays $249.99 with the -$4.99 Client Discount. Protocol card, ALL, schedule (MOTS-c ~1.67 mg 12.5u, Mon/Wed/Fri AM, 3 mL BAC water), Notes Tip 04 and MINE updated; no 5-Amino references remain. Log: /workspace/ledger/notes/barry-mberto.txt.
