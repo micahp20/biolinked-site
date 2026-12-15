@@ -1,3 +1,8 @@
+## 2026-12-15 — /mcarmack/: added Cycle 2 · Sleep & Stress as a second quote (checkbox cart)
+
+- Request: Micah pt1381u (trouble sleeping + nightmares). Built via /workspace/ledger/scripts/add_mcarmack_c2.py. Paths: mcarmack/index.html (GK_PROTOCOL_REV 2), mcarmack/sw.js (CACHE v2-20261215), cart-config.json (+ edge copy, 68,706 bytes).
+- Quote C2 (Master Cycles cycle 7 + Master Dosing): DSIP 10 mg x1 $25, Epithalon 50 mg x1 $50, Pinealon 10 mg x2 $50, N-Acetyl Selank Amidate 30 mg x1 $40 (PRN AM), BAC 10 mL x2 $9.98, shipping $9.99 = $184.97. Cycle 1 unchanged ($219.97). Both selected: $394.95 (shipping once). C2 compounds inactive on Schedule until Micah adds them. No P/L or inventory (unpaid).
+
 ## 2026-12-15 — New client page /mcarmack/ (Molly Carmack, Energy / Fat Loss Boost Optimizer) unpaid quote
 
 - Request: Micah pt1380u (referred by Liz Price; wants Reta for weight loss). Built via /workspace/ledger/scripts/build_mcarmack.py from /tgonzales/ (Reta Monday ramp pattern). Paths: mcarmack/index.html, manifest.json, sw.js (CACHE mcarmack-protocol-v1-20261215), share/index.html CLIENTS, cart-config.json (+ edge copy, 68,187 bytes).
