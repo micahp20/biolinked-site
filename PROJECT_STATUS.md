@@ -1,3 +1,8 @@
+## 2026-12-15 — New client page /mcarmack/ (Molly Carmack, Energy / Fat Loss Boost Optimizer) unpaid quote
+
+- Request: Micah pt1380u (referred by Liz Price; wants Reta for weight loss). Built via /workspace/ledger/scripts/build_mcarmack.py from /tgonzales/ (Reta Monday ramp pattern). Paths: mcarmack/index.html, manifest.json, sw.js (CACHE mcarmack-protocol-v1-20261215), share/index.html CLIENTS, cart-config.json (+ edge copy, 68,187 bytes).
+- Quote "Cycle 1 · Energy / Fat Loss Boost Optimizer": Retatrutide 60 mg x1 $100 (Mon AM, 0.5 mg=2.5u start, ramp to 4 mg), MOTS-c 40 mg x1 $50 (M/W/F AM, ~1.67 mg=12.5u, 3 mL), NAD+ 1000 mg x1 $50 (M/W/F AM, 50 mg=25u, 5 mL), BAC 10 mL x2 $9.98, shipping $9.99 = $219.97. Doses from Master Dosing (read 2026-12-15); Reta ramp is Micah's Monday standard. No P/L or inventory (unpaid quote).
+
 ## 2026-12-13 — /jlillard/: Master updates (IGF-1 post-workout, AOD Mon–Fri AM fasted, NAD+ $50/vial)
 
 - Request: Micah pt1365u. Master Dosing/Cycles updated (IGF-1 LR3 right after workouts, AOD-9604 Mon–Fri AM fasted, NAD+ sell $50). Rebuilt via build_jlillard.py: Cycle 2 IGF-1/AOD timing text, Cycle 7 NAD+ 2 vials @ $50 (cycle $344.96), all-cycles total $1,679.79. cart-config.json (+ edge copy) NAD+ 2 x 5000 (68177 bytes). Schedule unchanged (only Cycle 1 active). Other client pages untouched.
