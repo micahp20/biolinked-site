@@ -1,3 +1,8 @@
+## 2026-12-15 — /vbernal-quintana/: added Armodafinil · 250 Tablets as a second unpaid quote (checkbox cart)
+
+- Request: Micah pt1385u (direct ask; page normally off-limits to rollouts). Built via /workspace/ledger/scripts/add_vbernal_armo.py. Paths: vbernal-quintana/index.html (ALL card, INV, MINE, CYC, CYCABOUT, gkSeed inactive; GK_PROTOCOL_REV NOT bumped, schedule untouched), vbernal-quintana/sw.js (-armo1215), cart-config.json (+ edge copy).
+- Quote: Armodafinil 250 mg x 250 tablets @ $1 = $250 + shipping $9.99 = $259.99 (no BAC, oral tablets). Master Dosing: 250 mg (1 tab), As needed (PRN), AM. Existing Retatrutide quote unchanged in price ($219.97); its "2-Day UPS" line renamed "Shipping · 2-Day UPS" so shipping is charged once if both quotes are selected. Unpaid: no P/L, no inventory, not on schedule.
+
 ## 2026-12-15 — /mcarmack/: added Cycle 2 · Sleep & Stress as a second quote (checkbox cart)
 
 - Request: Micah pt1381u (trouble sleeping + nightmares). Built via /workspace/ledger/scripts/add_mcarmack_c2.py. Paths: mcarmack/index.html (GK_PROTOCOL_REV 2), mcarmack/sw.js (CACHE v2-20261215), cart-config.json (+ edge copy, 68,706 bytes).
