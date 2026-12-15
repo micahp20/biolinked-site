@@ -1,3 +1,9 @@
+## 2026-12-15 — /ttomlinson/: Labs tab (hospital panel 12/14/2026, 85/100) + PhenoAge estimate
+
+- Request: Micah pt1386u (direct ask). New ttomlinson/labs-dec2026.js (window.TT_LABS), bio-age.js v4 card + renderLabs line in ttomlinson/index.html, sw.js cache -labs1215. No schedule, dose, price, P/L or inventory change.
+- Score: 44 scored, 30x4 + 8x3 + 6x1 = 150 / 176 = 85. High: hematocrit 56.7 (P1 safety flag), hemoglobin 19.3, RBC 6.4, total testosterone >2160, estradiol 130.76, hs-CRP 5.28. NRBC (no value shown), globulin (not reported) and calculated anion gap not scored.
+- PhenoAge (Levine 2018) via /workspace/ledger/scripts/phenoage.py: about 43 vs real age 44, likely range about 40 to 47; labelled an estimate. Raw report stays in /workspace/ledger/private (not in repo).
+
 ## 2026-12-15 — /vbernal-quintana/: added Armodafinil · 250 Tablets as a second unpaid quote (checkbox cart)
 
 - Request: Micah pt1385u (direct ask; page normally off-limits to rollouts). Built via /workspace/ledger/scripts/add_vbernal_armo.py. Paths: vbernal-quintana/index.html (ALL card, INV, MINE, CYC, CYCABOUT, gkSeed inactive; GK_PROTOCOL_REV NOT bumped, schedule untouched), vbernal-quintana/sw.js (-armo1215), cart-config.json (+ edge copy).
