@@ -1,3 +1,11 @@
+## 2026-12-16 — /jlillard/: 7 saved-cycle quotes replaced by ONE 6-month quote, $599.97 product / $609.96 with shipping (Micah pt1420u)
+
+- Request: Micah Dec 16, 2026: remove all other quotes, one quote, 6-month protocol, budget $500–600; 2 vials MOTS-c 40 mg (cycle off 8 weeks), Retatrutide 60 mg at her current 2 mg/week, Glutathione 1500 mg; fill leftover budget with best value. Direct ask.
+- Removed the 7 unpaid saved-cycle quotes (C1–C7, $1,679.79). No paid orders existed on the page (PAID $0, no P/L rows).
+- New quote "Cycle 1 · 6-Month Protocol": MOTS-c 40 mg × 2 @ $50 (M/W/F AM 12.5u; vial 1 wks 1–8, off wks 9–16, vial 2 wks 17–24, off wks 25–26), Retatrutide 60 mg × 1 @ $100 (Monday AM, 2 mg = 10u, 3 mL), Glutathione 1500 mg × 8 @ $25 (M/W/F AM 150 mg = 50u, 26 weeks), NAD+ 1000 mg × 2 @ $50 (M/W/F AM 50 mg = 25u), GHK-Cu 50 mg × 1 @ $25 (Mon–Fri AM fasted ~1.67 mg = 10u), CJC-1295 / Ipamorelin 10 mg × 1 @ $45 (Mon–Fri PM fasted 500 mcg = 10u), BAC 30 mL × 3 @ $9.99 (64 mL), shipping $9.99. Total $609.96 (card $628.26).
+- Protocol cards, CYC, CYCABOUT, Notes & Tips, MINE, gkSeed (6 compounds active, same pattern as other unpaid single-quote pages) rewritten; GK_PROTOCOL_REV 1 -> 2; sw CACHE jlillard-protocol-v2-20261216. Labs tab unchanged.
+- cart-config: jlillard now 1 quote (cycle-1), merch 59997; file 69,576 -> 66,707 B (removed quote entries only). Unpaid: no P/L, no inventory.
+
 ## 2026-12-16 — /vbernal-quintana/: Armodafinil protocol text spelled out on Notes & Tips and compound card (Micah)
 
 - Micah confirmed the text must say plainly: "Split each 250 mg tablet in half: 100 tablets = 200 doses. Take each 150 mg tablet whole: 60 tablets = 60 doses. 200 + 60 = 260 days total." Added to Notes & Tips Tip 08, the ALL compound card and CYCABOUT. Built via /workspace/ledger/scripts/vbq_armo_text_1216.py. Text only: quote, prices ($219.99 / card $226.59), cart-config and edge function unchanged. sw cache -armotext1216.
