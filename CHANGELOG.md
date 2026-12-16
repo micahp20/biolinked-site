@@ -1,3 +1,10 @@
+## 2026-12-16 — /jlillard/: quote changed to Retatrutide 60 mg x2 + MOTS-c x2 + Glutathione x10 only, "7½-Month Protocol", $579.97 product / $589.96 with shipping (Micah pt1424u)
+
+- Request: Micah Dec 16, 2026: Jennifer wants only Reta, glutathione and MOTS-c, stretched as far as the budget goes; add one more Reta vial. NAD+, GHK-Cu and CJC-1295 / Ipamorelin removed from cards, notes, schedule and quote.
+- Lines: Retatrutide 60 mg x2 @ $100 (Monday AM 2 mg = 10u, 3 mL; 120 mg = 60 weeks, vial 2 unmixed until week 31), MOTS-c 40 mg x2 @ $50 (M/W/F AM 12.5u; on wks 1-8, off 9-16, on 17-24, then off), Glutathione 1500 mg x10 @ $25 (M/W/F AM 150 mg = 50u, 5 mL; 100 doses ~33 weeks), BAC 30 mL x3 @ $9.99 (62 mL), shipping $9.99. Total $589.96 (card $607.66).
+- GK_PROTOCOL_REV 2 -> 3; sw CACHE jlillard-protocol-v3-20261216. Labs unchanged. Unpaid: no P/L, no inventory.
+- cart-config: jlillard quote renamed, merch 57997; file 66,707 -> 66,494 B.
+
 ## 2026-12-16 — /jlillard/: 7 saved-cycle quotes replaced by ONE 6-month quote, $599.97 product / $609.96 with shipping (Micah pt1420u)
 
 - Request: Micah Dec 16, 2026: remove all other quotes, one quote, 6-month protocol, budget $500–600; 2 vials MOTS-c 40 mg (cycle off 8 weeks), Retatrutide 60 mg at her current 2 mg/week, Glutathione 1500 mg; fill leftover budget with best value. Direct ask.
