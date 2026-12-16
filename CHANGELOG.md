@@ -1,3 +1,11 @@
+## 2026-12-16 — /dholm/: IGF-1 LR3 and L-Carnitine now show on the schedule + Notes & Tips (Micah pt1441u)
+
+- Both were already on Drew's saved schedule and protocol cards but never displayed: the page's due() returned false for as-needed (PRN) compounds. due() now shows PRN compounds every day (same as /eprice/).
+- IGF-1 LR3 1 mg: 1 mL BAC, 50 mcg = 5u, right after workouts (Master Dosing + BioLinked standard). Card timing "As needed · workout" -> "Right after workouts"; old "thirty minutes after training" note updated.
+- L-Carnitine 6,000 mg / 10 mL: no Master Dosing row; reused Drew's existing page values: pre-mixed, 500 mg = 0.85 mL, AM, as needed on workout days, IM.
+- Page-only card label shows each compound's timing text instead of "Daily" (limited to these two; other cards unchanged).
+- New Notes & Tips entry. Schedule change only: no quote, no P/L, no inventory. INV and Order 6 unchanged; cart-config unchanged.
+
 ## 2026-12-16 — New /nbrown/: Natalie Brown, one unpaid Fat Loss saved-cycle quote (Micah pt1439u/pt1440u)
 
 - New client page /nbrown/ built from /kyleemiller/ with only Cycle 1 · Fat Loss kept. No intake on file (Micah: "I don't have an intake"), so no stats or goals; wording is a neutral "Goal: fat loss". /jbrown/ (Jesse Brown) untouched.
