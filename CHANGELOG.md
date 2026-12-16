@@ -1,3 +1,10 @@
+## 2026-12-15 — /krenton/: new Kyle Renton quote, Holy Trinity minus TRT (Micah pt1403u)
+
+- Request: Micah Dec 15, 2026 6:54 PM: "Build protocol from skills for Kyle Renton, Holy Trinity stack minus TRT, he has his own." Built from /mcarmack/ via /workspace/ledger/scripts/build_krenton.py.
+- Cycle 1 · Holy Trinity: Retatrutide 30 mg × 4 @ $50 (Monday AM, Master Dosing ramp from 0.5 mg / 5u), HGH 40 IU × 13 @ $45 (2 IU / 15u, Mon–Fri AM fasted), BAC Water 30 mL × 2 @ $9.99 (51 mL), Shipping $9.99. Total $814.97 (card $839.42). No TRT line, schedule entry or cost; one note says he uses his own TRT.
+- Page-only checkout fix (#kr-payfix): quote payment buttons show no prices, 3% fee line without amounts, Venmo link note=Consulting with "Venmo: Make private!". Shared portal-extras.js untouched.
+- share/index.html CLIENTS + krenton. cart-config.json 68,908 -> 69,357 B. Unpaid quote: no P/L or inventory.
+
 ## 2026-12-15 — /ttomlinson/: Labs tab "What's driving your thick blood" section
 
 - Request: Micah pt1400u (Dec 15, 2026 6:22 PM). Plain-English section on the Labs tab explaining why smoking (weed included) thickens Thomas's blood on top of TRT, the clot/stroke/heart risks, what helps (stop or edibles, 50 mg Mon/Thu TRT, doctor-ordered phlebotomy, water, sleep-apnea check), diet/estradiol 130.76/hs-CRP 5.28, and recheck in ~6 weeks drawn before a shot.
