@@ -219,3 +219,9 @@
 - Request: Micah approved Dec 15, 2026 6:14 PM after the 12/14 labs (total T >2160, estradiol 130.8, hematocrit 56.7; target about 1,000). TRT Cypionate 250 mg/mL 10 mL: 75 mg (30u, 0.30 mL) Mon/Wed/Fri AM -> 50 mg (20u, 0.20 mL) Mon/Thu AM.
 - Paths: ttomlinson/index.html (CMP + ALL card, protocol notes, MINE, CYC, CYCABOUT timingReference, NOTES Note 05, gkSeed dose/draw/days, GK_PROTOCOL_REV 2->3, labs script ?v=2), ttomlinson/labs-dec2026.js (one added line in the review summary), ttomlinson/sw.js (CACHE -trt1215, labs v2). Script: /workspace/ledger/scripts/ttomlinson_trt_mth_1215.py.
 - Unchanged: other compounds, invoice/prices, P/L, inventory. Supabase member_state ttomlinson/schedule is the legacy format (no compounds array), so the DS engine ignores it.
+
+## 2026-12-15 — /ttomlinson/: Labs tab "What's driving your thick blood" section
+
+- Request: Micah pt1400u (Dec 15, 2026 6:22 PM). Plain-English section on the Labs tab explaining why smoking (weed included) thickens Thomas's blood on top of TRT, the clot/stroke/heart risks, what helps (stop or edibles, 50 mg Mon/Thu TRT, doctor-ordered phlebotomy, water, sleep-apnea check), diet/estradiol 130.76/hs-CRP 5.28, and recheck in ~6 weeks drawn before a shot.
+- Paths: ttomlinson/labs-dec2026.js (new `explain` block), ttomlinson/index.html (renderLabs renders `explain` after the marker sections; scoped `.tt-explain` CSS; labs script ?v=3), ttomlinson/sw.js (CACHE -labsweed1215, labs v3). Script: /workspace/ledger/scripts/ttomlinson_labs_weed_1215.py.
+- Score unchanged (85/100). No dose, compound, price, P/L or inventory changes.

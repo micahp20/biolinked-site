@@ -1,3 +1,9 @@
+## 2026-12-15 — /ttomlinson/: Labs tab "What's driving your thick blood" section
+
+- Request: Micah pt1400u (Dec 15, 2026 6:22 PM). Plain-English section on the Labs tab explaining why smoking (weed included) thickens Thomas's blood on top of TRT, the clot/stroke/heart risks, what helps (stop or edibles, 50 mg Mon/Thu TRT, doctor-ordered phlebotomy, water, sleep-apnea check), diet/estradiol 130.76/hs-CRP 5.28, and recheck in ~6 weeks drawn before a shot.
+- Paths: ttomlinson/labs-dec2026.js (new `explain` block), ttomlinson/index.html (renderLabs renders `explain` after the marker sections; scoped `.tt-explain` CSS; labs script ?v=3), ttomlinson/sw.js (CACHE -labsweed1215, labs v3). Script: /workspace/ledger/scripts/ttomlinson_labs_weed_1215.py.
+- Score unchanged (85/100). No dose, compound, price, P/L or inventory changes.
+
 ## 2026-12-15 — /vbernal-quintana/: removed Cycle 2, Cycle 3 and Cycle 4 (Micah pt1398u)
 
 - Request: Micah pt1398u (direct ask; page normally off-limits to rollouts). Built via /workspace/ledger/scripts/vbq_delcycles_1215.py. Removed the Cycle 2 (Pinealon, Epitalon, FOXO4-DRI), Cycle 3 (PT-141, Kisspeptin-10, Oxytocin) and Cycle 4 (DSIP) protocol cards: CYC, CYCABOUT, ALL, MINE, and their inactive gkSeed entries. All three were "quoted · not ordered" with no invoice, quote or Pay now block and no cart-config entry; no payment in pl_sales or site_orders.
