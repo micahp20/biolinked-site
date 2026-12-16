@@ -1,3 +1,10 @@
+## 2026-12-16 — /vbernal-quintana/: Armodafinil quote changed to 250 mg × 100 @ $1.50 (split in half) + 150 mg × 60 @ $1.00 (whole), 260 doses (Micah pt1417u + change of plan)
+
+- Request: Micah Dec 16, 2026: update to 130 tablets split in half at $1; then change of plan: two line items, 250 mg × 100 @ $1.50 split in half (200 doses) and 150 mg × 60 @ $1.00 taken whole (60 doses). Direct ask; page normally off-limits to rollouts. Built via /workspace/ledger/scripts/vbq_armo_split_1216.py.
+- Quote now "Armodafinil · 160 Tablets": $150 + $60 + shipping $9.99 = $219.99 (card $226.59). With the Reta quote, shipping once: $429.97 (card $442.87).
+- Dose text: PRN AM only, max 5 days in a row then a 48-hour break. Compound card, CYCABOUT, MINE, gkSeed (inactive, days []) updated; new Notes & Tips card "Tip 08 — Armodafinil" explains which tablet is split and which is whole. GK_PROTOCOL_REV not bumped (not on schedule). sw cache -armo2line-1216.
+- cart-config quote id armodafinil-250-tablets -> armodafinil-160-tablets, merch 25000 -> 21000; file 69,505 -> 69,576 B. Master Dosing unchanged. Unpaid: no P/L, no inventory.
+
 ## 2026-12-16 — /krenton/: added HCG 5000 IU × 8 vials (250 IU Mon / Wed / Fri AM fasted, 12-month supply) (Micah pt1412u)
 
 - Request: Micah Dec 16, 2026: "Please add to Kyle's renton protocol and update master spreadsheet." HCG anti-aging dose 250 IU (10u) Mon / Wed / Fri, matching /wporter/, /bcox/ and other clients; 8 × HCG 5000 IU @ $25 = $200.
