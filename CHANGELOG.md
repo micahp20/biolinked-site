@@ -1,3 +1,10 @@
+## 2026-12-16 — /jlillard/: complimentary Modaxcel (modafinil) x 4 tablets ($0) added to the quote + Notes & Tips (Micah 10:38)
+
+- Line "Modaxcel (modafinil) × 4 tablets, complimentary, $0" added to the 6-Month Protocol quote (shows as FREE). Totals unchanged: $529.97 with shipping, card $545.87.
+- Notes & Tips "Note 06 — Complimentary": as needed (PRN), mornings only, start with half a tablet, max 5 days in a row then a 48-hour break, not on the same day as Vyvanse. PRN, so not on the schedule. Storage note renumbered 07.
+- sw CACHE jlillard-protocol-v5-20261216. Master Dosing unchanged. cart-config: $0 item added to jlillard email items; merch unchanged 51998; file 66,491 -> 66,590 B.
+- Also pending from #448: create-payment-intent still on v63 (pre-#448 config) at the time of this change; redeployed together.
+
 ## 2026-12-16 — /jlillard/: Glutathione to 8 vials (6-month supply), BAC 2 x 30 mL, renamed "Cycle 1 · 6-Month Protocol", $519.98 product / $529.97 with shipping (Micah pt1428u)
 
 - Request: Micah approved (Dec 16, 10:35): Glutathione 1500 mg 10 -> 8 vials @ $25 = $200 (80 doses, M/W/F AM 150 mg / 50u, about 26 weeks); BAC 3 -> 2 x 30 mL @ $9.99 = $19.98 (52 mL). Reta 60 mg x2 and MOTS-c x2 unchanged.
