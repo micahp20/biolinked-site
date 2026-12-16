@@ -1,3 +1,10 @@
+## 2026-12-15 — /krenton/: Retatrutide 2 mg (20u) Mon + Thu AM, 7 vials, 12-month supply (Micah 7:08 PM)
+
+- Request: Micah Dec 15, 2026 7:08 PM (replaces the 7:07 PM flat-Monday choice, never published): Reta 4 mg/week split as 2 mg (20u) Monday AM + 2 mg (20u) Thursday AM, no ramp, 12-month supply = 7 × Reta 30 mg @ $50 = $350.
+- Updated CMP/ALL, gkSeed (days Mon+Thu, rev 3), MINE, CYC, CYCABOUT, NOTES (schedule, mixing, supply), invoice line. Ramp text removed everywhere. GK_PROTOCOL_REV 3, sw cache v3.
+- BAC: 7×3 + 13×3 = 60 mL, covered exactly by the existing 2 × 30 mL ($19.98), unchanged.
+- New total $964.97 (card $993.92). cart-config krenton merch 80498 -> 95498, Reta qty 4 -> 7; file stays 69,357 B.
+
 ## 2026-12-15 — /krenton/: new Kyle Renton quote, Holy Trinity minus TRT (Micah pt1403u)
 
 - Request: Micah Dec 15, 2026 6:54 PM: "Build protocol from skills for Kyle Renton, Holy Trinity stack minus TRT, he has his own." Built from /mcarmack/ via /workspace/ledger/scripts/build_krenton.py.
