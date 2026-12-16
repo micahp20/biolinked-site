@@ -1,3 +1,9 @@
+## 2026-12-16 — /jlillard/: $19.99 intake fee credited on the unpaid 6-Month Protocol quote, $529.97 -> $509.98 (card $525.28) (Micah pt1445u)
+
+- Request: Micah Dec 16: "Make sure she gets a credit on here protocol please" — apply her paid $19.99 intake fee as a credit.
+- New line "Intake fee credit" -$19.99 before shipping. Total $509.98 (card $525.28). Summary updated. PAID stays $0.00 (quote unpaid), DUE 529.97 -> 509.98. Schedule and Notes unchanged.
+- cart-config: jlillard merch 51998 -> 49999, "Intake fee credit" -1999 email item; 70,909 -> 70,977 B; only jlillard changed. sw CACHE jlillard-protocol-v6-20261216.
+
 ## 2026-12-16 — /dholm/: 5-Amino-1MQ 5 mg moved to Morning, AM fasted (Micah pt1443u)
 
 - Micah: Drew's 5-Amino-1MQ 5 mg is "AM fasted". Card block set to AM, timing "Mon / Wed / Fri · AM fasted"; it now shows in the Morning section on Mon / Wed / Fri.
