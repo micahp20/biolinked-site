@@ -1,3 +1,10 @@
+## 2026-12-16 — /jlillard/: Glutathione to 8 vials (6-month supply), BAC 2 x 30 mL, renamed "Cycle 1 · 6-Month Protocol", $519.98 product / $529.97 with shipping (Micah pt1428u)
+
+- Request: Micah approved (Dec 16, 10:35): Glutathione 1500 mg 10 -> 8 vials @ $25 = $200 (80 doses, M/W/F AM 150 mg / 50u, about 26 weeks); BAC 3 -> 2 x 30 mL @ $9.99 = $19.98 (52 mL). Reta 60 mg x2 and MOTS-c x2 unchanged.
+- Totals: product $519.98 (the $519.97 in the request is 1 cent low: 200 + 100 + 200 + 19.98), with shipping $529.97, card $545.87.
+- Notes & Tips, compound cards, invoice, CYC/CYCABOUT durations updated. Schedule unchanged (same 3 compounds and days). sw CACHE jlillard-protocol-v4-20261216. Unpaid: no P/L, no inventory.
+- cart-config: label renamed, merch 57997 -> 51998; file 66,494 -> 66,491 B.
+
 ## 2026-12-16 — /jlillard/: quote changed to Retatrutide 60 mg x2 + MOTS-c x2 + Glutathione x10 only, "7½-Month Protocol", $579.97 product / $589.96 with shipping (Micah pt1424u)
 
 - Request: Micah Dec 16, 2026: Jennifer wants only Reta, glutathione and MOTS-c, stretched as far as the budget goes; add one more Reta vial. NAD+, GHK-Cu and CJC-1295 / Ipamorelin removed from cards, notes, schedule and quote.
