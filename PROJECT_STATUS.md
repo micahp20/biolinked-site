@@ -1,3 +1,10 @@
+## 2026-12-15 — /krenton/: added Tadalafil 5 mg × 260 tablets (12-month supply) (Micah pt1406u)
+
+- Request: Micah Dec 15, 2026 7:15 PM: "You forgot tadalafil! Please add it, and update the master sheet for the Holy Trinity stack." Master Cycles Holy Trinity now has a Tadalafil row (row 33).
+- Tadalafil: Master Dosing has no tadalafil row, so values come from the older Holy Trinity pages/notes: 5 mg (1 tablet) Mon–Fri oral (ngillan, jemery, jckelley); 260 tablets = 52 weeks × 5; $195 (Micah 2026-11-24 Holy Trinity note, jemery, jckelley; ngillan shows $130 @ $0.50).
+- Added to CMP/ALL, gkSeed (Mon–Fri AM, rev 4), MINE, CYC, CYCABOUT, NOTES, invoice. GK_PROTOCOL_REV 4, sw cache v4. Reta ×7, HGH ×13, BAC 2 × 30 mL, shipping unchanged; no TRT.
+- New total $1,159.97 (card $1,194.77). cart-config 69,357 -> 69,441 B.
+
 ## 2026-12-15 — /krenton/: Retatrutide 2 mg (20u) Mon + Thu AM, 7 vials, 12-month supply (Micah 7:08 PM)
 
 - Request: Micah Dec 15, 2026 7:08 PM (replaces the 7:07 PM flat-Monday choice, never published): Reta 4 mg/week split as 2 mg (20u) Monday AM + 2 mg (20u) Thursday AM, no ramp, 12-month supply = 7 × Reta 30 mg @ $50 = $350.
