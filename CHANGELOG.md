@@ -1,3 +1,10 @@
+## 2026-12-16 — /dholm/: 5-Amino-1MQ 5 mg added to the schedule (Micah pt1442u)
+
+- 500 mcg = 20u, Mon / Wed / Fri, 2 mL BAC. Master Dosing 5-Amino row says only "M/W/F" and the quote card has no AM/PM, so no time of day is set.
+- The schedule only draws Morning and Night blocks, so a compound with no AM/PM would not show. Page-only code shows it on Mon / Wed / Fri in its own "MON / WED / FRI" group with no time-of-day heading.
+- Saved/synced schedules list only previously switched-on compounds, so a one-time step switches 5-Amino-1MQ 5 mg on (key biolinked-sched-dholm-5amino5-1216). Added to CMP for new devices.
+- Protocol card and Order 6 Notes & Tips no longer say it is off the schedule. Order 6 stays an unpaid quote ($264.98); no P/L, no inventory; cart-config unchanged.
+
 ## 2026-12-16 — /dholm/: IGF-1 LR3 and L-Carnitine now show on the schedule + Notes & Tips (Micah pt1441u)
 
 - Both were already on Drew's saved schedule and protocol cards but never displayed: the page's due() returned false for as-needed (PRN) compounds. due() now shows PRN compounds every day (same as /eprice/).
