@@ -1,3 +1,8 @@
+## 2026-12-15 — /vbernal-quintana/: removed Cycle 2, Cycle 3 and Cycle 4 (Micah pt1398u)
+
+- Request: Micah pt1398u (direct ask; page normally off-limits to rollouts). Built via /workspace/ledger/scripts/vbq_delcycles_1215.py. Removed the Cycle 2 (Pinealon, Epitalon, FOXO4-DRI), Cycle 3 (PT-141, Kisspeptin-10, Oxytocin) and Cycle 4 (DSIP) protocol cards: CYC, CYCABOUT, ALL, MINE, and their inactive gkSeed entries. All three were "quoted · not ordered" with no invoice, quote or Pay now block and no cart-config entry; no payment in pl_sales or site_orders.
+- Unchanged: Cycle 1, Energy + GH Axis, Skin & Hair, HGH + Complimentary Modafinil (partly paid), Cycle 8, Armodafinil quote, all invoices/quotes, schedule (active compounds, GK_PROTOCOL_REV 1), cart-config.json (68,908 B, no edge deploy). sw.js cache -delcyc1215. Backups in /workspace/ledger/scripts/backups/*delcyc-20261215.
+
 ## 2026-12-15 — /ttomlinson/: Labs tab (hospital panel 12/14/2026, 85/100) + PhenoAge estimate
 
 - Request: Micah pt1386u (direct ask). New ttomlinson/labs-dec2026.js (window.TT_LABS), bio-age.js v4 card + renderLabs line in ttomlinson/index.html, sw.js cache -labs1215. No schedule, dose, price, P/L or inventory change.
