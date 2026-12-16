@@ -132,6 +132,27 @@
         wbc:        { v: 6.81, u: 'K/uL',  src: '12/14/2026' }
       }
     },
+    explain: {
+      t: "What's driving your thick blood",
+      h: [
+        ['Why smoking makes it worse',
+         '<p>Thomas, smoking anything, weed included, puts carbon monoxide into your blood. Carbon monoxide takes the place of oxygen, so your blood carries less of it. Your body answers by making more red blood cells.</p>' +
+         '<p>Testosterone already tells your body to make more red blood cells. Smoking stacks on top of that. That is a big reason your hematocrit is 56.7% and your hemoglobin is 19.3 g/dL, both well above the normal range.</p>'],
+        ['Why thick blood is dangerous',
+         '<p>Thick blood moves slower and clots more easily. That raises your risk of:</p>' +
+         '<ul><li>Blood clots in the legs (DVT)</li><li>A clot that travels to the lungs (pulmonary embolism)</li><li>Stroke and heart attack</li><li>High blood pressure and extra strain on your heart</li></ul>' +
+         '<p>The risk is highest when TRT and smoking are combined. This is the part to take seriously.</p>'],
+        ['What helps',
+         '<ul><li><strong>Stop smoking, or switch to edibles.</strong> No smoke means no carbon monoxide.</li><li><strong>Your lower TRT dose:</strong> 50 mg (20 units) on Mondays and Thursdays.</li><li><strong>A blood draw ordered by a doctor</strong> (called therapeutic phlebotomy) to bring the red cells down.</li><li><strong>Drink plenty of water</strong> every day. Being low on water makes blood thicker.</li><li><strong>Get checked for sleep apnea.</strong> Pauses in breathing at night can push red cells up too.</li></ul>'],
+        ['Your diet matters too',
+         '<p>Extra body fat and a poor diet turn more of your testosterone into estradiol. Yours is 130.76 pg/mL, about double the top of the range. They also drive inflammation, and your hs-CRP is 5.28 mg/L, a little over the limit.</p>' +
+         '<p>Eating cleaner, cutting back on processed food and alcohol, and losing fat all help bring both numbers down.</p>'],
+        ['Next steps',
+         '<p>Please see a doctor about your hematocrit soon.</p>' +
+         '<p>In about 6 weeks, recheck your CBC (blood count), testosterone, estradiol and CRP. Have the blood drawn right before a shot, so the numbers compare fairly.</p>'],
+      ],
+      f: 'Informational only, not a diagnosis. Talk with a doctor before changing anything.'
+    },
     domains: domains,
     bannerattr: '',
     banner: 'Custom wellness score, not a validated diagnosis. A marker scores 4 when it is optimal: it meets a cutoff printed on this report or a functional window inside the reference range for a 44-year-old man. It scores 3 when it is inside the reference range but sits at an edge of it or short of optimal. It scores 1 when it is outside the reference range. ' +
