@@ -209,3 +209,8 @@
 - Paths: `erica/index.html`, `erica/sw.js` (`-reta10u1203`). Custom 10 mL dilution kept; 10u = 0.6 mg. Invoice untouched. Rev 1→2.
 - Checks: node --check; live 1280/390 after merge, fresh and old saved schedule.
 
+## 2026-12-15 — /ttomlinson/: TRT lowered to 50 mg (20u) Mon / Thu
+
+- Request: Micah approved Dec 15, 2026 6:14 PM after the 12/14 labs (total T >2160, estradiol 130.8, hematocrit 56.7; target about 1,000). TRT Cypionate 250 mg/mL 10 mL: 75 mg (30u, 0.30 mL) Mon/Wed/Fri AM -> 50 mg (20u, 0.20 mL) Mon/Thu AM.
+- Paths: ttomlinson/index.html (CMP + ALL card, protocol notes, MINE, CYC, CYCABOUT timingReference, NOTES Note 05, gkSeed dose/draw/days, GK_PROTOCOL_REV 2->3, labs script ?v=2), ttomlinson/labs-dec2026.js (one added line in the review summary), ttomlinson/sw.js (CACHE -trt1215, labs v2). Script: /workspace/ledger/scripts/ttomlinson_trt_mth_1215.py.
+- Unchanged: other compounds, invoice/prices, P/L, inventory. Supabase member_state ttomlinson/schedule is the legacy format (no compounds array), so the DS engine ignores it.
