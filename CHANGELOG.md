@@ -1,3 +1,9 @@
+## 2026-12-16 — /dholm/: 5-Amino-1MQ 5 mg moved to Morning, AM fasted (Micah pt1443u)
+
+- Micah: Drew's 5-Amino-1MQ 5 mg is "AM fasted". Card block set to AM, timing "Mon / Wed / Fri · AM fasted"; it now shows in the Morning section on Mon / Wed / Fri.
+- Removed the page-only "MON / WED / FRI" group code from #455 (nothing else used it). The existing timing-label code now also labels this card.
+- Protocol card and Order 6 Notes & Tips say AM fasted. Master Dosing, Order 6 quote, prices and cart-config unchanged.
+
 ## 2026-12-16 — /dholm/: 5-Amino-1MQ 5 mg added to the schedule (Micah pt1442u)
 
 - 500 mcg = 20u, Mon / Wed / Fri, 2 mL BAC. Master Dosing 5-Amino row says only "M/W/F" and the quote card has no AM/PM, so no time of day is set.
