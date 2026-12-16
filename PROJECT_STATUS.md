@@ -1,3 +1,10 @@
+## 2026-12-16 — /krenton/: added HCG 5000 IU × 8 vials (250 IU Mon / Wed / Fri AM fasted, 12-month supply) (Micah pt1412u)
+
+- Request: Micah Dec 16, 2026: "Please add to Kyle's renton protocol and update master spreadsheet." HCG anti-aging dose 250 IU (10u) Mon / Wed / Fri, matching /wporter/, /bcox/ and other clients; 8 × HCG 5000 IU @ $25 = $200.
+- Added to CMP/ALL (format from /wporter/ HCG entry), gkSeed (Mon/Wed/Fri AM, rev 5), MINE, CYC, CYCABOUT, NOTES (schedule, mixing, supply), invoice.
+- BAC: 7×3 mL Reta + 13×3 mL HGH + 8×2 mL HCG = 76 mL, so BAC 30 mL 2 → 3 vials ($29.97). Shipping unchanged.
+- New total $1,369.96 (card $1,411.06). cart-config krenton merch 114998 -> 135997; file 69,441 -> 69,505 B. GK_PROTOCOL_REV 5, sw cache v5. Page-only kr-payfix and shared portal-extras.js unchanged. Unpaid quote; no P/L or inventory.
+
 ## 2026-12-15 — /krenton/: added Tadalafil 5 mg × 260 tablets (12-month supply) (Micah pt1406u)
 
 - Request: Micah Dec 15, 2026 7:15 PM: "You forgot tadalafil! Please add it, and update the master sheet for the Holy Trinity stack." Master Cycles Holy Trinity now has a Tadalafil row (row 33).
