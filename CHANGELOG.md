@@ -1,3 +1,10 @@
+## 2026-12-16 — New /kyleemiller/: Kylee Miller, 6 saved-cycle quotes, Cycle 1 Fat Loss first (Micah pt1434u)
+
+- New client page /kyleemiller/ built from Jennifer Lillard's 7-saved-cycle layout (526770b7b). /kmiller/ is Ken Miller, so the slug is kyleemiller. No contact details on the page; no bloodwork (Labs shows the empty state).
+- Cycles from Master Cycles, doses/days/recon/prices from Master Dosing: Cycle 1 Fat Loss (Retatrutide 30 mg x1, Monday AM step-up 0.5 -> 4 mg; Tesamorelin 20 mg x2; MOTS-c 40 mg x1; NAD+ x2) $344.96; Cycle 2 Cognitive (Semax, Selank, Adamax, all PRN AM) $129.98; Cycle 3 Longevity $289.97; Cycle 4 Sexual Health (Kisspeptin, Oxytocin, PT-141; no testosterone, male only) $119.97; Cycle 5 Muscle Building $429.97; Cycle 6 Sleep & Stress $184.97. All totals include BAC and $9.99 shipping. All quotes unpaid: no P/L, no inventory.
+- Schedule shows Cycle 1 only (Retatrutide Mon AM; Tesamorelin Mon-Fri PM; MOTS-c and NAD+ Mon/Wed/Fri AM). Recovery & Healing omitted (not an intake goal). Modafinil/armodafinil not included.
+- share/index.html CLIENTS entry added. cart-config.json 66,590 -> 69,695 B (kyleemiller added only).
+
 ## 2026-12-16 — /jlillard/: complimentary Modaxcel (modafinil) x 4 tablets ($0) added to the quote + Notes & Tips (Micah 10:38)
 
 - Line "Modaxcel (modafinil) × 4 tablets, complimentary, $0" added to the 6-Month Protocol quote (shows as FREE). Totals unchanged: $529.97 with shipping, card $545.87.
