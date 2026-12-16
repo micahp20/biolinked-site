@@ -1,3 +1,9 @@
+## 2026-12-16 — /dholm/: Order 6 quote, shipping removed for hand delivery, $264.98 (card $272.93) (Micah pt1438u)
+
+- Removed "Shipping · 2-Day UPS" $9.99; added "Hand delivery · $0" line. Total 274.97 -> 264.98; card 272.93. Notes & Tips quote entry updated. Schedule, compounds and paid orders unchanged; unpaid, no P/L or inventory. sw CACHE +hand1216.
+- cart-config dholm: ship true -> false, merch 26498.
+- Quote Pay now still asks for a shipping address: shared checkout (portal-extras.js) always requires it and the server rejects pickup, so skipping it would need a shared-code change.
+
 ## 2026-12-16 — /dholm/: Order 6 unpaid quote, 5-Amino-1MQ 5 mg x2 + KLOW x3 + PT-141 x1, $274.97 (card $283.22) (Micah pt1436u/pt1437u)
 
 - Lines: 5-Amino-1MQ 5 mg x2 @ $25 = $50 (Micah price; 2 mL BAC, 500 mcg = 20u, Mon / Wed / Fri; Master 5-Amino row has no AM/PM); KLOW 80 mg x3 @ $60 = $180 (3 mL, 4 mg = 15u, Mon-Fri); PT-141 10 mg x1 @ $25 (2 mL, 500 mcg = 10u, PRN 30-60 min before); BAC Water 10 mL x2 @ $4.99 = $9.98 (15 mL needed); Shipping 2-Day UPS $9.99.
