@@ -1,3 +1,8 @@
+## 2026-12-16 — /dholm/: Order 6 unpaid quote, 5-Amino-1MQ 5 mg x2 + KLOW x3 + PT-141 x1, $274.97 (card $283.22) (Micah pt1436u/pt1437u)
+
+- Lines: 5-Amino-1MQ 5 mg x2 @ $25 = $50 (Micah price; 2 mL BAC, 500 mcg = 20u, Mon / Wed / Fri; Master 5-Amino row has no AM/PM); KLOW 80 mg x3 @ $60 = $180 (3 mL, 4 mg = 15u, Mon-Fri); PT-141 10 mg x1 @ $25 (2 mL, 500 mcg = 10u, PRN 30-60 min before); BAC Water 10 mL x2 @ $4.99 = $9.98 (15 mL needed); Shipping 2-Day UPS $9.99.
+- Unpaid quote: schedule, gkSeed, existing compounds and paid orders unchanged; no P/L or inventory. Added a 5-Amino-1MQ 5 mg protocol card (Quote tag, appended at end of ALL) and a Notes & Tips quote entry. DUE 0 -> 274.97. sw CACHE +q6-1216.
+- cart-config: dholm added (merch 26498, ship). create-payment-intent redeployed with full cart-config.
 ## 2026-12-16 — New /kyleemiller/: Kylee Miller, 6 saved-cycle quotes, Cycle 1 Fat Loss first (Micah pt1434u)
 
 - New client page /kyleemiller/ built from Jennifer Lillard's 7-saved-cycle layout (526770b7b). /kmiller/ is Ken Miller, so the slug is kyleemiller. No contact details on the page; no bloodwork (Labs shows the empty state).
