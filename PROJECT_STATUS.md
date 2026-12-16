@@ -1,3 +1,10 @@
+## 2026-12-16 — New /nbrown/: Natalie Brown, one unpaid Fat Loss saved-cycle quote (Micah pt1439u/pt1440u)
+
+- New client page /nbrown/ built from /kyleemiller/ with only Cycle 1 · Fat Loss kept. No intake on file (Micah: "I don't have an intake"), so no stats or goals; wording is a neutral "Goal: fat loss". /jbrown/ (Jesse Brown) untouched.
+- Saved Fat Loss cycle: Retatrutide 30 mg x1 $50 (Monday AM step-up 0.5 mg wk 1–2 -> 4 mg from wk 6), Tesamorelin 20 mg x2 $120 (Mon–Fri PM fasted), MOTS-c 40 mg x1 $50 (M/W/F AM), NAD+ 1000 mg x2 $100 (M/W/F AM), BAC 10 mL x3 $14.97, Shipping · 2-Day UPS $9.99. Total $344.96, card $355.31. No out-of-stock items in this cycle. Master Dosing has no women's/men's split for these compounds.
+- Notes suggest baseline labs and telling the clinician about any medications before starting. Unpaid: no P/L, no inventory.
+- share/index.html CLIENTS entry added. cart-config.json adds nbrown only.
+
 ## 2026-12-16 — /dholm/: Order 6 quote, shipping removed for hand delivery, $264.98 (card $272.93) (Micah pt1438u)
 
 - Removed "Shipping · 2-Day UPS" $9.99; added "Hand delivery · $0" line. Total 274.97 -> 264.98; card 272.93. Notes & Tips quote entry updated. Schedule, compounds and paid orders unchanged; unpaid, no P/L or inventory. sw CACHE +hand1216.
