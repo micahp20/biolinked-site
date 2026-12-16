@@ -1,3 +1,7 @@
+## 2026-12-16 — /vbernal-quintana/: Armodafinil protocol text spelled out on Notes & Tips and compound card (Micah)
+
+- Micah confirmed the text must say plainly: "Split each 250 mg tablet in half: 100 tablets = 200 doses. Take each 150 mg tablet whole: 60 tablets = 60 doses. 200 + 60 = 260 days total." Added to Notes & Tips Tip 08, the ALL compound card and CYCABOUT. Built via /workspace/ledger/scripts/vbq_armo_text_1216.py. Text only: quote, prices ($219.99 / card $226.59), cart-config and edge function unchanged. sw cache -armotext1216.
+
 ## 2026-12-16 — /vbernal-quintana/: Armodafinil quote changed to 250 mg × 100 @ $1.50 (split in half) + 150 mg × 60 @ $1.00 (whole), 260 doses (Micah pt1417u + change of plan)
 
 - Request: Micah Dec 16, 2026: update to 130 tablets split in half at $1; then change of plan: two line items, 250 mg × 100 @ $1.50 split in half (200 doses) and 150 mg × 60 @ $1.00 taken whole (60 doses). Direct ask; page normally off-limits to rollouts. Built via /workspace/ledger/scripts/vbq_armo_split_1216.py.
