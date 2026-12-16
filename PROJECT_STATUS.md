@@ -1,3 +1,10 @@
+## 2026-12-15 — /krenton/: new Kyle Renton quote, Holy Trinity minus TRT (Micah pt1403u)
+
+- Request: Micah Dec 15, 2026 6:54 PM: "Build protocol from skills for Kyle Renton, Holy Trinity stack minus TRT, he has his own." Built from /mcarmack/ via /workspace/ledger/scripts/build_krenton.py.
+- Cycle 1 · Holy Trinity: Retatrutide 30 mg × 4 @ $50 (Monday AM, Master Dosing ramp from 0.5 mg / 5u), HGH 40 IU × 13 @ $45 (2 IU / 15u, Mon–Fri AM fasted), BAC Water 30 mL × 2 @ $9.99 (51 mL), Shipping $9.99. Total $814.97 (card $839.42). No TRT line, schedule entry or cost; one note says he uses his own TRT.
+- Page-only checkout fix (#kr-payfix): quote payment buttons show no prices, 3% fee line without amounts, Venmo link note=Consulting with "Venmo: Make private!". Shared portal-extras.js untouched.
+- share/index.html CLIENTS + krenton. cart-config.json 68,908 -> 69,357 B. Unpaid quote: no P/L or inventory.
+
 ## 2026-12-15 — /vbernal-quintana/: removed Cycle 2, Cycle 3 and Cycle 4 (Micah pt1398u)
 
 - Request: Micah pt1398u (direct ask; page normally off-limits to rollouts). Built via /workspace/ledger/scripts/vbq_delcycles_1215.py. Removed the Cycle 2 (Pinealon, Epitalon, FOXO4-DRI), Cycle 3 (PT-141, Kisspeptin-10, Oxytocin) and Cycle 4 (DSIP) protocol cards: CYC, CYCABOUT, ALL, MINE, and their inactive gkSeed entries. All three were "quoted · not ordered" with no invoice, quote or Pay now block and no cart-config entry; no payment in pl_sales or site_orders.
