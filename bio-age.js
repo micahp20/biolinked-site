@@ -11,13 +11,14 @@
    is filled with a conservative, older-leaning default and the card is badged
    "Estimated biological age". Age missing or 3+ markers missing still shows "Needs X".
    A page that sets its own cfg.estimate scenarios keeps that opt-in estimate.
-   Healthy-baseline calibration (Micah 2026-12-17): raw Levine PhenoAge was fitted on
-   1988-1994 NHANES general-population data, so average healthy labs read ~8-12 years
-   younger than real age. The displayed BioLinked Biological Age is re-centered:
-     bioAge = age + (phenoAge(client, age) - phenoAge(healthyRef, age))
-   where healthyRef is META[k].ref, so labs at every healthy reference target equal the
-   real age, and only markers beating those targets score younger. phenoAge() itself is
-   the unchanged published formula. */
+   Average Adult calibration (Micah 2026-12-17, after PR #469): raw Levine PhenoAge was
+   fitted on 1988-1994 NHANES general-population data, so average adult labs read years
+   younger than real age; the earlier healthy-optimal baseline (META[k].ref) added
+   ~11-12 years and penalized good labs. The displayed BioLinked Biological Age is:
+     bioAge = age + (phenoAge(client, age) - phenoAge(AVG_ADULT_VEC, age))
+   so typical adult labs equal the real age and strong bloodwork scores younger.
+   Per-marker contributions are measured against AVG_ADULT_VEC too. META[k].ref stays
+   only as the displayed optimal target. phenoAge() itself is the unchanged formula. */
 (function () {
   var KEYS = ['albumin', 'creatinine', 'glucose', 'crp', 'lymph', 'mcv', 'rdw', 'alp', 'wbc'];
   var META = {
@@ -56,9 +57,9 @@
     if (!(cfg && typeof cfg.age === 'number' && cfg.age > 0)) miss.push('age');
     return miss;
   }
-  /* Healthy optimal reference targets (META[k].ref): the baseline the displayed age is centered on. */
-  var REF_VEC = {};
-  KEYS.forEach(function (k) { REF_VEC[k] = META[k].ref; });
+  /* Average Adult baseline: the baseline the displayed age and the per-marker years are centered on. */
+  var AVG_ADULT_VEC = { albumin: 4.1, creatinine: 0.9, glucose: 98, crp: 2.0, lymph: 29, mcv: 90, rdw: 13.4, alp: 75, wbc: 7.0 };
+  var REF_VEC = AVG_ADULT_VEC;
   /* Re-centered BioLinked Biological Age from a raw Levine PhenoAge. */
   function recenter(raw, age) { return age + (raw - phenoAge(REF_VEC, age)); }
   /* Conservative, older-leaning defaults (never flattering): lower albumin/lymphocytes and
@@ -90,7 +91,7 @@
     var pa = phenoAge(x, cfg.age);
     var contrib = KEYS.map(function (k) {
       var y = {}; KEYS.forEach(function (j) { y[j] = x[j]; });
-      y[k] = META[k].ref;
+      y[k] = AVG_ADULT_VEC[k];
       return { k: k, d: pa - phenoAge(y, cfg.age), imputed: imp.indexOf(k) >= 0 };
     }).sort(function (a, b) { return Math.abs(b.d) - Math.abs(a.d); });
     var ba = recenter(pa, cfg.age);
@@ -106,7 +107,7 @@
     var pa = phenoAge(x, cfg.age);
     var contrib = KEYS.map(function (k) {
       var y = {}; KEYS.forEach(function (j) { y[j] = x[j]; });
-      y[k] = META[k].ref;
+      y[k] = AVG_ADULT_VEC[k];
       return { k: k, d: pa - phenoAge(y, cfg.age) };
     }).sort(function (a, b) { return Math.abs(b.d) - Math.abs(a.d); });
     var ba = recenter(pa, cfg.age);
@@ -141,16 +142,16 @@
       '<div class="n" style="font-size:34px">Estimated ~' + Math.round(mid) + '<small>years</small></div>' +
       '<div class="bdiff' + (younger ? '' : ' older') + '">' + (scs.length > 1 ? 'Range ' + Math.round(lo) + '–' + Math.round(hi) + ' · ' + f1(ad) + ' years ' : 'about ' + Math.round(ad) + ' years ') + (younger ? 'younger' : 'older') + ' than real age ' + Math.round(age) + '</div>' +
       '<div class="c"><b>This is an estimate, not her exact biological age.</b> ' + r.missing.join(' and ') + ' ' + (r.missing.length > 1 ? 'were' : 'was') + ' not tested on this panel, so ' + (r.missing.length > 1 ? 'they were ' : 'it was ') + (scs.length > 1 ? 'assumed at ' + (es.conservative ? 'conservative' : 'typical') + ' values. Assumptions swept: ' + scen : 'assumed at a conservative value: ' + scen) + '. ' +
-      'A retest with hs-CRP and a CBC with differential gives the exact number, and this card switches to it automatically. Uses the Levine (2018) PhenoAge biomarker weights, re-centered to healthy optimal reference targets (rather than 1990s general-population averages), so typical healthy labs match your chronological age and only markers beating optimal targets score younger. Not a diagnosis.</div>' +
+      'A retest with hs-CRP and a CBC with differential gives the exact number, and this card switches to it automatically. Uses the Levine (2018) PhenoAge biomarker weights, calibrated to an average adult baseline so typical adult labs equal your chronological age and strong bloodwork scores younger. Not a diagnosis.</div>' +
       (r.have.length ? '<div class="c">Her real results used: ' + r.have.join(', ') + '. Real age ' + f1(age) + '.</div>' : '') +
       '</div>');
     /* contribution breakdown: only markers actually on her report, computed at the middle assumption */
     var x = fullX(cfg, scs[ci]), base = phenoAge(x, age);
     var real = KEYS.filter(function (k) { var m = cfg.m && cfg.m[k]; return m && typeof m.v === 'number' && m.v > 0; });
-    var contrib = real.map(function (k) { var y = {}; KEYS.forEach(function (j) { y[j] = x[j]; }); y[k] = META[k].ref; return { k: k, d: base - phenoAge(y, age) }; })
+    var contrib = real.map(function (k) { var y = {}; KEYS.forEach(function (j) { y[j] = x[j]; }); y[k] = AVG_ADULT_VEC[k]; return { k: k, d: base - phenoAge(y, age) }; })
       .sort(function (a, b) { return Math.abs(b.d) - Math.abs(a.d); });
     var max = 0; contrib.forEach(function (c) { if (Math.abs(c.d) > max) max = Math.abs(c.d); });
-    o.push('<div class="seclbl">What moves it<span class="cnt">her results only · years vs reference</span></div><div class="list bage-list">');
+    o.push('<div class="seclbl">What moves it<span class="cnt">her results only · years vs average adult</span></div><div class="list bage-list">');
     contrib.forEach(function (c) {
       var mt = META[c.k], m = cfg.m[c.k], id = 'bage-' + c.k;
       var d = Math.round(c.d * 10) / 10, zero = d === 0;
@@ -161,16 +162,17 @@
       var val = bnd(m) + m.v + ' ' + (m.u || mt.u);
       o.push('<div class="lrow" onclick="tt(\'' + id + '\')"><div class="lt"><span class="qm">?</span>' +
         '<span class="ln">' + mt.n + '</span><span class="lv ' + cls + '">' + sign + '<em> yrs</em></span></div>' +
-        '<div class="lmeta"><span class="lref">' + val + ' · reference ' + mt.ref + ' ' + mt.u + '</span>' +
+        '<div class="lmeta"><span class="lref">' + val + ' · avg adult ' + AVG_ADULT_VEC[mtk(mt)] + ' ' + mt.u + ' · optimal ' + mt.ref + ' ' + mt.u + '</span>' +
         '<span class="pill ' + cls + '">' + (zero ? 'Neutral' : d > 0 ? 'Adds' : 'Subtracts') + '</span></div>' + bar +
         '<div class="ltip" id="' + id + '"><strong>' + mt.n + '.</strong> ' + mt.why +
-        ' Your ' + val + (m.src ? ' (' + m.src + ')' : '') + ' versus a reference of ' + mt.ref + ' ' + mt.u + ' ' +
+        ' Your ' + val + (m.src ? ' (' + m.src + ')' : '') + ' versus the average adult value of ' + AVG_ADULT_VEC[c.k] + ' ' + mt.u + ' ' +
         (zero ? 'makes no difference.' : (d > 0 ? 'adds ' : 'takes off ') + Math.abs(d).toFixed(1) + ' years.') +
-        ' Computed on the estimated card by re-running the formula with only this marker set to the reference value, holding the assumed CRP and lymphocyte values at the assumption used for this estimate. The reference is a typical healthy mid-range value, not a target or a treatment goal.</div></div>');
+        ' Computed on the estimated card by re-running the formula with only this marker set to the average adult value, holding the assumed CRP and lymphocyte values at the assumption used for this estimate. The optimal target is shown for comparison.</div></div>');
     });
     o.push('</div>');
     return o.join('');
   }
+  function mtk(mt) { for (var i = 0; i < KEYS.length; i++) if (META[KEYS[i]] === mt) return KEYS[i]; }
   function joinNames(a) { return a.length > 1 ? a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1] : a[0]; }
   function renderEstimated(cfg, r, o) {
     var younger = r.diff < 0, ad = Math.abs(r.diff);
@@ -183,11 +185,13 @@
       '<div><span class="best-pill">Estimated · missing ' + names.join(' and ') + ' (conservative default used)</span></div>' +
       '<div class="c">' + (cfg.draw ? cfg.draw + '. ' : '') +
       joinNames(names) + ' ' + (many ? 'were' : 'was') + ' not tested on this panel, so ' + (many ? 'conservative defaults were' : 'a conservative default was') +
-      ' used instead (' + defs + '). ' + (many ? 'These defaults lean' : 'This default leans') + ' toward an older result rather than a flattering one, so the real number is likely the same or younger. ' +
+      ' used instead (' + defs + '). ' + (r.imputed.every(function (k) { return DEFAULTS[k] === AVG_ADULT_VEC[k]; })
+        ? (many ? 'These defaults match the average adult baseline, so they neither add nor subtract years. ' : 'This default matches the average adult baseline, so it neither adds nor subtracts years. ')
+        : (many ? 'These defaults lean' : 'This default leans') + ' toward an older result rather than a flattering one, so the real number is likely the same or younger. ') +
       'Adding ' + joinNames(names) + ' to a future panel will sharpen this estimate. ' +
-      'Uses the Levine (2018) PhenoAge biomarker weights, re-centered to healthy optimal reference targets (rather than 1990s general-population averages), so typical healthy labs match your chronological age and only markers beating optimal targets score younger. Not a diagnosis.</div></div>');
+      'Uses the Levine (2018) PhenoAge biomarker weights, calibrated to an average adult baseline so typical adult labs equal your chronological age and strong bloodwork scores younger. Not a diagnosis.</div></div>');
     var max = 0; r.contrib.forEach(function (c) { if (Math.abs(c.d) > max) max = Math.abs(c.d); });
-    o.push('<div class="seclbl">What moves it<span class="cnt">years vs reference</span></div><div class="list bage-list">');
+    o.push('<div class="seclbl">What moves it<span class="cnt">years vs average adult</span></div><div class="list bage-list">');
     r.contrib.forEach(function (c) {
       var mt = META[c.k], m = r.mm[c.k], id = 'bage-' + c.k;
       var d = Math.round(c.d * 10) / 10, zero = d === 0;
@@ -199,24 +203,24 @@
       var val = bnd(m) + m.v + ' ' + (m.u || mt.u);
       var shown = c.imputed ? 'Not tested · conservative default used (' + dv(c.k) + ' ' + mt.u + ')' : val;
       var tipTail = c.imputed
-        ? ' ' + nm(c.k) + ' was not tested on this panel, so a conservative default of ' + dv(c.k) + ' ' + mt.u + ' was used, which leans toward an older result. Versus a reference of ' + mt.ref + ' ' + mt.u + ', that default ' +
+        ? ' ' + nm(c.k) + ' was not tested on this panel, so a conservative default of ' + dv(c.k) + ' ' + mt.u + ' was used' + (DEFAULTS[c.k] === AVG_ADULT_VEC[c.k] ? ', the same as the average adult value' : ', which leans toward an older result') + '. Versus the average adult value of ' + AVG_ADULT_VEC[c.k] + ' ' + mt.u + ', that default ' +
           (zero ? 'makes no difference.' : (d > 0 ? 'adds ' : 'takes off ') + Math.abs(d).toFixed(1) + ' years.') +
           ' A real ' + nm(c.k) + ' result will replace this default and sharpen the estimate.'
-        : ' Your ' + val + (m.src ? ' (' + m.src + ')' : '') + ' versus a reference of ' + mt.ref + ' ' + mt.u + ' ' +
+        : ' Your ' + val + (m.src ? ' (' + m.src + ')' : '') + ' versus the average adult value of ' + AVG_ADULT_VEC[c.k] + ' ' + mt.u + ' ' +
           (zero ? 'makes no difference.' : (d > 0 ? 'adds ' : 'takes off ') + Math.abs(d).toFixed(1) + ' years.');
       o.push('<div class="lrow" onclick="tt(\'' + id + '\')"><div class="lt"><span class="qm">?</span>' +
         '<span class="ln">' + mt.n + '</span><span class="lv ' + cls + '">' + sign + '<em> yrs</em></span></div>' +
-        '<div class="lmeta"><span class="lref">' + shown + ' · reference ' + mt.ref + ' ' + mt.u + '</span>' +
+        '<div class="lmeta"><span class="lref">' + shown + ' · avg adult ' + AVG_ADULT_VEC[mtk(mt)] + ' ' + mt.u + ' · optimal ' + mt.ref + ' ' + mt.u + '</span>' +
         '<span class="pill ' + (c.imputed ? 'est' : cls) + '">' + (c.imputed ? 'Default' : zero ? 'Neutral' : d > 0 ? 'Adds' : 'Subtracts') + '</span></div>' + bar +
         '<div class="ltip" id="' + id + '"><strong>' + mt.n + '.</strong> ' + mt.why + tipTail +
-        ' Computed by re-running the formula with only this marker set to the reference value. The reference is a typical healthy mid-range value, not a target or a treatment goal.</div></div>');
+        ' Computed by re-running the formula with only this marker set to the average adult value. The optimal target is shown for comparison.</div></div>');
     });
     o.push('</div>');
     return o.join('');
   }
   function renderCard(cfg) {
     var r = compute(cfg), o = [css()];
-    var foot = 'Uses the Levine (2018) PhenoAge biomarker weights, re-centered to healthy optimal reference targets (rather than 1990s general-population averages), so typical healthy labs match your chronological age and only markers beating optimal targets score younger. Not a diagnosis.';
+    var foot = 'Uses the Levine (2018) PhenoAge biomarker weights, calibrated to an average adult baseline so typical adult labs equal your chronological age and strong bloodwork scores younger. Not a diagnosis.';
     /* Estimate mode (opt-in via cfg.estimate): some inputs were not tested. Show a clearly labeled
        estimate by re-running the published formula across assumed typical values for the missing inputs.
        Only used when inputs are missing; once they are on the report the exact card above/below is shown. */
@@ -241,7 +245,7 @@
       '<div class="c">' + (cfg.draw ? cfg.draw + '. ' : '') +
       (flags.length ? flags.join('. ') + '. ' : '') + foot + '</div></div>');
     var max = 0; r.contrib.forEach(function (c) { if (Math.abs(c.d) > max) max = Math.abs(c.d); });
-    o.push('<div class="seclbl">What moves it<span class="cnt">years vs reference</span></div><div class="list bage-list">');
+    o.push('<div class="seclbl">What moves it<span class="cnt">years vs average adult</span></div><div class="list bage-list">');
     r.contrib.forEach(function (c) {
       var mt = META[c.k], m = cfg.m[c.k], id = 'bage-' + c.k;
       var d = Math.round(c.d * 10) / 10, zero = d === 0;
@@ -253,12 +257,12 @@
       var val = bnd(m) + m.v + ' ' + (m.u || mt.u);
       o.push('<div class="lrow" onclick="tt(\'' + id + '\')"><div class="lt"><span class="qm">?</span>' +
         '<span class="ln">' + mt.n + '</span><span class="lv ' + cls + '">' + sign + '<em> yrs</em></span></div>' +
-        '<div class="lmeta"><span class="lref">' + val + ' · reference ' + mt.ref + ' ' + mt.u + '</span>' +
+        '<div class="lmeta"><span class="lref">' + val + ' · avg adult ' + AVG_ADULT_VEC[mtk(mt)] + ' ' + mt.u + ' · optimal ' + mt.ref + ' ' + mt.u + '</span>' +
         '<span class="pill ' + cls + '">' + (zero ? 'Neutral' : d > 0 ? 'Adds' : 'Subtracts') + '</span></div>' + bar +
         '<div class="ltip" id="' + id + '"><strong>' + mt.n + '.</strong> ' + mt.why +
-        ' Your ' + val + (m.src ? ' (' + m.src + ')' : '') + ' versus a reference of ' + mt.ref + ' ' + mt.u + ' ' +
+        ' Your ' + val + (m.src ? ' (' + m.src + ')' : '') + ' versus the average adult value of ' + AVG_ADULT_VEC[c.k] + ' ' + mt.u + ' ' +
         (zero ? 'makes no difference.' : (d > 0 ? 'adds ' : 'takes off ') + Math.abs(d).toFixed(1) + ' years.') +
-        ' Computed by re-running the formula with only this marker set to the reference value. The reference is a typical healthy mid-range value, not a target or a treatment goal.</div></div>');
+        ' Computed by re-running the formula with only this marker set to the average adult value. The optimal target is shown for comparison.</div></div>');
     });
     o.push('</div>');
     return o.join('');
@@ -286,26 +290,40 @@
       e2.ok === true && e2.estimated === true && e2.imputed.length === 2 &&
       none.ok === false && three.ok === false;
   }
-  /* Healthy-baseline self-test: all markers at their healthy reference target -> bioAge === age. */
+  /* Average Adult self-test: all markers at the average adult baseline -> bioAge === age. */
   function selfTestCentered() {
     return [32, 54].every(function (age) {
-      var m = {}; KEYS.forEach(function (k) { m[k] = { v: META[k].ref }; });
+      var m = {}; KEYS.forEach(function (k) { m[k] = { v: AVG_ADULT_VEC[k] }; });
       var r = compute({ age: age, m: m });
       return r.ok === true && !r.estimated && Math.abs(r.bioAge - age) < 0.001 && Math.abs(r.delta) < 0.001;
     });
   }
-  /* Re-centered Estimated self-test: missing CRP -> ok + estimated, and older than the same panel with CRP 0.5. */
+  /* Average Adult Estimated self-test: missing CRP -> ok + estimated, CRP default neutral vs baseline, older than CRP 0.5. */
   function selfTestCenteredEstimated() {
     var m = { albumin: { v: 4.6 }, creatinine: { v: 0.91 }, glucose: { v: 89 }, lymph: { v: 25 }, mcv: { v: 89 }, rdw: { v: 12.6 }, alp: { v: 70 }, wbc: { v: 6.1 } };
     var e = compute({ age: 54, m: m });
     var full = {}; KEYS.forEach(function (k) { full[k] = m[k]; }); full.crp = { v: 0.5 };
     var opt = compute({ age: 54, m: full });
+    var crpC = e.contrib.filter(function (c) { return c.k === 'crp'; })[0];
     return e.ok === true && e.estimated === true && opt.ok === true && !opt.estimated && e.bioAge > opt.bioAge &&
+      crpC && Math.abs(crpC.d) < 1e-9 &&
       Math.abs((e.bioAge - e.rawPheno) - (opt.bioAge - opt.rawPheno)) < 1e-9;
   }
+  /* Micah's 11/02/2026 panel: good markers must score younger (negative years) vs average adult,
+     and the per-marker years must add up closely to delta. */
+  function selfTestMicahContrib() {
+    var v = { albumin: 4.5, creatinine: 0.97, glucose: 80, crp: 1.2, lymph: 26.3, mcv: 99.8, rdw: 13.1, alp: 30, wbc: 5.0 };
+    var m = {}; KEYS.forEach(function (k) { m[k] = { v: v[k] }; });
+    var r = compute({ age: 45.45, m: m });
+    var c = {}; r.contrib.forEach(function (q) { c[q.k] = q.d; });
+    var sum = r.contrib.reduce(function (a, q) { return a + q.d; }, 0);
+    return r.ok === true && c.albumin < 0 && c.glucose < 0 && c.wbc < 0 && c.crp < 0 && c.alp < 0 &&
+      Math.abs(sum - r.delta) < 1.0;
+  }
   if (!selfTest()) throw new Error('BioAge self-test failed');
-  if (!selfTestCentered()) throw new Error('BioAge centered self-test failed');
-  if (!selfTestCenteredEstimated()) throw new Error('BioAge centered estimated self-test failed');
+  if (!selfTestCentered()) throw new Error('BioAge average-adult self-test failed');
+  if (!selfTestCenteredEstimated()) throw new Error('BioAge average-adult estimated self-test failed');
+  if (!selfTestMicahContrib()) throw new Error('BioAge contribution self-test failed');
   if (!selfTestEstimated()) throw new Error('BioAge estimated self-test failed');
-  window.BioAge = { phenoAge: phenoAge, compute: compute, renderCard: renderCard, recenter: recenter, selfTest: selfTest, selfTestEstimated: selfTestEstimated, selfTestCentered: selfTestCentered, selfTestCenteredEstimated: selfTestCenteredEstimated, META: META, KEYS: KEYS, DEFAULTS: DEFAULTS, REF_VEC: REF_VEC };
+  window.BioAge = { phenoAge: phenoAge, compute: compute, renderCard: renderCard, recenter: recenter, selfTest: selfTest, selfTestEstimated: selfTestEstimated, selfTestCentered: selfTestCentered, selfTestCenteredEstimated: selfTestCenteredEstimated, selfTestMicahContrib: selfTestMicahContrib, META: META, KEYS: KEYS, DEFAULTS: DEFAULTS, REF_VEC: REF_VEC, AVG_ADULT_VEC: AVG_ADULT_VEC };
 })();
