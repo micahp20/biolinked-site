@@ -5,7 +5,12 @@
    Units expected: albumin g/dL, creatinine mg/dL, glucose mg/dL, CRP mg/L,
    lymphocytes %, MCV fL, RDW %, ALP U/L, WBC 10^3/uL. A value may carry
    bound:'<' when the lab printed "<x"; the bound is used and flagged.
-   Missing markers or age render a "needs X" card instead of a number. */
+   Missing markers or age render a "needs X" card instead of a number.
+   Estimated mode (Micah 2026-12-17): when age is known and only 1 or 2 of the 9
+   biomarkers are missing (most often hs-CRP on CBC+CMP panels), each missing marker
+   is filled with a conservative, older-leaning default and the card is badged
+   "Estimated biological age". Age missing or 3+ markers missing still shows "Needs X".
+   A page that sets its own cfg.estimate scenarios keeps that opt-in estimate. */
 (function () {
   var KEYS = ['albumin', 'creatinine', 'glucose', 'crp', 'lymph', 'mcv', 'rdw', 'alp', 'wbc'];
   var META = {
@@ -44,7 +49,42 @@
     if (!(cfg && typeof cfg.age === 'number' && cfg.age > 0)) miss.push('age');
     return miss;
   }
+  /* Conservative, older-leaning defaults (never flattering): lower albumin/lymphocytes and
+     higher creatinine/glucose/MCV/RDW/ALP/WBC/CRP all push PhenoAge older. */
+  var DEFAULTS = { crp: 2.0, albumin: 4.1, creatinine: 1.05, glucose: 98, lymph: 25, mcv: 93, rdw: 13.4, alp: 85, wbc: 7.0 };
+  function missingKeys(cfg) {
+    var miss = [];
+    KEYS.forEach(function (k) {
+      var m = cfg && cfg.m && cfg.m[k];
+      if (!m || typeof m.v !== 'number' || !(m.v > 0 || (k === 'lymph' && m.v >= 0))) miss.push(k);
+    });
+    return miss;
+  }
+  function nm(k) { return META[k].miss || META[k].n; }
+  function dv(k) { return k === 'crp' ? '2.0' : k === 'wbc' ? '7.0' : String(DEFAULTS[k]); }
+  function canEstimate(cfg) {
+    if (!(cfg && typeof cfg.age === 'number' && cfg.age > 0)) return false;
+    if (cfg.estimate && cfg.estimate.scenarios && cfg.estimate.scenarios.length) return false;
+    var n = missingKeys(cfg).length;
+    return n >= 1 && n <= 2;
+  }
+  /* Same math as the exact path, run on real values plus conservative defaults for 1-2 missing markers. */
+  function computeEstimated(cfg) {
+    var imp = missingKeys(cfg), x = {}, mm = {};
+    KEYS.forEach(function (k) {
+      if (imp.indexOf(k) >= 0) { x[k] = DEFAULTS[k]; mm[k] = { v: DEFAULTS[k], u: META[k].u, imputed: true }; }
+      else { x[k] = cfg.m[k].v; mm[k] = cfg.m[k]; }
+    });
+    var pa = phenoAge(x, cfg.age);
+    var contrib = KEYS.map(function (k) {
+      var y = {}; KEYS.forEach(function (j) { y[j] = x[j]; });
+      y[k] = META[k].ref;
+      return { k: k, d: pa - phenoAge(y, cfg.age), imputed: imp.indexOf(k) >= 0 };
+    }).sort(function (a, b) { return Math.abs(b.d) - Math.abs(a.d); });
+    return { ok: true, estimated: true, imputed: imp.slice(), pheno: pa, diff: pa - cfg.age, delta: pa - cfg.age, contrib: contrib, x: x, mm: mm };
+  }
   function compute(cfg) {
+    if (canEstimate(cfg)) return computeEstimated(cfg);
     var miss = missing(cfg);
     if (miss.length) return { ok: false, missing: miss, have: KEYS.filter(function (k) { return miss.indexOf(META[k].miss || META[k].n) < 0; }).map(function (k) { var m = cfg.m[k]; return (META[k].miss || META[k].n) + ' ' + bnd(m) + m.v + ' ' + (m.u || META[k].u); }) };
     var x = {};
@@ -65,7 +105,9 @@
       '.bage .bdiff.older{color:#f0a37a}.bage .n small{margin-left:4px}' +
       '.bage-list .lv.ok{color:var(--ok)}.bage-list .lv.hi{color:var(--warn)}' +
       '.bage-list .bbar{height:4px;border-radius:2px;background:var(--line2);margin-top:6px;position:relative;overflow:hidden}' +
-      '.bage-list .bbar i{position:absolute;top:0;bottom:0;border-radius:2px}</style>';
+      '.bage-list .bbar i{position:absolute;top:0;bottom:0;border-radius:2px}' +
+      '.bage .best-pill{display:inline-block;margin-top:8px;padding:3px 10px;border-radius:999px;border:1px solid var(--deep-ac,#d4af37);color:var(--deep-ac,#d4af37);font-size:12px;font-weight:700;letter-spacing:.02em}' +
+      '.bage-list .pill.est{border:1px dashed var(--deep-ac,#d4af37);color:var(--deep-ac,#d4af37)}</style>';
   }
   function fullX(cfg, sc) {
     var x = {};
@@ -113,6 +155,49 @@
     o.push('</div>');
     return o.join('');
   }
+  function joinNames(a) { return a.length > 1 ? a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1] : a[0]; }
+  function renderEstimated(cfg, r, o) {
+    var younger = r.diff < 0, ad = Math.abs(r.diff);
+    var names = r.imputed.map(nm), many = names.length > 1;
+    var defs = r.imputed.map(function (k) { return nm(k) + ' ' + dv(k) + ' ' + META[k].u; }).join(', ');
+    o.push('<div class="score bage best-est"><div class="l">Estimated biological age</div>' +
+      '<div class="n">' + f1(r.pheno) + '<small>years</small></div>' +
+      '<div class="bdiff' + (younger ? '' : ' older') + '">' + f1(ad) + ' years ' + (younger ? 'younger' : 'older') +
+      ' than real age ' + f1(cfg.age) + '</div>' +
+      '<div><span class="best-pill">Estimated · missing ' + names.join(' and ') + ' (conservative default used)</span></div>' +
+      '<div class="c">' + (cfg.draw ? cfg.draw + '. ' : '') +
+      joinNames(names) + ' ' + (many ? 'were' : 'was') + ' not tested on this panel, so ' + (many ? 'conservative defaults were' : 'a conservative default was') +
+      ' used instead (' + defs + '). ' + (many ? 'These defaults lean' : 'This default leans') + ' toward an older result rather than a flattering one, so the real number is likely the same or younger. ' +
+      'Adding ' + joinNames(names) + ' to a future panel will sharpen this estimate. ' +
+      'Estimated from 9 blood markers using the published PhenoAge formula (Levine 2018). Not a diagnosis.</div></div>');
+    var max = 0; r.contrib.forEach(function (c) { if (Math.abs(c.d) > max) max = Math.abs(c.d); });
+    o.push('<div class="seclbl">What moves it<span class="cnt">years vs reference</span></div><div class="list bage-list">');
+    r.contrib.forEach(function (c) {
+      var mt = META[c.k], m = r.mm[c.k], id = 'bage-' + c.k;
+      var d = Math.round(c.d * 10) / 10, zero = d === 0;
+      var cls = zero ? 'normal' : (d > 0 ? 'hi' : 'ok');
+      var sign = zero ? '±0.0' : (d > 0 ? '+' : '−') + Math.abs(d).toFixed(1);
+      var w = max ? Math.max(2, Math.abs(c.d) / max * 50) : 0;
+      var bar = zero ? '' : '<div class="bbar"><i style="' + (d > 0 ? 'left:50%' : 'right:50%') + ';width:' + w.toFixed(1) +
+        '%;background:var(--' + (d > 0 ? 'warn' : 'ok') + ')"></i></div>';
+      var val = bnd(m) + m.v + ' ' + (m.u || mt.u);
+      var shown = c.imputed ? 'Not tested · conservative default used (' + dv(c.k) + ' ' + mt.u + ')' : val;
+      var tipTail = c.imputed
+        ? ' ' + nm(c.k) + ' was not tested on this panel, so a conservative default of ' + dv(c.k) + ' ' + mt.u + ' was used, which leans toward an older result. Versus a reference of ' + mt.ref + ' ' + mt.u + ', that default ' +
+          (zero ? 'makes no difference.' : (d > 0 ? 'adds ' : 'takes off ') + Math.abs(d).toFixed(1) + ' years.') +
+          ' A real ' + nm(c.k) + ' result will replace this default and sharpen the estimate.'
+        : ' Your ' + val + (m.src ? ' (' + m.src + ')' : '') + ' versus a reference of ' + mt.ref + ' ' + mt.u + ' ' +
+          (zero ? 'makes no difference.' : (d > 0 ? 'adds ' : 'takes off ') + Math.abs(d).toFixed(1) + ' years.');
+      o.push('<div class="lrow" onclick="tt(\'' + id + '\')"><div class="lt"><span class="qm">?</span>' +
+        '<span class="ln">' + mt.n + '</span><span class="lv ' + cls + '">' + sign + '<em> yrs</em></span></div>' +
+        '<div class="lmeta"><span class="lref">' + shown + ' · reference ' + mt.ref + ' ' + mt.u + '</span>' +
+        '<span class="pill ' + (c.imputed ? 'est' : cls) + '">' + (c.imputed ? 'Default' : zero ? 'Neutral' : d > 0 ? 'Adds' : 'Subtracts') + '</span></div>' + bar +
+        '<div class="ltip" id="' + id + '"><strong>' + mt.n + '.</strong> ' + mt.why + tipTail +
+        ' Computed by re-running the formula with only this marker set to the reference value. The reference is a typical healthy mid-range value, not a target or a treatment goal.</div></div>');
+    });
+    o.push('</div>');
+    return o.join('');
+  }
   function renderCard(cfg) {
     var r = compute(cfg), o = [css()];
     var foot = 'Estimated from 9 blood markers using the published PhenoAge formula (Levine 2018). Not a diagnosis.';
@@ -120,6 +205,7 @@
        estimate by re-running the published formula across assumed typical values for the missing inputs.
        Only used when inputs are missing; once they are on the report the exact card above/below is shown. */
     if (!r.ok && cfg && cfg.estimate && cfg.estimate.scenarios && cfg.estimate.scenarios.length) return renderEstimate(cfg, r, o);
+    if (r.ok && r.estimated) return renderEstimated(cfg, r, o);
     if (!r.ok) {
       o.push('<div class="score bage"><div class="l">Biological age</div>' +
         '<div class="n" style="font-size:26px">' + (r.missing.length <= 2 ? 'Needs ' + r.missing.join(' and ') : 'Needs ' + r.missing.length + ' more') + '</div>' +
@@ -168,6 +254,23 @@
     var v = phenoAge({ albumin: 4.2, creatinine: 1.0, glucose: 95, crp: 2.0, lymph: 28, mcv: 92, rdw: 13.0, alp: 75, wbc: 6.5 }, 50);
     return Math.abs(v - 46.48908) < 0.001;
   }
+  /* Estimated-mode self-test: missing CRP at age 50 must return an Estimated result,
+     use the 2.0 mg/L default, and read older than the same panel with optimal CRP 0.5. */
+  function selfTestEstimated() {
+    var m = { albumin: { v: 4.2 }, creatinine: { v: 1.0 }, glucose: { v: 95 }, lymph: { v: 28 }, mcv: { v: 92 }, rdw: { v: 13.0 }, alp: { v: 75 }, wbc: { v: 6.5 } };
+    var e = compute({ age: 50, m: m });
+    var full = {}; KEYS.forEach(function (k) { full[k] = m[k]; }); full.crp = { v: 0.5 };
+    var opt = compute({ age: 50, m: full });
+    var two = {}; KEYS.forEach(function (k) { if (k !== 'lymph') two[k] = m[k]; });
+    var e2 = compute({ age: 50, m: two });
+    var none = compute({ m: m });
+    var three = compute({ age: 50, m: { albumin: { v: 4.2 }, creatinine: { v: 1.0 }, glucose: { v: 95 }, lymph: { v: 28 }, mcv: { v: 92 }, rdw: { v: 13.0 } } });
+    return e.ok === true && e.estimated === true && e.imputed.length === 1 && e.imputed[0] === 'crp' && e.x.crp === 2.0 &&
+      opt.ok === true && !opt.estimated && e.pheno > opt.pheno &&
+      e2.ok === true && e2.estimated === true && e2.imputed.length === 2 &&
+      none.ok === false && three.ok === false;
+  }
   if (!selfTest()) throw new Error('BioAge self-test failed');
-  window.BioAge = { phenoAge: phenoAge, compute: compute, renderCard: renderCard, selfTest: selfTest, META: META, KEYS: KEYS };
+  if (!selfTestEstimated()) throw new Error('BioAge estimated self-test failed');
+  window.BioAge = { phenoAge: phenoAge, compute: compute, renderCard: renderCard, selfTest: selfTest, selfTestEstimated: selfTestEstimated, META: META, KEYS: KEYS, DEFAULTS: DEFAULTS };
 })();
