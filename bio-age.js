@@ -10,7 +10,14 @@
    biomarkers are missing (most often hs-CRP on CBC+CMP panels), each missing marker
    is filled with a conservative, older-leaning default and the card is badged
    "Estimated biological age". Age missing or 3+ markers missing still shows "Needs X".
-   A page that sets its own cfg.estimate scenarios keeps that opt-in estimate. */
+   A page that sets its own cfg.estimate scenarios keeps that opt-in estimate.
+   Healthy-baseline calibration (Micah 2026-12-17): raw Levine PhenoAge was fitted on
+   1988-1994 NHANES general-population data, so average healthy labs read ~8-12 years
+   younger than real age. The displayed BioLinked Biological Age is re-centered:
+     bioAge = age + (phenoAge(client, age) - phenoAge(healthyRef, age))
+   where healthyRef is META[k].ref, so labs at every healthy reference target equal the
+   real age, and only markers beating those targets score younger. phenoAge() itself is
+   the unchanged published formula. */
 (function () {
   var KEYS = ['albumin', 'creatinine', 'glucose', 'crp', 'lymph', 'mcv', 'rdw', 'alp', 'wbc'];
   var META = {
@@ -49,6 +56,11 @@
     if (!(cfg && typeof cfg.age === 'number' && cfg.age > 0)) miss.push('age');
     return miss;
   }
+  /* Healthy optimal reference targets (META[k].ref): the baseline the displayed age is centered on. */
+  var REF_VEC = {};
+  KEYS.forEach(function (k) { REF_VEC[k] = META[k].ref; });
+  /* Re-centered BioLinked Biological Age from a raw Levine PhenoAge. */
+  function recenter(raw, age) { return age + (raw - phenoAge(REF_VEC, age)); }
   /* Conservative, older-leaning defaults (never flattering): lower albumin/lymphocytes and
      higher creatinine/glucose/MCV/RDW/ALP/WBC/CRP all push PhenoAge older. */
   var DEFAULTS = { crp: 2.0, albumin: 4.1, creatinine: 1.05, glucose: 98, lymph: 25, mcv: 93, rdw: 13.4, alp: 85, wbc: 7.0 };
@@ -81,7 +93,9 @@
       y[k] = META[k].ref;
       return { k: k, d: pa - phenoAge(y, cfg.age), imputed: imp.indexOf(k) >= 0 };
     }).sort(function (a, b) { return Math.abs(b.d) - Math.abs(a.d); });
-    return { ok: true, estimated: true, imputed: imp.slice(), pheno: pa, diff: pa - cfg.age, delta: pa - cfg.age, contrib: contrib, x: x, mm: mm };
+    var ba = recenter(pa, cfg.age);
+    return { ok: true, estimated: true, imputed: imp.slice(), pheno: ba, bioAge: ba, rawPheno: pa, refPheno: phenoAge(REF_VEC, cfg.age),
+      diff: ba - cfg.age, delta: pa - phenoAge(REF_VEC, cfg.age), contrib: contrib, x: x, mm: mm };
   }
   function compute(cfg) {
     if (canEstimate(cfg)) return computeEstimated(cfg);
@@ -95,7 +109,9 @@
       y[k] = META[k].ref;
       return { k: k, d: pa - phenoAge(y, cfg.age) };
     }).sort(function (a, b) { return Math.abs(b.d) - Math.abs(a.d); });
-    return { ok: true, pheno: pa, diff: pa - cfg.age, contrib: contrib, x: x };
+    var ba = recenter(pa, cfg.age);
+    return { ok: true, pheno: ba, bioAge: ba, rawPheno: pa, refPheno: phenoAge(REF_VEC, cfg.age),
+      diff: ba - cfg.age, delta: pa - phenoAge(REF_VEC, cfg.age), contrib: contrib, x: x };
   }
   function bnd(m) { return m.bound === '<' ? '&lt;' : m.bound === '>' ? '&gt;' : ''; }
   function f1(n) { return (Math.round(n * 10) / 10).toFixed(1); }
@@ -116,7 +132,7 @@
   }
   function renderEstimate(cfg, r, o) {
     var es = cfg.estimate, scs = es.scenarios, age = cfg.age;
-    var vals = scs.map(function (sc) { return phenoAge(fullX(cfg, sc), age); });
+    var vals = scs.map(function (sc) { return recenter(phenoAge(fullX(cfg, sc), age), age); });
     var ci = es.central != null ? es.central : Math.floor(scs.length / 2);
     var lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals), mid = vals[ci];
     var younger = mid < age, ad = Math.abs(age - mid);
@@ -125,7 +141,7 @@
       '<div class="n" style="font-size:34px">Estimated ~' + Math.round(mid) + '<small>years</small></div>' +
       '<div class="bdiff' + (younger ? '' : ' older') + '">' + (scs.length > 1 ? 'Range ' + Math.round(lo) + '–' + Math.round(hi) + ' · ' + f1(ad) + ' years ' : 'about ' + Math.round(ad) + ' years ') + (younger ? 'younger' : 'older') + ' than real age ' + Math.round(age) + '</div>' +
       '<div class="c"><b>This is an estimate, not her exact biological age.</b> ' + r.missing.join(' and ') + ' ' + (r.missing.length > 1 ? 'were' : 'was') + ' not tested on this panel, so ' + (r.missing.length > 1 ? 'they were ' : 'it was ') + (scs.length > 1 ? 'assumed at ' + (es.conservative ? 'conservative' : 'typical') + ' values. Assumptions swept: ' + scen : 'assumed at a conservative value: ' + scen) + '. ' +
-      'A retest with hs-CRP and a CBC with differential gives the exact number, and this card switches to it automatically.</div>' +
+      'A retest with hs-CRP and a CBC with differential gives the exact number, and this card switches to it automatically. Uses the Levine (2018) PhenoAge biomarker weights, re-centered to healthy optimal reference targets (rather than 1990s general-population averages), so typical healthy labs match your chronological age and only markers beating optimal targets score younger. Not a diagnosis.</div>' +
       (r.have.length ? '<div class="c">Her real results used: ' + r.have.join(', ') + '. Real age ' + f1(age) + '.</div>' : '') +
       '</div>');
     /* contribution breakdown: only markers actually on her report, computed at the middle assumption */
@@ -169,7 +185,7 @@
       joinNames(names) + ' ' + (many ? 'were' : 'was') + ' not tested on this panel, so ' + (many ? 'conservative defaults were' : 'a conservative default was') +
       ' used instead (' + defs + '). ' + (many ? 'These defaults lean' : 'This default leans') + ' toward an older result rather than a flattering one, so the real number is likely the same or younger. ' +
       'Adding ' + joinNames(names) + ' to a future panel will sharpen this estimate. ' +
-      'Estimated from 9 blood markers using the published PhenoAge formula (Levine 2018). Not a diagnosis.</div></div>');
+      'Uses the Levine (2018) PhenoAge biomarker weights, re-centered to healthy optimal reference targets (rather than 1990s general-population averages), so typical healthy labs match your chronological age and only markers beating optimal targets score younger. Not a diagnosis.</div></div>');
     var max = 0; r.contrib.forEach(function (c) { if (Math.abs(c.d) > max) max = Math.abs(c.d); });
     o.push('<div class="seclbl">What moves it<span class="cnt">years vs reference</span></div><div class="list bage-list">');
     r.contrib.forEach(function (c) {
@@ -200,7 +216,7 @@
   }
   function renderCard(cfg) {
     var r = compute(cfg), o = [css()];
-    var foot = 'Estimated from 9 blood markers using the published PhenoAge formula (Levine 2018). Not a diagnosis.';
+    var foot = 'Uses the Levine (2018) PhenoAge biomarker weights, re-centered to healthy optimal reference targets (rather than 1990s general-population averages), so typical healthy labs match your chronological age and only markers beating optimal targets score younger. Not a diagnosis.';
     /* Estimate mode (opt-in via cfg.estimate): some inputs were not tested. Show a clearly labeled
        estimate by re-running the published formula across assumed typical values for the missing inputs.
        Only used when inputs are missing; once they are on the report the exact card above/below is shown. */
@@ -270,7 +286,26 @@
       e2.ok === true && e2.estimated === true && e2.imputed.length === 2 &&
       none.ok === false && three.ok === false;
   }
+  /* Healthy-baseline self-test: all markers at their healthy reference target -> bioAge === age. */
+  function selfTestCentered() {
+    return [32, 54].every(function (age) {
+      var m = {}; KEYS.forEach(function (k) { m[k] = { v: META[k].ref }; });
+      var r = compute({ age: age, m: m });
+      return r.ok === true && !r.estimated && Math.abs(r.bioAge - age) < 0.001 && Math.abs(r.delta) < 0.001;
+    });
+  }
+  /* Re-centered Estimated self-test: missing CRP -> ok + estimated, and older than the same panel with CRP 0.5. */
+  function selfTestCenteredEstimated() {
+    var m = { albumin: { v: 4.6 }, creatinine: { v: 0.91 }, glucose: { v: 89 }, lymph: { v: 25 }, mcv: { v: 89 }, rdw: { v: 12.6 }, alp: { v: 70 }, wbc: { v: 6.1 } };
+    var e = compute({ age: 54, m: m });
+    var full = {}; KEYS.forEach(function (k) { full[k] = m[k]; }); full.crp = { v: 0.5 };
+    var opt = compute({ age: 54, m: full });
+    return e.ok === true && e.estimated === true && opt.ok === true && !opt.estimated && e.bioAge > opt.bioAge &&
+      Math.abs((e.bioAge - e.rawPheno) - (opt.bioAge - opt.rawPheno)) < 1e-9;
+  }
   if (!selfTest()) throw new Error('BioAge self-test failed');
+  if (!selfTestCentered()) throw new Error('BioAge centered self-test failed');
+  if (!selfTestCenteredEstimated()) throw new Error('BioAge centered estimated self-test failed');
   if (!selfTestEstimated()) throw new Error('BioAge estimated self-test failed');
-  window.BioAge = { phenoAge: phenoAge, compute: compute, renderCard: renderCard, selfTest: selfTest, selfTestEstimated: selfTestEstimated, META: META, KEYS: KEYS, DEFAULTS: DEFAULTS };
+  window.BioAge = { phenoAge: phenoAge, compute: compute, renderCard: renderCard, recenter: recenter, selfTest: selfTest, selfTestEstimated: selfTestEstimated, selfTestCentered: selfTestCentered, selfTestCenteredEstimated: selfTestCenteredEstimated, META: META, KEYS: KEYS, DEFAULTS: DEFAULTS, REF_VEC: REF_VEC };
 })();

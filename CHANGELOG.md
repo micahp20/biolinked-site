@@ -1,3 +1,12 @@
+## 2026-12-17 — Biological age re-centered to healthy optimal baseline (Micah pt1503u)
+
+- Request: Micah Dec 17: biological ages (Lisa 44.7, Annaleah 20.8) were "very, very good ... crazy"; "I think we should be a little bit more strict" -> "Yes, let's do that".
+- `bio-age.js`: `phenoAge()` stays the exact published Levine (2018) formula (original self-test kept). New `REF_VEC` = META[k].ref (albumin 4.5, creatinine 0.9, glucose 85, crp 0.5, lymph 30, mcv 90, rdw 12.5, alp 70, wbc 5.5). Displayed BioLinked Biological Age = age + (phenoAge(client, age) - phenoAge(REF_VEC, age)), so labs at every healthy reference target equal real age; only markers beating those targets score younger. `compute()` returns `pheno`/`bioAge` (re-centered, displayed), `rawPheno`, `refPheno`, `delta` (= rawPheno - refPheno). Per-marker contributions unchanged (differences of PhenoAge values). Conservative 1-2 missing-marker Estimated fallback (crp 2.0 etc.) kept and re-centered the same way. /swald/ opt-in custom estimate re-centered too for consistency.
+- Card note now explains the re-centering vs 1990s general-population averages.
+- New self-tests: `selfTestCentered()` (all-reference at 32 and 54 -> bioAge === age), `selfTestCenteredEstimated()` (missing CRP -> ok + estimated, older than CRP 0.5).
+- New numbers (old raw): /lcanino/ 56.8 Estimated (44.7, age 54); /annaleah/ 30.5 Estimated (20.8, age 32); /mpauldino/ 50.9 (39.7, age 45.5); /bcox/ 49.5 (38.4); /mdowland/ 23.6 (15.2); /rhurst/ 68.0 (55.5); /rsuttle/ 42.3 (31.5); /swald/ ~53 custom estimate (~42); /mbahl/ 42.2 (31.7); /ttomlinson/ 54.3 (43.2); /cpauldino/ 35.8 (25.2, protected page files untouched, shared JS only).
+- bio-age.js?v=6 on all 37 non-protected pages that load it + their sw.js; CACHE + -bioage6. Protected /cpauldino/ and /vbernal-quintana/ files untouched.
+
 ## 2026-12-17 — /krenton/ Cycle 1 paid; /cwilson/ Retatrutide 60 mg added, paid + shipped (Micah pt1497u)
 
 - Request: Micah Dec 17: "Vaness and Kyle and chase are paid …update chase protocol with Reta 60mg recon 3ml dosage 10 units Monday only".
