@@ -1,6 +1,6 @@
 // BioLinked client protocol service worker — network-first so the protocol is
 // never stale. Scoped to /jlillard/.
-const CACHE = 'jlillard-protocol-v6-20261216';
+const CACHE = 'jlillard-protocol-v6-20261216-bioage5';
 const ASSETS = [
   '/portal-extras.css?v=1',
   '/portal-extras.js?v=8',
@@ -14,7 +14,7 @@ const ASSETS = [
   '/bl-dose-slider.js?v=9',
   '/schedule-editor-ds.js?v=8',
   '/compound-library.js?v=3',
-  '/bio-age.js?v=4',
+  '/bio-age.js?v=5',
   '/jlillard/labs-dec2026.js?v=1',
   '/jlillard/',
   '/jlillard/index.html',

@@ -1,3 +1,12 @@
+## 2026-12-17 — Biological age: Estimated card when 1–2 markers are missing (Micah pt1495u)
+
+- Request: Micah Dec 17: "Can we do biological age and if we don't have all the bowel markers always air on the side of being older" -> "Yes please do".
+- `bio-age.js`: when age is known and only 1 or 2 of the 9 PhenoAge markers are missing, each missing marker is filled with a conservative, older-leaning default (crp 2.0 mg/L, albumin 4.1, creatinine 1.05, glucose 98, lymph 25, mcv 93, rdw 13.4, alp 85, wbc 7.0) and the card is badged "Estimated biological age" with pill "Estimated · missing <marker> (conservative default used)"; imputed breakdown rows read "Not tested · conservative default used (<val> <unit>)". `compute()` returns `estimated: true`, `imputed: [...]`, `delta`. All 9 present: exact card unchanged (only two unused CSS rules added). Age missing or 3+ markers missing: existing "Needs X" card. Pages with their own opt-in `cfg.estimate` (/swald/, CRP 5 / lymph 20 per pt1338u) keep that estimate unchanged.
+- New `selfTestEstimated()` (missing CRP -> ok + estimated, older than CRP 0.5; 2 missing estimated; age missing and 3 missing stay not ok).
+- `/annaleah/`: bio-age.js wired with age 32 + her 06/19/2026 CBC/CMP values (8 of 9, no hs-CRP). `/lcanino/` picks up the Estimated card automatically (age 54, 8 of 9).
+- Other non-protected pages newly showing an Estimated card (age known, missing only hs-CRP): /bcox/ 38.4 (45), /mdowland/ 15.2 (20), /rhurst/ 55.5 (58.0), /rsuttle/ 31.5 (42).
+- bio-age.js?v=5 on all non-protected pages that load it + their sw.js; CACHE + -bioage5. Protected /cpauldino/ and /vbernal-quintana/ untouched (full panel / no labs, output unchanged).
+
 ## 2026-12-17 — /lcanino/: new 12/07/2026 bloodwork added to Labs tab (Micah pt1493u)
 
 - Request: Micah Dec 17: "Update Lisa Canino Labs please". Labcorp draw collected 12/07/2026 07:52 (fasting: yes): TSH + Free T4, Free T3, CBC with differential, CMP, estradiol (MS) + free estradiol + SHBG, total/free testosterone, estradiol (Roche), IGF-1.

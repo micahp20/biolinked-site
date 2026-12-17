@@ -1,9 +1,10 @@
 // BioLinked client protocol service worker — network-first so the protocol is
 // never stale. Scoped to /annaleah/.
-const CACHE = 'annaleah-tesa-klow-v5-ship1-20261115-pmfast1-nostore1-nopriceBtns1-sheet1-sheet2-edsave1-cart2-card3-defs1128-cartcard1128-bac10first1129-shipaddr1129-shipaddrfix1129-quotesent1201-orderform1201-tesa3ml1203-ds7-ds8-stripe1207-cashapp0-hgh36-1209-venmo1211-venmopriv1211-labs1216';
+const CACHE = 'annaleah-tesa-klow-v5-ship1-20261115-pmfast1-nostore1-nopriceBtns1-sheet1-sheet2-edsave1-cart2-card3-defs1128-cartcard1128-bac10first1129-shipaddr1129-shipaddrfix1129-quotesent1201-orderform1201-tesa3ml1203-ds7-ds8-stripe1207-cashapp0-hgh36-1209-venmo1211-venmopriv1211-labs1216-bioage5';
 const ASSETS = [
   '/portal-extras.css?v=1',
   '/portal-extras.js?v=8',
+  '/bio-age.js?v=5',
   '/calc-feedback.js?v=2',
   '/protocol-copy.js?v=3',
   '/protocol-context.js?v=1',
@@ -40,7 +41,7 @@ self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
   const url = new URL(e.request.url);
   if (url.origin !== location.origin) return;
-  if (!url.pathname.startsWith('/annaleah/') && !url.pathname.startsWith('/icon-') && url.pathname !== '/calc-feedback.js') return;
+  if (!url.pathname.startsWith('/annaleah/') && !url.pathname.startsWith('/icon-') && url.pathname !== '/calc-feedback.js' && url.pathname !== '/bio-age.js') return;
   e.respondWith(
     fetch(e.request, (e.request.mode === 'navigate' || (e.request.headers.get('accept') || '').includes('text/html')) ? { cache: 'no-store' } : undefined).then(res => {
       if (res && res.status === 200 && res.type === 'basic') {
