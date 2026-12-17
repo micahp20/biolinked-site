@@ -1,4 +1,4 @@
-import { buildClientEmail, selectedCycles, readSex, clientRecipient, wants12Month, CYCLES, CTA } from "../supabase/functions/_shared/intake-protocol-email.ts";
+import { buildClientEmail, selectedCycles, readSex, clientRecipient, wants12Month, CYCLES, CTA, HT_WOMEN_NOTE } from "../supabase/functions/_shared/intake-protocol-email.ts";
 import { writeFileSync, mkdirSync } from "node:fs";
 mkdirSync("/workspace/intake-auto-email/out", { recursive: true });
 let fail = 0;
@@ -13,12 +13,13 @@ ok(readSex({ Sex: "Female" }) === "female" && readSex({ Sex: "Male" }) === "male
 
 const expect: Record<string, Record<string, number>> = {
   "fat-loss": { any: 339.97 }, "cognitive": { any: 229.98 }, "recovery": { any: 179.97 },
-  "longevity": { female: 1004.95, male: 1194.94 }, "sexual": { female: 119.97, male: 619.97 },
-  "muscle": { any: 429.97 }, "sleep": { any: 184.97 }, "holy-trinity": { female: 1009.97, male: 1609.97 },
+  "longevity": { female: 1004.95, male: 1194.94 }, "sexual": { female: 119.97, male: 569.97 },
+  "muscle": { any: 379.97 }, "sleep": { any: 184.97 }, "holy-trinity": { female: 0, male: 1609.97 },
   "energy": { any: 214.98 }, "skin": { any: 119.97 },
 };
 for (const c of CYCLES) for (const sex of ["Female", "Male"]) {
   const e = buildClientEmail({ "First Name": "Testy", Goals: c.name, Sex: sex });
+  if (c.key === "holy-trinity" && sex === "Female") { ok(e.quotes.length === 0 && e.html.includes("men-only stack") && !e.html.includes("Estimated Total"), "HT female: note only, no quote"); writeFileSync("/workspace/intake-auto-email/out/holy-trinity-female.html", e.html); continue; }
   const q = e.quotes[0];
   const exp = expect[c.key].any ?? expect[c.key][sex.toLowerCase()];
   ok(q.total === exp, `${c.name} ${sex}: ${q.total} (card ${q.card}) expected ${exp}`);
@@ -66,10 +67,37 @@ const all = buildClientEmail({ "First Name": "[TEST] All 10 Cycles", Goals: labe
 ok(all.cycles.length === 10, "all 10 cycles");
 ok(all.html.includes("12-Month Commitment Requested") && all.text.includes("12-Month Commitment Requested"), "12-month badge shown");
 ok(all.html.includes("Longevity &amp; Anti-Aging — Women") && all.html.includes("Longevity &amp; Anti-Aging — Men"), "prefer not to say shows women + men longevity");
-ok(all.html.includes("Holy Trinity — Women") && all.html.includes("Holy Trinity — Men") && all.html.includes("Sexual Health &amp; Hormonal Balance — Women"), "prefer not to say shows both HT / sexual");
+ok(!all.html.includes("Holy Trinity — Women") && !all.html.includes("Holy Trinity — Men") && all.html.includes("Holy Trinity (Men Only)") && all.html.includes("Sexual Health &amp; Hormonal Balance — Women") && all.html.includes("Sexual Health &amp; Hormonal Balance — Men"), "prefer not to say: HT men-only section once, both sexual");
 ok(!all.html.includes("AHK-Cu 100 mg") && !/micah/i.test(all.html + all.text), "all-10 email: AHK 50 + no personal name");
 const nob = buildClientEmail({ Goals: "Fat Loss", Sex: "Male", "12-Month Commitment": "No" });
 ok(!nob.html.includes("12-Month Commitment Requested"), "no badge when not checked");
 writeFileSync("/workspace/intake-auto-email/out/all-10-commit.html", all.html);
 console.log("all-10 quotes:", JSON.stringify(all.quotes));
 console.log(fail ? fail + " FAILED" : "ALL PASS (incl. 12-month)");
+
+// 2026-12-16 (Micah pt1477u): remove AOD from Muscle Building, Kisspeptin women-only, Holy Trinity men only.
+for (const sex of ["Female", "Male", "Prefer not to say"]) {
+  const m = buildClientEmail({ Goals: "💪 Muscle Building", Sex: sex });
+  ok(!m.html.includes("AOD") && m.quotes.length === 1 && m.quotes[0].total === 379.97 && m.quotes[0].card === 391.37, `muscle \${sex}: no AOD, \${JSON.stringify(m.quotes)}`);
+}
+const sxm = buildClientEmail({ Goals: "✨ Sexual Health & Hormonal Balance", Sex: "Male" });
+ok(!sxm.html.includes("Kisspeptin") && sxm.html.includes("Testosterone Cyp") && sxm.html.includes("Oxytocin") && sxm.html.includes("PT-141") && sxm.quotes[0].total === 569.97 && sxm.quotes[0].card === 587.07, "sexual male: no Kisspeptin " + JSON.stringify(sxm.quotes));
+const sxf = buildClientEmail({ Goals: "✨ Sexual Health & Hormonal Balance", Sex: "Female" });
+ok(sxf.html.includes("Kisspeptin-10 10 mg") && sxf.quotes[0].total === 119.97, "sexual female: Kisspeptin kept " + JSON.stringify(sxf.quotes));
+const sxu = buildClientEmail({ Goals: "✨ Sexual Health & Hormonal Balance", Sex: "Prefer not to say" });
+ok(sxu.quotes.length === 2 && sxu.quotes[0].total === 119.97 && sxu.quotes[1].total === 569.97, "sexual unknown: women + men " + JSON.stringify(sxu.quotes));
+for (const l of ["👑 Holy Trinity", "👑 Holy Trinity (Men Only)", "Holy Trinity (Men Only)", "Holy Trinity"]) ok(selectedCycles({ Goals: l })[0]?.key === "holy-trinity", "HT label maps: " + l);
+const htm = buildClientEmail({ Goals: "👑 Holy Trinity (Men Only)", Sex: "Male" });
+ok(htm.quotes.length === 1 && htm.quotes[0].label === "Holy Trinity (Men Only)" && htm.quotes[0].total === 1609.97 && htm.quotes[0].card === 1658.27 && htm.html.includes("Testosterone Cyp"), "HT male " + JSON.stringify(htm.quotes));
+const htf = buildClientEmail({ Goals: "👑 Holy Trinity (Men Only)", Sex: "Female" });
+ok(htf.quotes.length === 0 && htf.html.includes(HT_WOMEN_NOTE) && htf.text.includes(HT_WOMEN_NOTE) && !htf.html.includes("Retatrutide") && !htf.html.includes("Estimated Total"), "HT female: polite men-only note, no quote");
+ok(htf.cycles.length === 1 && htf.html.includes("Your Starting Research Protocol"), "HT female still gets protocol email");
+const htu = buildClientEmail({ Goals: "👑 Holy Trinity", Sex: "Prefer not to say" });
+ok(htu.quotes.length === 1 && htu.quotes[0].label === "Holy Trinity (Men Only)" && htu.quotes[0].total === 1609.97 && !htu.html.includes("both versions"), "HT unknown: men-only section only " + JSON.stringify(htu.quotes));
+const htf2 = buildClientEmail({ Goals: "👑 Holy Trinity, 💎 Skin & Beauty", Sex: "Female" });
+ok(htf2.quotes.length === 1 && htf2.quotes[0].total === 119.97 && htf2.html.includes("men-only stack"), "HT + skin female: skin quote + HT note " + JSON.stringify(htf2.quotes));
+ok(!/micah/i.test(htf.html + htm.html + sxm.html), "no personal name");
+writeFileSync("/workspace/intake-auto-email/out/ht-female-note.html", htf.html);
+writeFileSync("/workspace/intake-auto-email/out/ht-unknown.html", htu.html);
+writeFileSync("/workspace/intake-auto-email/out/sexual-male.html", sxm.html);
+console.log(fail ? fail + " FAILED" : "ALL PASS (incl. pt1477u)");

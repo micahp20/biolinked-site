@@ -1,3 +1,10 @@
+## 2026-12-16 — Intake: AOD-9604 off Muscle Building, Kisspeptin-10 women only, Holy Trinity men only (Micah pt1477u)
+
+- Master Cycles (sheet, tab Untitled): deleted the Muscle Building AOD-9604 5 mg row (no blank row); Kisspeptin-10 10 mg notes now "run straight; WOMEN clients only"; Holy Trinity renamed "Holy Trinity (Men Only)" on all 4 rows with "MEN clients only" in Timing / Notes.
+- intake/index.html and intake.html (in sync): "👑 Holy Trinity" -> "👑 Holy Trinity (Men Only)" in Research Focus Areas and Primary Focus.
+- intake-confirm auto-email: Muscle Building without AOD-9604 ($429.97 -> $379.97 / card $391.37); Sexual Health men without Kisspeptin-10 ($619.97 -> $569.97 / card $587.07), women unchanged ($119.97); Holy Trinity labeled "(Men Only)", matches old and new labels; men and unspecified sex get the men's quote ($1,609.97 / card $1,658.27); women who check it get a polite men-only note instead of a quote.
+- Tests: tools/intake-auto-email-test.ts all pass; node --check inline JS OK; Chromium 1280/390 both intake URLs: no errors, no overflow.
+
 ## 2026-12-16 — Intake: 6/12 Months + 12-month commitment checkbox; auto-email Armo $2/tab, AHK-Cu 50 mg, commitment badge (Micah approved, pt1475u/pt1476u)
 
 - intake/index.html and intake.html (in sync): Preferred Cycle Length gains "6 Months" and "12 Months" (8 options, 4x2 on desktop). New gold-bordered checkbox under it: "I'm serious about my health and ready to commit — show me a full 12-month protocol". Submit records 12-Month Commitment (Yes — show me a full 12-month protocol / No) in answers, so it appears in the owner intake email; the Goals collector excludes this checkbox.
