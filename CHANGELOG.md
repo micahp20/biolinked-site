@@ -3,6 +3,14 @@
 - Request: Micah Dec 16: "Also need to update intake form with new cycles please fix."
 - Master Cycles has 10 cycles; the intake listed 7. Added "👑 Holy Trinity", "⚡ Energy Stack" and "💎 Skin & Beauty" to both Research Focus Areas (checkboxes) and Primary Focus (radio, topgoal) in intake/index.html and intake.html (kept in sync per AGENTS.md).
 - Same .ci markup and handlers; 10 items make the 2-column grid an even 5x2 on desktop, single column on phones. Submission reads labels from the DOM, so no JS change. No pricing, dose or payment change.
+## 2026-12-16 — intake-confirm: automated starting research quote email to the client (Micah approved, pt1473u)
+
+- After an intake is saved, `intake-confirm` now emails the client (from BioLinked Solutions <admin@biolinkedsolutions.com>, reply-to admin@) an itemized starting quote for each Master Cycle they checked: compound, qty, line price, BAC water, shipping $9.99, Venmo/Zelle estimated total and Card/Apple Pay total (+3%). No dosing text, no personal name.
+- All 10 Master Cycles supported (labels matched with or without emoji; "Sleep & Stress Relief" and "Sleep & Stress"). Male/female from the intake `Sex` answer: Longevity HGH 40 IU (12-month supply) 9 vials women / 13 men; Testosterone Cyp in Sexual Health ($100/vial) and Holy Trinity ($120/vial) is male only. Unknown sex shows Women and Men versions where they differ.
+- Glutathione 1500 mg x16 and HGH 40 IU show "(12-month supply)". CTA and RUO disclaimer as approved.
+- No recognized cycle: polite "We received your intake" confirmation. Test intakes ([TEST]) send the client email only to admin@. Owner notification, DB save and bloodwork links unchanged; `emails` JSONB now records owner and client results; response adds `client_email`.
+- Catalog + builder: `supabase/functions/_shared/intake-protocol-email.ts`; tests: `deno run --allow-write --allow-read tools/intake-auto-email-test.ts`.
+- BAC: 10 mL ($4.99) bottles up to 30 mL needed, 30 mL ($9.99) bottles above.
 
 ## 2026-12-16 — /jlillard/: $19.99 intake fee credited on the unpaid 6-Month Protocol quote, $529.97 -> $509.98 (card $525.28) (Micah pt1445u)
 
