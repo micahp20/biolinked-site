@@ -1,3 +1,12 @@
+## 2026-12-17 — Biological age calibrated to the Average Adult baseline (Micah, after PR #469)
+
+- Request: Micah reviewed PR #469 and approved switching bio-age.js from the healthy-optimal baseline (which added ~11-12 years and penalized good labs) to the Average Adult baseline on every client page.
+- `bio-age.js`: `phenoAge()` unchanged (Levine 2018; original self-test kept). New `AVG_ADULT_VEC` = albumin 4.1, creatinine 0.9, glucose 98, crp 2.0, lymph 29, mcv 90, rdw 13.4, alp 75, wbc 7.0 (REF_VEC now aliases it). Displayed BioLinked Biological Age = age + (phenoAge(client, age) - phenoAge(AVG_ADULT_VEC, age)). Per-marker contributions now measured against AVG_ADULT_VEC (exact, Estimated and /swald/ custom cards), so good markers show younger years and the breakdown sums to delta. Rows show "avg adult <v> · optimal <META ref>"; header "years vs average adult". Card note: "Levine (2018) PhenoAge biomarker weights, calibrated to an average adult baseline so typical adult labs equal your chronological age and strong bloodwork scores younger."
+- Estimated fallback kept. Missing hs-CRP default 2.0 now equals the average adult CRP, so it is neutral (0.0 yrs); Estimated card text says so when every default equals the baseline.
+- Self-tests: Levine; average adult at 32 and 54 -> bioAge === age; missing CRP -> estimated and older than CRP 0.5, CRP contribution 0; Micah panel -> albumin/glucose/wbc/crp/alp negative and contrib sum within 1.0 yr of delta (actual difference 0.00).
+- New (PR #469): /mpauldino/ 41.9 (50.9); /lcanino/ 47.8 est (56.8); /annaleah/ 21.5 est (30.5); /cpauldino/ 26.8 (35.8); /bcox/ 40.5 est (49.5); /mdowland/ 14.7 est (23.6); /rhurst/ 59.0 est (68.0); /rsuttle/ 33.3 est (42.3); /swald/ ~44 custom est (~53); /mbahl/ 33.3 (42.2); /ttomlinson/ 45.3 (54.3).
+- bio-age.js?v=7 on all 37 non-protected pages that load it + their sw.js; CACHE + -bioage7. Protected /cpauldino/, /vbernal-quintana/, /rterry/ files untouched.
+
 ## 2026-12-17 — Biological age re-centered to healthy optimal baseline (Micah pt1503u)
 
 - Request: Micah Dec 17: biological ages (Lisa 44.7, Annaleah 20.8) were "very, very good ... crazy"; "I think we should be a little bit more strict" -> "Yes, let's do that".
