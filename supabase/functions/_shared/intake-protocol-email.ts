@@ -43,7 +43,7 @@ export const CYCLES: Cycle[] = [
     { name: "N-Acetyl Semax Amidate 30 mg", qty: 1, unit: "vial", price: 40, reconMl: 3 },
     { name: "N-Acetyl Selank Amidate 30 mg", qty: 1, unit: "vial", price: 40, reconMl: 3 },
     { name: "N-Acetyl Adamax Amidate 5 mg", qty: 1, unit: "vial", price: 35, reconMl: 1 },
-    { name: "Armodafinil 250 mg", qty: 50, unit: "tablet", price: 1 },
+    { name: "Armodafinil 250 mg", qty: 50, unit: "tablet", price: 2 }, // Micah 2026-12-16: $2/tablet
   ] },
   { key: "recovery", name: "Recovery & Healing", aliases: ["recovery & healing", "recovery and healing", "recovery"], items: [
     { name: "BPC-157 / TB-500 10 mg", qty: 2, unit: "vial", price: 30, reconMl: 2 },
@@ -86,10 +86,10 @@ export const CYCLES: Cycle[] = [
   { key: "energy", name: "Energy Stack", aliases: ["energy stack", "energy"], items: [
     { name: "MOTS-c 40 mg", qty: 1, unit: "vial", price: 50, reconMl: 3 },
     { name: "SS-31 50 mg", qty: 1, unit: "vial", price: 50, reconMl: 3 },
-    { name: "Armodafinil 250 mg", qty: 50, unit: "tablet", price: 1 },
+    { name: "Armodafinil 250 mg", qty: 50, unit: "tablet", price: 2 }, // Micah 2026-12-16: $2/tablet
   ] },
   { key: "skin", name: "Skin & Beauty", aliases: ["skin & beauty", "skin and beauty", "skin"], items: [
-    { name: "AHK-Cu 100 mg", qty: 1, unit: "vial", price: 25, reconMl: 3 },
+    { name: "AHK-Cu 50 mg", qty: 1, unit: "vial", price: 25, reconMl: 3 }, // Master Dosing 50 mg vial, $25
     { name: "GHK-Cu 50 mg", qty: 2, unit: "vial", price: 25, reconMl: 3 },
     { name: "Melanotan I 10 mg", qty: 1, unit: "vial", price: 25, reconMl: 2 },
   ] },
@@ -135,6 +135,13 @@ export function readSex(answers: Record<string, string>): Sex {
   if (/^f(emale)?\b/.test(v) || v === "woman") return "female";
   return "unknown";
 }
+
+// "12-Month Commitment" answer from the intake checkbox (Micah 2026-12-16).
+export function wants12Month(answers: Record<string, string>): boolean {
+  const v = String(answers["12-Month Commitment"] || "").trim().toLowerCase();
+  return !!v && !/^(no|false|0|off|unchecked)\b/.test(v);
+}
+export const COMMIT12_LABEL = "12-Month Commitment Requested";
 
 export type Line = { name: string; qtyText: string; amount: number | null; amountText?: string };
 export type Quote = { label: string; lines: Line[]; subtotal: number; bac: number; shipping: number; total: number; card: number; note?: string };
@@ -234,6 +241,7 @@ ${ruo}`;
   }
 
   const quotes = cycles.flatMap((c) => cycleQuotes(c, sex));
+  const commit12 = wants12Month(answers);
   const names = cycles.map((c) => c.name);
   const sexLabel = sex === "male" ? "Male" : sex === "female" ? "Female" : "";
   const pill = (t: string) => `<span style="display:inline-block;background:#f8f4ea;border:1px solid #dfd2b2;color:#7a6127;font-family:Montserrat,Arial,Helvetica,sans-serif;font-size:12px;font-weight:600;padding:5px 11px;border-radius:999px;margin:0 6px 6px 0;">${esc(t)}</span>`;
@@ -242,13 +250,13 @@ ${ruo}`;
   const inner = `${h1("Your Starting Research Protocol")}
 <p style="${P}">${hi}</p>
 <p style="${P}">Thank you for completing your BioLinked intake. Based on your selected focus area${cycles.length > 1 ? "s" : ""}${sexLabel ? " and profile" : ""}, here is your automated starting research reference and estimated quote${cycles.length > 1 ? " for each cycle" : ""}.</p>
-<div style="margin:0 0 8px;">${names.map(pill).join("")}${sexLabel ? pill("Profile: " + sexLabel) : ""}</div>
+<div style="margin:0 0 8px;">${names.map(pill).join("")}${sexLabel ? pill("Profile: " + sexLabel) : ""}${commit12 ? pill(COMMIT12_LABEL) : ""}</div>
 ${unknownNote}
 ${quotes.map(table).join("\n")}
 <div style="margin:24px 0 6px;padding:16px 18px;background:#111214;border-radius:8px;border-left:3px solid #C9AE6A;"><p style="margin:0;font-family:Montserrat,Arial,Helvetica,sans-serif;font-size:13.5px;line-height:1.6;color:#f0f0f0;">${esc(CTA)}</p></div>
 ${ruo}`;
 
-  const tl: string[] = [first ? `Hi ${first},` : "Hi,", "", "Thank you for completing your BioLinked intake. Here is your automated starting research reference and estimated quote.", ""];
+  const tl: string[] = [first ? `Hi ${first},` : "Hi,", "", ...(commit12 ? [COMMIT12_LABEL + " — show me a full 12-month protocol.", ""] : []), "Thank you for completing your BioLinked intake. Here is your automated starting research reference and estimated quote.", ""];
   for (const q of quotes) {
     tl.push(q.label.toUpperCase());
     for (const l of q.lines) tl.push(`- ${l.name} — ${l.qtyText} — ${l.amount == null ? "" : money(l.amount)}`);

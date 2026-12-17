@@ -1,3 +1,10 @@
+## 2026-12-16 — Intake: 6/12 Months + 12-month commitment checkbox; auto-email Armo $2/tab, AHK-Cu 50 mg, commitment badge (Micah approved, pt1475u/pt1476u)
+
+- intake/index.html and intake.html (in sync): Preferred Cycle Length gains "6 Months" and "12 Months" (8 options, 4x2 on desktop). New gold-bordered checkbox under it: "I'm serious about my health and ready to commit — show me a full 12-month protocol". Submit records 12-Month Commitment (Yes — show me a full 12-month protocol / No) in answers, so it appears in the owner intake email; the Goals collector excludes this checkbox.
+- intake-confirm auto-email: Armodafinil 250 mg 50 tablets $2/tab ($100) in Cognitive Enhancement ($229.98 / card $236.88) and Energy Stack ($214.98 / card $221.43); Skin & Beauty AHK-Cu 100 mg -> AHK-Cu 50 mg ($25, total unchanged $119.97). When the 12-month box is checked, a gold "12-Month Commitment Requested" pill shows in the email header.
+- Sheets: Master Dosing Armodafinil sell $1 -> $2, AHK-Cu 100 mg -> 50 mg (dose ~3.33 mg -> ~1.67 mg, 3 mL, 10u); Master Cycles Skin & Beauty AHK-Cu 50 mg, ~1.67 mg.
+- Tests: tools/intake-auto-email-test.ts all pass (62 checks); Chromium 1280/390 on both intake URLs: no console errors, no overflow.
+
 ## 2026-12-16 — Intake form: Research Focus Areas and Primary Focus now list all 10 Master Cycles (Micah pt1464u)
 
 - Request: Micah Dec 16: "Also need to update intake form with new cycles please fix."
