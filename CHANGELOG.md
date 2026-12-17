@@ -1,3 +1,11 @@
+## 2026-12-16 — /annaleah/: bloodwork added to Labs tab (Micah pt1486u)
+
+- Request: Micah Dec 16: "Add her blood work please". Two LabCorp draws: 06/19/2026 (CBC with differential, CMP, lipid panel) and 12/07/2026 (estradiol, prolactin, 17-OH progesterone, total testosterone, FSH).
+- New `annaleah/labs-dec2026.js` (window.AL_LABS), loaded before the page script; `LABS=window.AL_LABS`. Custom wellness score 34x4 + 9x3 + 2x1 = 165 / 180 = 91.67 -> 92. Not scored: BUN/creatinine ratio, globulin, VLDL (calculated). PhenoAge not estimated (no hs-CRP).
+- Out of range: prolactin 4.7 (4.8-23.4, low), LDL 100 (0-99, high). Total testosterone 10 at premenopausal floor (scored 3).
+- Home Bloodwork tile shows the real sub-line and score. sw.js CACHE + -labs1216, labs file added to ASSETS. No protocol, schedule or invoice changes. No PHI on page.
+- Tests: node --check labs JS, inline JS, sw.js OK; local Chromium+WebKit 1280/390: Labs opens, 52/52 tips open with definitions, banner math matches, no errors, no overflow.
+
 ## 2026-12-16 — Intake auto-email: 1-line compound descriptions + intake quick wins from the Papi review (Micah approved, pt1482u)
 
 - intake-confirm auto-email (`_shared/intake-protocol-email.ts`): every compound and BAC row shows a muted 1-line plain-English description (`.item-sub`, 12px gray) under its bold name, condensed from the Master Dosing "Definition" column. No dosing/recon text; "(12-month supply)" kept on Glutathione 1500 mg x16 and HGH 40 IU; sender stays BioLinked Solutions only.
