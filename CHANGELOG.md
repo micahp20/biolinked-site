@@ -1,3 +1,10 @@
+## 2026-12-17 — /krenton/ Cycle 1 paid; /cwilson/ Retatrutide 60 mg added, paid + shipped (Micah pt1497u)
+
+- Request: Micah Dec 17: "Vaness and Kyle and chase are paid …update chase protocol with Reta 60mg recon 3ml dosage 10 units Monday only".
+- /krenton/: Cycle 1 · Holy Trinity INV status quote -> paid ("✔ Paid · Cycle 1 · Holy Trinity"), PAID=1369.96, DUE=0 (no Pay now); MINE purpose drops "Quoted · "; schedule seed unchanged (paid compounds now show). sw.js CACHE krenton-protocol-v6-paid-20261217. cart-config: krenton removed (create-payment-intent redeployed).
+- /cwilson/: Retatrutide · 60 mg added (3 mL BAC = 20 mg/mL, 2 mg = 10u, Monday AM only, 30 doses/vial) to ALL (protocol card + condensed bl-definitions short), MINE, CYC, gkSeed (reta60, days [1], AM), NOTES (Tip 01 schedule + Tip 02 mixing, matches schedule), INV new paid line $109.99 (Reta 60 mg $100 + 2-Day UPS $9.99, shipped 12/16 UPS 1Z2JF4390302826495). SS-31 order/schedule untouched. GK_PROTOCOL_REV 1 -> 2. sw.js CACHE + -reta60-1217.
+- P/L (Supabase): pl_sales 994-996 Vanessa (VBERNAL-ARMO-PAID-PULL-20261216), 997-1002 Kyle (KRENTON-C1-PAID-PULL-20261216), 1003-1004 Chase (CWILSON-RETA60-PAID-PULL-20261216); inventory pulled once. /vbernal-quintana/ page not edited (protected).
+
 ## 2026-12-17 — Biological age: Estimated card when 1–2 markers are missing (Micah pt1495u)
 
 - Request: Micah Dec 17: "Can we do biological age and if we don't have all the bowel markers always air on the side of being older" -> "Yes please do".
