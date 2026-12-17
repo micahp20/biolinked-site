@@ -28,7 +28,7 @@ type Item = {
   reconMl?: number;    // BAC mL per vial (0 / undefined = none)
   who?: Who;           // restrict to male / female clients
 };
-export type Cycle = { key: string; name: string; aliases: string[]; items: Item[] };
+export type Cycle = { key: string; name: string; aliases: string[]; items: Item[]; menOnly?: boolean };
 
 const SUPPLY = " (12-month supply)";
 
@@ -60,7 +60,7 @@ export const CYCLES: Cycle[] = [
   ] },
   { key: "sexual", name: "Sexual Health & Hormonal Balance", aliases: ["sexual health & hormonal balance", "sexual health and hormonal balance", "sexual health", "hormonal balance"], items: [
     { name: "Testosterone Cyp 250 mg/mL (10 mL)", qty: 5, unit: "vial", price: 100, who: "male" }, // Master Cycles: year supply @ $100/vial, male only
-    { name: "Kisspeptin-10 10 mg", qty: 2, unit: "vial", price: 25, reconMl: 2 },
+    { name: "Kisspeptin-10 10 mg", qty: 2, unit: "vial", price: 25, reconMl: 2, who: "female" }, // Micah 2026-12-16 (pt1477u): women only
     { name: "Oxytocin 10 mg", qty: 1, unit: "vial", price: 25, reconMl: 10 },
     { name: "PT-141 10 mg", qty: 1, unit: "vial", price: 25, reconMl: 2 },
   ] },
@@ -68,7 +68,6 @@ export const CYCLES: Cycle[] = [
     { name: "CJC-1295 / Ipamorelin 10 mg (5/5)", qty: 2, unit: "vial", price: 45, reconMl: 2 },
     { name: "IGF-1 LR3 1 mg", qty: 2, unit: "vial", price: 50, reconMl: 1 },
     { name: "KLOW 80 mg", qty: 2, unit: "vial", price: 60, reconMl: 3 },
-    { name: "AOD-9604 5 mg", qty: 2, unit: "vial", price: 25, reconMl: 2 },
     { name: "5-Amino-1MQ 50 mg", qty: 1, unit: "vial", price: 50, reconMl: 3 },
   ] },
   { key: "sleep", name: "Sleep & Stress Relief", aliases: ["sleep & stress relief", "sleep and stress relief", "sleep & stress", "sleep and stress", "sleep"], items: [
@@ -77,7 +76,8 @@ export const CYCLES: Cycle[] = [
     { name: "Pinealon 10 mg", qty: 2, unit: "vial", price: 25, reconMl: 2 },
     { name: "N-Acetyl Selank Amidate 30 mg", qty: 1, unit: "vial", price: 40, reconMl: 3 },
   ] },
-  { key: "holy-trinity", name: "Holy Trinity", aliases: ["holy trinity"], items: [
+  // Micah 2026-12-16 (pt1477u): Holy Trinity is men only.
+  { key: "holy-trinity", name: "Holy Trinity (Men Only)", aliases: ["holy trinity", "holy trinity men only"], menOnly: true, items: [
     { name: "Testosterone Cyp 250 mg/mL (10 mL)", qty: 5, unit: "vial", price: 120, who: "male" }, // Master Cycles: year supply @ $120/vial, male only
     { name: "Retatrutide 30 mg", qty: 4, unit: "vial", price: 50, reconMl: 3 },
     { name: "HGH 40 IU" + SUPPLY, qty: 13, unit: "vial", price: 45, reconMl: 3 },
@@ -171,9 +171,15 @@ function quoteFor(cycle: Cycle, sex: "male" | "female", label?: string): Quote {
   return { label: label || cycle.name, lines, subtotal: sub, bac: b.amount, shipping: SHIP, total, card: cardTotal(total) };
 }
 
+export const HT_WOMEN_NOTE = "Holy Trinity is a men-only stack — reply to this email and our team can build a tailored women's equivalent.";
+
 // Quotes to show for one cycle. Unknown sex: show the male and female versions
 // when they differ (Longevity HGH count, male-only Testosterone).
 export function cycleQuotes(cycle: Cycle, sex: Sex): Quote[] {
+  if (cycle.menOnly) {
+    if (sex === "female") return [{ label: cycle.name, lines: [], subtotal: 0, bac: 0, shipping: 0, total: 0, card: 0, note: HT_WOMEN_NOTE }];
+    return [quoteFor(cycle, "male", cycle.name)]; // men, and unspecified sex: men's version only
+  }
   const differs = cycle.items.some((it) => it.who && it.who !== "all") ;
   if (sex !== "unknown") return [quoteFor(cycle, sex)];
   if (!differs) return [quoteFor(cycle, "female")];
@@ -182,6 +188,8 @@ export function cycleQuotes(cycle: Cycle, sex: Sex): Quote[] {
 }
 
 function table(q: Quote) {
+  if (q.note) return `<div style="font-family:Montserrat,Arial,Helvetica,sans-serif;font-size:12px;letter-spacing:1.4px;text-transform:uppercase;color:#8a6e2f;font-weight:700;margin:24px 0 10px;border-bottom:1px solid #ece6d8;padding-bottom:6px;">${esc(q.label)}</div>
+<div style="padding:14px 18px;background:#faf8f3;border:1px solid #e8dfc8;border-radius:8px;font-family:Montserrat,Arial,Helvetica,sans-serif;font-size:13.5px;line-height:1.6;color:#3a3a3a;">${esc(q.note)}</div>`;
   const td = 'padding:11px 6px;border-bottom:1px solid #f0ede5;vertical-align:top;font-family:Montserrat,Arial,Helvetica,sans-serif;font-size:13.5px;color:#141414;';
   const rows = q.lines.map((l) => `<tr><td style="${td}"><span style="font-weight:600;">${esc(l.name)}</span></td><td align="right" style="${td}text-align:right;white-space:nowrap;color:#3a3a3a;">${esc(l.qtyText)}</td><td align="right" style="${td}text-align:right;white-space:nowrap;">${l.amount == null ? esc(l.amountText || "") : money(l.amount)}</td></tr>`).join("");
   const th = 'text-align:left;font-family:Montserrat,Arial,Helvetica,sans-serif;font-size:11px;text-transform:uppercase;letter-spacing:0.9px;color:#777;padding:8px 6px;border-bottom:1px solid #e7e3d9;';
@@ -241,11 +249,12 @@ ${ruo}`;
   }
 
   const quotes = cycles.flatMap((c) => cycleQuotes(c, sex));
+  const priced = quotes.filter((q) => !q.note);
   const commit12 = wants12Month(answers);
   const names = cycles.map((c) => c.name);
   const sexLabel = sex === "male" ? "Male" : sex === "female" ? "Female" : "";
   const pill = (t: string) => `<span style="display:inline-block;background:#f8f4ea;border:1px solid #dfd2b2;color:#7a6127;font-family:Montserrat,Arial,Helvetica,sans-serif;font-size:12px;font-weight:600;padding:5px 11px;border-radius:999px;margin:0 6px 6px 0;">${esc(t)}</span>`;
-  const unknownNote = sex === "unknown" && quotes.length !== cycles.length
+  const unknownNote = sex === "unknown" && cycles.some((c) => cycleQuotes(c, sex).length > 1)
     ? `<p style="${P}font-size:13px;color:#555;">Because your intake did not list Male or Female, both versions are shown below where they differ.</p>` : "";
   const inner = `${h1("Your Starting Research Protocol")}
 <p style="${P}">${hi}</p>
@@ -259,6 +268,7 @@ ${ruo}`;
   const tl: string[] = [first ? `Hi ${first},` : "Hi,", "", ...(commit12 ? [COMMIT12_LABEL + " — show me a full 12-month protocol.", ""] : []), "Thank you for completing your BioLinked intake. Here is your automated starting research reference and estimated quote.", ""];
   for (const q of quotes) {
     tl.push(q.label.toUpperCase());
+    if (q.note) { tl.push(q.note, ""); continue; }
     for (const l of q.lines) tl.push(`- ${l.name} — ${l.qtyText} — ${l.amount == null ? "" : money(l.amount)}`);
     tl.push(`Shipping (2-Day UPS) — ${money(q.shipping)}`);
     tl.push(`Estimated Total (Venmo / Zelle): ${money(q.total)}`);
@@ -266,7 +276,7 @@ ${ruo}`;
   }
   tl.push(CTA, "", "Research Use Only (RUO): This automated summary is provided strictly for research and educational reference only — not medical advice, diagnosis, or treatment. It was generated directly from your selected focus areas and has not been reviewed against your lab work, health conditions, or current medications. Always consult a licensed healthcare provider before use.", "", "BioLinked Solutions");
   const subject = `${T}Your BioLinked Starting Research Quote — ${names.join(", ")}`.slice(0, 180);
-  return { subject, html: shell(test, inner), text: tl.join("\n"), cycles: names, quotes: quotes.map((q) => ({ label: q.label, total: q.total, card: q.card })) };
+  return { subject, html: shell(test, inner), text: tl.join("\n"), cycles: names, quotes: priced.map((q) => ({ label: q.label, total: q.total, card: q.card })) };
 }
 
 // Where the client email goes. Test runs only ever go to the owner inbox.
