@@ -1,3 +1,12 @@
+## 2026-12-16 — Intake auto-email: 1-line compound descriptions + intake quick wins from the Papi review (Micah approved, pt1482u)
+
+- intake-confirm auto-email (`_shared/intake-protocol-email.ts`): every compound and BAC row shows a muted 1-line plain-English description (`.item-sub`, 12px gray) under its bold name, condensed from the Master Dosing "Definition" column. No dosing/recon text; "(12-month supply)" kept on Glutathione 1500 mg x16 and HGH 40 IU; sender stays BioLinked Solutions only.
+- Subject: 1–2 cycles listed, 3+ cycles "— N Selected Cycles" (no mid-word cut). Female + only Holy Trinity: "Your BioLinked Intake — Custom Protocol Options".
+- Primary Focus pill (form field "Primary Goal" or "Primary Focus") beside Profile; "$19.99 intake fee ... credits toward your first order" note under the CTA; BAC Water counted in bottles.
+- Test detection (`intake-confirm`): only "[TEST]..." or the standalone word "test" counts, so "Testa" is a real client; greeting cleanup follows the same rule.
+- intake/index.html and intake.html (in sync): success screen says the starting research quote email is on its way (check spam/promotions, reply with chosen cycle(s)); email format validation with inline error; "Previous Reactions" and "Anything else we should know?" optional; required * on sleep hours; Female hides + unchecks Holy Trinity (Men Only) in focus areas and primary focus; "No significant conditions" mutually exclusive; $20 credit copy -> $19.99; failed/invalid optional bloodwork uploads show an inline warning and no longer block submit.
+- Tests: tools/intake-auto-email-test.ts all pass incl. new checks; node --check inline JS OK; Chromium 1280/390 on both intake URLs pass (/workspace/intake-auto-email/qw/test.py).
+
 ## 2026-12-16 — Intake: AOD-9604 off Muscle Building, Kisspeptin-10 women only, Holy Trinity men only (Micah pt1477u)
 
 - Master Cycles (sheet, tab Untitled): deleted the Muscle Building AOD-9604 5 mg row (no blank row); Kisspeptin-10 10 mg notes now "run straight; WOMEN clients only"; Holy Trinity renamed "Holy Trinity (Men Only)" on all 4 rows with "MEN clients only" in Timing / Notes.

@@ -4,7 +4,7 @@
 // with 7-day signed links. Resend key comes from Supabase Vault.
 // 2026-12-16 (Micah approved): also emails the client an automated starting
 // research quote for the Master Cycles they checked (see _shared/intake-protocol-email.ts).
-import { buildClientEmail, clientRecipient, FROM as CLIENT_FROM } from "../_shared/intake-protocol-email.ts";
+import { buildClientEmail, clientRecipient, isTestIntake, FROM as CLIENT_FROM } from "../_shared/intake-protocol-email.ts";
 const ORIGINS = ["https://biolinkedsolutions.com", "https://www.biolinkedsolutions.com", "http://localhost:8812"];
 const OWNER = "admin@biolinkedsolutions.com";
 const FROM = "BioLinked Solutions <admin@biolinkedsolutions.com>"; // verified Resend domain (biolinkedsolutions.com)
@@ -35,7 +35,7 @@ Deno.serve(async (req) => {
   delete answers["_gotcha"];
   const paths = (Array.isArray(b?.paths) ? b.paths : []).map(String).filter((p: string) => /^intake\/[A-Za-z0-9-]+\/[^/]{1,180}$/.test(p)).slice(0, 10);
   const first = answers["First Name"] || "", last = answers["Last Name"] || "";
-  const test = /^\[?test\b/i.test(first) || /^\[?test\b/i.test(answers["Electronic Signature"] || "");
+  const test = isTestIntake(answers); // "[TEST] ..." or standalone "test" only (not "Testa")
   const ins = await fetch(`${SB}/rest/v1/intake_submissions`, { method: "POST", headers: { ...H, Prefer: "return=representation" }, body: JSON.stringify({ first_name: first, last_name: last, email: answers["Email"] || null, phone: answers["Phone"] || null, answers, bloodwork_paths: paths, is_test: test }) });
   if (!ins.ok) return out({ error: "save failed" }, 500);
   const row = (await ins.json())[0];

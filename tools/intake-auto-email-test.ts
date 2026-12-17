@@ -101,3 +101,48 @@ writeFileSync("/workspace/intake-auto-email/out/ht-female-note.html", htf.html);
 writeFileSync("/workspace/intake-auto-email/out/ht-unknown.html", htu.html);
 writeFileSync("/workspace/intake-auto-email/out/sexual-male.html", sxm.html);
 console.log(fail ? fail + " FAILED" : "ALL PASS (incl. pt1477u)");
+
+// 2026-12-16 (Micah pt1482u): 1-line compound descriptions + intake quick wins (Papi review).
+import { describe as descOf, isTestIntake, CREDIT_NOTE } from "../supabase/functions/_shared/intake-protocol-email.ts";
+{
+  const missing: string[] = [];
+  for (const c of CYCLES) for (const it of c.items) if (!descOf(it.name)) missing.push(it.name);
+  ok(missing.length === 0 && !!descOf("BAC Water 30 mL"), "every cycle compound + BAC has a description " + missing.join(", "));
+  for (const [, d] of (await import("../supabase/functions/_shared/intake-protocol-email.ts")).DESCRIPTIONS) {
+    const w = d.split(/\s+/).length;
+    ok(w >= 8 && w <= 16 && !/\b\d+(\.\d+)?\s?(u|iu|mg|mcg|ml)\b|recon|fasted|\bMon\b/i.test(d), `desc ok (${w}w): ${d}`);
+  }
+  const allNames: string[] = [];
+  for (const sex of ["Female", "Male", "Prefer not to say"]) {
+    const e = buildClientEmail({ "First Name": "Sarah", Goals: labels.join(", "), Sex: sex, "Primary Goal": "⏳ Longevity & Anti-Aging" });
+    const rows = [...e.html.matchAll(/<span style="font-weight:600;">([^<]+)<\/span>(<div class="item-sub"[^>]*>([^<]*)<\/div>)?/g)];
+    ok(rows.length > 0 && rows.every((r) => r[3] && r[3].trim()), `${sex}: every table row has .item-sub (${rows.length} rows)`);
+    ok(e.html.includes("Primary Focus: Longevity &amp; Anti-Aging"), sex + ": primary focus pill");
+    ok(e.html.includes(CREDIT_NOTE) && e.text.includes(CREDIT_NOTE), sex + ": $19.99 credit note");
+    ok(!/BAC Water[^<]*<\/span>[\s\S]{0,400}?<td[^>]*>\d+ vials?<\/td>/.test(e.html), sex + ": BAC not in vials");
+    ok(/BAC Water \d+ mL[\s\S]{0,600}?\d+ bottles?/.test(e.html) && /BAC Water \d+ mL — \d+ bottles?/.test(e.text), sex + ": BAC in bottles");
+    ok(e.html.includes("Glutathione 1500 mg (12-month supply)") && e.html.includes("HGH 40 IU (12-month supply)"), sex + ": 12-month supply labels kept");
+    ok(!/micah/i.test(e.html + e.text + e.subject), sex + ": no personal name");
+    ok(!/\b\d+(\.\d+)?u\b|recon|fasted/i.test(e.text), sex + ": no dosing jargon");
+    if (sex === "Female") { writeFileSync("/workspace/intake-auto-email/out/desc-all-female.html", e.html); console.log("subject:", e.subject); }
+  }
+  ok(isTestIntake({ "First Name": "Testa" }) === false && isTestIntake({ "First Name": "Testy" }) === false && isTestIntake({ "Electronic Signature": "Testa Rossi" }) === false, "Testa NOT flagged as test");
+  ok(isTestIntake({ "First Name": "[TEST] Sarah" }) === true && isTestIntake({ "First Name": "test" }) === true && isTestIntake({ "First Name": "Test User" }) === true && isTestIntake({ "Electronic Signature": "[test] Bob" }) === true, "[TEST] / standalone test flagged");
+  const testa = buildClientEmail({ "First Name": "Testa", Goals: "Fat Loss" });
+  ok(testa.html.includes("Hi Testa,"), "Testa greeting kept");
+  const allSub = buildClientEmail({ Goals: labels.join(", "), Sex: "Female" }, true);
+  ok(allSub.subject === "[TEST] Your BioLinked Starting Research Quote — 10 Selected Cycles", "3+ cycles subject: " + allSub.subject);
+  const two = buildClientEmail({ Goals: "⏳ Longevity & Anti-Aging, 💎 Skin & Beauty", Sex: "Female" });
+  ok(two.subject === "Your BioLinked Starting Research Quote — Longevity & Anti-Aging, Skin & Beauty", "2 cycles subject: " + two.subject);
+  const one = buildClientEmail({ Goals: "Fat Loss", Sex: "Female" });
+  ok(one.subject === "Your BioLinked Starting Research Quote — Fat Loss", "1 cycle subject: " + one.subject);
+  const htf3 = buildClientEmail({ Goals: "👑 Holy Trinity (Men Only)", Sex: "Female" });
+  ok(htf3.subject === "Your BioLinked Intake — Custom Protocol Options", "female-only HT subject: " + htf3.subject);
+  const htf4 = buildClientEmail({ Goals: "👑 Holy Trinity (Men Only), 💎 Skin & Beauty", Sex: "Female" });
+  ok(htf4.subject.startsWith("Your BioLinked Starting Research Quote"), "female HT + skin keeps quote subject: " + htf4.subject);
+  const pf2 = buildClientEmail({ Goals: "Fat Loss", "Primary Focus": "⚖️ Fat Loss" });
+  ok(pf2.html.includes("Primary Focus: Fat Loss"), "Primary Focus key works");
+  const pf0 = buildClientEmail({ Goals: "Fat Loss" });
+  ok(!pf0.html.includes("Primary Focus:"), "no primary focus pill when absent");
+}
+console.log(fail ? fail + " FAILED" : "ALL PASS (incl. pt1482u descriptions + quick wins)");
