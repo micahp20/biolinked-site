@@ -1,3 +1,9 @@
+## 2026-12-16 — Intake form: Research Focus Areas and Primary Focus now list all 10 Master Cycles (Micah pt1464u)
+
+- Request: Micah Dec 16: "Also need to update intake form with new cycles please fix."
+- Master Cycles has 10 cycles; the intake listed 7. Added "👑 Holy Trinity", "⚡ Energy Stack" and "💎 Skin & Beauty" to both Research Focus Areas (checkboxes) and Primary Focus (radio, topgoal) in intake/index.html and intake.html (kept in sync per AGENTS.md).
+- Same .ci markup and handlers; 10 items make the 2-column grid an even 5x2 on desktop, single column on phones. Submission reads labels from the DOM, so no JS change. No pricing, dose or payment change.
+
 ## 2026-12-16 — /jlillard/: $19.99 intake fee credited on the unpaid 6-Month Protocol quote, $529.97 -> $509.98 (card $525.28) (Micah pt1445u)
 
 - Request: Micah Dec 16: "Make sure she gets a credit on here protocol please" — apply her paid $19.99 intake fee as a credit.
