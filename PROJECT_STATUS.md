@@ -3,6 +3,9 @@
 - Request: Micah Dec 16: "Also need to update intake form with new cycles please fix."
 - Master Cycles has 10 cycles; the intake listed 7. Added "👑 Holy Trinity", "⚡ Energy Stack" and "💎 Skin & Beauty" to both Research Focus Areas (checkboxes) and Primary Focus (radio, topgoal) in intake/index.html and intake.html (kept in sync per AGENTS.md).
 - Same .ci markup and handlers; 10 items make the 2-column grid an even 5x2 on desktop, single column on phones. Submission reads labels from the DOM, so no JS change. No pricing, dose or payment change.
+## 2026-12-16 — intake-confirm automated client quote email (Micah approved)
+
+- New `_shared/intake-protocol-email.ts` builds the client starting-quote email from Master Cycles / Master Dosing (read 2026-12-16). `intake-confirm` sends it after the owner notification and records both results in `intake_submissions.emails`. Tests in `tools/intake-auto-email-test.ts`.
 
 ## 2026-12-16 — /jlillard/: $19.99 intake fee credited on the unpaid 6-Month Protocol quote, $529.97 -> $509.98 (card $525.28) (Micah pt1445u)
 
