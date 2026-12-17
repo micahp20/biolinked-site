@@ -1,6 +1,6 @@
 // BioLinked client protocol service worker — network-first so the protocol is
 // never stale. Scoped to /nbrown/.
-const CACHE = 'nbrown-protocol-v1-20261216-bioage5';
+const CACHE = 'nbrown-protocol-v1-20261216-bioage5-bioage6';
 const ASSETS = [
   '/portal-extras.css?v=1',
   '/portal-extras.js?v=8',
@@ -14,7 +14,7 @@ const ASSETS = [
   '/bl-dose-slider.js?v=9',
   '/schedule-editor-ds.js?v=8',
   '/compound-library.js?v=3',
-  '/bio-age.js?v=5',
+  '/bio-age.js?v=6',
   '/nbrown/',
   '/nbrown/index.html',
   '/nbrown/manifest.json',
