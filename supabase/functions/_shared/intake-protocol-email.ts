@@ -142,8 +142,62 @@ export function wants12Month(answers: Record<string, string>): boolean {
   return !!v && !/^(no|false|0|off|unchecked)\b/.test(v);
 }
 export const COMMIT12_LABEL = "12-Month Commitment Requested";
+export const CREDIT_NOTE = "Paid the $19.99 intake fee? That $19.99 credits toward your first order.";
 
-export type Line = { name: string; qtyText: string; amount: number | null; amountText?: string };
+// Primary Focus from the intake (the form sends it as "Primary Goal"), emoji stripped.
+export function readPrimaryFocus(answers: Record<string, string>): string {
+  const v = String(answers["Primary Focus"] || answers["Primary Goal"] || "").replace(/&amp;/gi, "&");
+  return v.replace(/[^\p{L}\p{N}&+/\-\s(),.]/gu, " ").replace(/\s+/g, " ").trim();
+}
+
+// Test submissions: "[TEST] ..." or the standalone word "test" only — never real names like "Testa".
+export function isTestIntake(answers: Record<string, string>): boolean {
+  const re = /^\s*(\[test\]|test(\s|$))/i;
+  return re.test(String(answers["First Name"] || "")) || re.test(String(answers["Electronic Signature"] || ""));
+}
+
+export type Line = { name: string; qtyText: string; amount: number | null; amountText?: string; desc?: string };
+
+// 1-line plain-English compound descriptions (Micah approved 2026-12-16, pt1482u),
+// condensed from the Master Dosing "Definition" column / assets/bl-definitions.json.
+// No dosing, reconstitution or unit text.
+export const DESCRIPTIONS: [RegExp, string][] = [
+  [/^Retatrutide\b/i, "A next-generation weight-loss peptide that quiets appetite and supports steady fat loss."],
+  [/^Tesamorelin\b/i, "A growth hormone-releasing peptide best known for trimming belly fat and supporting lean muscle."],
+  [/^MOTS-c\b/i, "A mitochondrial peptide that acts like an exercise signal, supporting energy and fat metabolism."],
+  [/^NAD\+/i, "A coenzyme every cell needs to make energy and repair DNA, supporting energy and healthy aging."],
+  [/^N-Acetyl Semax/i, "A nootropic peptide researched for sharper focus, memory and mental energy."],
+  [/^N-Acetyl Selank/i, "A calming nootropic peptide that eases stress without sedation while supporting focus and mood."],
+  [/^N-Acetyl Adamax/i, "An enhanced, longer-acting version of Semax that supports focus, memory and mental energy."],
+  [/^Armodafinil\b/i, "A long-acting wakefulness compound that promotes clear, steady alertness and focus."],
+  [/^BPC-157 \/ TB-500/i, "The classic repair pairing that speeds healing of muscles, tendons, ligaments and joints."],
+  [/^Cartalax\b/i, "A cartilage bioregulator peptide that supports joint comfort, flexibility and repair."],
+  [/^KPV\b/i, "A small anti-inflammatory peptide that calms inflammation, especially in the gut and skin."],
+  [/^GHK-Cu\b/i, "A natural copper peptide that supports firmer, smoother skin, hair growth and tissue repair."],
+  [/^AHK-Cu\b/i, "A copper peptide focused on hair, supporting thicker, fuller hair and healthier skin."],
+  [/^FOXO4-DRI\b/i, "A senolytic peptide that clears out worn-out “zombie” cells, supporting healthy aging."],
+  [/^Glutathione\b/i, "Your body\u2019s master antioxidant, supporting detox, immune function and brighter skin."],
+  [/^SS-31\b/i, "A mitochondrial peptide that helps cells make energy efficiently, supporting endurance and healthy aging."],
+  [/^HGH\b/i, "Human growth hormone, supporting lean muscle, fat loss, recovery, skin and energy."],
+  [/^Testosterone Cyp/i, "The primary male hormone, given as testosterone replacement to support energy, muscle, libido and mood."],
+  [/^Kisspeptin/i, "A natural brain peptide that switches on reproductive hormones and supports libido and fertility."],
+  [/^Oxytocin\b/i, "The natural “bonding hormone”, supporting connection, intimacy and calm."],
+  [/^PT-141\b/i, "A libido peptide that works in the brain, increasing sexual desire and arousal."],
+  [/^CJC-1295 \/ Ipamorelin/i, "A two-peptide blend that boosts your own growth hormone for lean muscle, sleep and recovery."],
+  [/^IGF-1 LR3\b/i, "A long-acting growth factor that drives muscle repair, recovery and growth."],
+  [/^KLOW\b/i, "A four-peptide recovery blend supporting tissue repair, healthier skin and calmer inflammation."],
+  [/^5-Amino-1MQ\b/i, "A small molecule that shifts metabolism toward burning fat while preserving lean muscle."],
+  [/^DSIP\b/i, "Delta sleep-inducing peptide, promoting deep, restorative sleep and stress resilience."],
+  [/^Epithalon\b/i, "A longevity peptide that supports healthy aging and restores natural sleep rhythms."],
+  [/^Pinealon\b/i, "A brain bioregulator peptide that supports memory, sleep and circadian rhythm."],
+  [/^Tadalafil\b/i, "A long-acting compound (Cialis) that improves blood flow for erections and vascular health."],
+  [/^Melanotan I\b/i, "A selective tanning peptide that builds natural melanin for a gradual tan and sun protection."],
+  [/^BAC Water\b/i, "Sterile water supplied to mix your peptides before research use."],
+];
+export function describe(name: string): string {
+  for (const [re, d] of DESCRIPTIONS) if (re.test(name)) return d;
+  return "";
+}
 export type Quote = { label: string; lines: Line[]; subtotal: number; bac: number; shipping: number; total: number; card: number; note?: string };
 
 function bacFor(ml: number) {
@@ -152,7 +206,7 @@ function bacFor(ml: number) {
   if (ml <= 30) { const q = Math.ceil(ml / 10); return { name: "BAC Water 10 mL", qty: q, amount: r2(q * BAC10) }; }
   const q = Math.ceil(ml / 30); return { name: "BAC Water 30 mL", qty: q, amount: r2(q * BAC30) };
 }
-const qtyText = (q: number, unit: "vial" | "tablet") => q + " " + unit + (q === 1 ? "" : "s");
+const qtyText = (q: number, unit: "vial" | "tablet" | "bottle") => q + " " + unit + (q === 1 ? "" : "s");
 
 function quoteFor(cycle: Cycle, sex: "male" | "female", label?: string): Quote {
   const lines: Line[] = [];
@@ -162,10 +216,10 @@ function quoteFor(cycle: Cycle, sex: "male" | "female", label?: string): Quote {
     const amt = r2(it.lineTotal ?? it.qty * it.price);
     sub += amt;
     ml += (it.reconMl || 0) * (it.unit === "vial" ? it.qty : 0);
-    lines.push({ name: it.name, qtyText: qtyText(it.qty, it.unit), amount: amt });
+    lines.push({ name: it.name, qtyText: qtyText(it.qty, it.unit), amount: amt, desc: describe(it.name) });
   }
   const b = bacFor(ml);
-  if (b.qty) { lines.push({ name: b.name, qtyText: qtyText(b.qty, "vial"), amount: b.amount }); sub += b.amount; }
+  if (b.qty) { lines.push({ name: b.name, qtyText: qtyText(b.qty, "bottle"), amount: b.amount, desc: describe(b.name) }); sub += b.amount; }
   sub = r2(sub);
   const total = r2(sub + SHIP);
   return { label: label || cycle.name, lines, subtotal: sub, bac: b.amount, shipping: SHIP, total, card: cardTotal(total) };
@@ -191,7 +245,7 @@ function table(q: Quote) {
   if (q.note) return `<div style="font-family:Montserrat,Arial,Helvetica,sans-serif;font-size:12px;letter-spacing:1.4px;text-transform:uppercase;color:#8a6e2f;font-weight:700;margin:24px 0 10px;border-bottom:1px solid #ece6d8;padding-bottom:6px;">${esc(q.label)}</div>
 <div style="padding:14px 18px;background:#faf8f3;border:1px solid #e8dfc8;border-radius:8px;font-family:Montserrat,Arial,Helvetica,sans-serif;font-size:13.5px;line-height:1.6;color:#3a3a3a;">${esc(q.note)}</div>`;
   const td = 'padding:11px 6px;border-bottom:1px solid #f0ede5;vertical-align:top;font-family:Montserrat,Arial,Helvetica,sans-serif;font-size:13.5px;color:#141414;';
-  const rows = q.lines.map((l) => `<tr><td style="${td}"><span style="font-weight:600;">${esc(l.name)}</span></td><td align="right" style="${td}text-align:right;white-space:nowrap;color:#3a3a3a;">${esc(l.qtyText)}</td><td align="right" style="${td}text-align:right;white-space:nowrap;">${l.amount == null ? esc(l.amountText || "") : money(l.amount)}</td></tr>`).join("");
+  const rows = q.lines.map((l) => `<tr><td style="${td}"><span style="font-weight:600;">${esc(l.name)}</span>${l.desc ? `<div class="item-sub" style="margin-top:3px;font-family:Montserrat,Arial,Helvetica,sans-serif;font-size:12px;line-height:1.45;color:#7a7a7a;font-weight:400;">${esc(l.desc)}</div>` : ""}</td><td align="right" style="${td}text-align:right;white-space:nowrap;color:#3a3a3a;">${esc(l.qtyText)}</td><td align="right" style="${td}text-align:right;white-space:nowrap;">${l.amount == null ? esc(l.amountText || "") : money(l.amount)}</td></tr>`).join("");
   const th = 'text-align:left;font-family:Montserrat,Arial,Helvetica,sans-serif;font-size:11px;text-transform:uppercase;letter-spacing:0.9px;color:#777;padding:8px 6px;border-bottom:1px solid #e7e3d9;';
   const tr = (a: string, b: string, extra = "") => `<tr><td style="padding:4px 0;font-family:Montserrat,Arial,Helvetica,sans-serif;font-size:13.5px;color:#3a3a3a;${extra}">${a}</td><td align="right" style="padding:4px 0;text-align:right;font-family:Montserrat,Arial,Helvetica,sans-serif;font-size:13.5px;color:#3a3a3a;white-space:nowrap;${extra}">${b}</td></tr>`;
   return `<div style="font-family:Montserrat,Arial,Helvetica,sans-serif;font-size:12px;letter-spacing:1.4px;text-transform:uppercase;color:#8a6e2f;font-weight:700;margin:24px 0 10px;border-bottom:1px solid #ece6d8;padding-bottom:6px;">${esc(q.label)}</div>
@@ -230,7 +284,7 @@ const P = 'font-family:Montserrat,Arial,Helvetica,sans-serif;font-size:14px;line
 export type ClientEmail = { subject: string; html: string; text: string; cycles: string[]; quotes: { label: string; total: number; card: number }[] };
 
 export function buildClientEmail(answers: Record<string, string>, test = false): ClientEmail {
-  const first = String(answers["First Name"] || "").replace(/^\[?test\]?\s*/i, "").trim();
+  const first = String(answers["First Name"] || "").replace(/^\s*(\[test\]|test(?=\s|$))\s*/i, "").trim();
   const hi = first ? `Hi ${esc(first)},` : "Hi,";
   const sex = readSex(answers);
   const cycles = selectedCycles(answers);
@@ -251,6 +305,7 @@ ${ruo}`;
   const quotes = cycles.flatMap((c) => cycleQuotes(c, sex));
   const priced = quotes.filter((q) => !q.note);
   const commit12 = wants12Month(answers);
+  const primaryFocus = readPrimaryFocus(answers);
   const names = cycles.map((c) => c.name);
   const sexLabel = sex === "male" ? "Male" : sex === "female" ? "Female" : "";
   const pill = (t: string) => `<span style="display:inline-block;background:#f8f4ea;border:1px solid #dfd2b2;color:#7a6127;font-family:Montserrat,Arial,Helvetica,sans-serif;font-size:12px;font-weight:600;padding:5px 11px;border-radius:999px;margin:0 6px 6px 0;">${esc(t)}</span>`;
@@ -259,23 +314,30 @@ ${ruo}`;
   const inner = `${h1("Your Starting Research Protocol")}
 <p style="${P}">${hi}</p>
 <p style="${P}">Thank you for completing your BioLinked intake. Based on your selected focus area${cycles.length > 1 ? "s" : ""}${sexLabel ? " and profile" : ""}, here is your automated starting research reference and estimated quote${cycles.length > 1 ? " for each cycle" : ""}.</p>
-<div style="margin:0 0 8px;">${names.map(pill).join("")}${sexLabel ? pill("Profile: " + sexLabel) : ""}${commit12 ? pill(COMMIT12_LABEL) : ""}</div>
+<div style="margin:0 0 8px;">${names.map(pill).join("")}${sexLabel ? pill("Profile: " + sexLabel) : ""}${primaryFocus ? pill("Primary Focus: " + primaryFocus) : ""}${commit12 ? pill(COMMIT12_LABEL) : ""}</div>
 ${unknownNote}
 ${quotes.map(table).join("\n")}
-<div style="margin:24px 0 6px;padding:16px 18px;background:#111214;border-radius:8px;border-left:3px solid #C9AE6A;"><p style="margin:0;font-family:Montserrat,Arial,Helvetica,sans-serif;font-size:13.5px;line-height:1.6;color:#f0f0f0;">${esc(CTA)}</p></div>
+<div style="margin:24px 0 6px;padding:16px 18px;background:#111214;border-radius:8px;border-left:3px solid #C9AE6A;"><p style="margin:0;font-family:Montserrat,Arial,Helvetica,sans-serif;font-size:13.5px;line-height:1.6;color:#f0f0f0;">${esc(CTA)}</p><p style="margin:8px 0 0;font-family:Montserrat,Arial,Helvetica,sans-serif;font-size:12px;line-height:1.5;color:#CFB87C;">${esc(CREDIT_NOTE)}</p></div>
 ${ruo}`;
 
   const tl: string[] = [first ? `Hi ${first},` : "Hi,", "", ...(commit12 ? [COMMIT12_LABEL + " — show me a full 12-month protocol.", ""] : []), "Thank you for completing your BioLinked intake. Here is your automated starting research reference and estimated quote.", ""];
   for (const q of quotes) {
     tl.push(q.label.toUpperCase());
     if (q.note) { tl.push(q.note, ""); continue; }
-    for (const l of q.lines) tl.push(`- ${l.name} — ${l.qtyText} — ${l.amount == null ? "" : money(l.amount)}`);
+    for (const l of q.lines) { tl.push(`- ${l.name} — ${l.qtyText} — ${l.amount == null ? "" : money(l.amount)}`); if (l.desc) tl.push(`    ${l.desc}`); }
     tl.push(`Shipping (2-Day UPS) — ${money(q.shipping)}`);
     tl.push(`Estimated Total (Venmo / Zelle): ${money(q.total)}`);
     tl.push(`Card / Apple Pay total: ${money(q.card)} (includes 3% card processing fee)`, "");
   }
-  tl.push(CTA, "", "Research Use Only (RUO): This automated summary is provided strictly for research and educational reference only — not medical advice, diagnosis, or treatment. It was generated directly from your selected focus areas and has not been reviewed against your lab work, health conditions, or current medications. Always consult a licensed healthcare provider before use.", "", "BioLinked Solutions");
-  const subject = `${T}Your BioLinked Starting Research Quote — ${names.join(", ")}`.slice(0, 180);
+  if (primaryFocus) tl.splice(1, 0, "", "Primary Focus: " + primaryFocus);
+  tl.push(CTA, CREDIT_NOTE, "", "Research Use Only (RUO): This automated summary is provided strictly for research and educational reference only — not medical advice, diagnosis, or treatment. It was generated directly from your selected focus areas and has not been reviewed against your lab work, health conditions, or current medications. Always consult a licensed healthcare provider before use.", "", "BioLinked Solutions");
+  // Subject (Papi review 2026-12-16): never cut mid-word. 1–2 cycles listed; 3+ summarised.
+  // A woman who picked only Holy Trinity gets no quote table, so no "Starting Research Quote".
+  const subject = priced.length === 0
+    ? `${T}Your BioLinked Intake — Custom Protocol Options`
+    : names.length >= 3
+    ? `${T}Your BioLinked Starting Research Quote — ${names.length} Selected Cycles`
+    : `${T}Your BioLinked Starting Research Quote — ${names.join(", ")}`;
   return { subject, html: shell(test, inner), text: tl.join("\n"), cycles: names, quotes: priced.map((q) => ({ label: q.label, total: q.total, card: q.card })) };
 }
 
