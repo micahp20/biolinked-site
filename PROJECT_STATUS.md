@@ -1,3 +1,13 @@
+## 2026-12-17 — /lcanino/: new 12/07/2026 bloodwork added to Labs tab (Micah pt1493u)
+
+- Request: Micah Dec 17: "Update Lisa Canino Labs please". Labcorp draw collected 12/07/2026 07:52 (fasting: yes): TSH + Free T4, Free T3, CBC with differential, CMP, estradiol (MS) + free estradiol + SHBG, total/free testosterone, estradiol (Roche), IGF-1.
+- New `lcanino/labs-dec2026.js` (window.LC_LABS + earlier labs copied unchanged as window.LC_PREV_LABS), loaded before the page script; `LABS=window.LC_LABS`. The earlier Labs content (02/25/2026 full panel + 06/10/2026 hormone recheck, earlier score 80) is kept below the new results, marked "Earlier", not re-scored.
+- Custom wellness score 33x4 + 8x3 + 4x1 = 160 / 180 = 88.89 -> 89. Not scored: Roche estradiol (duplicate measurement), free estradiol %, BUN/creatinine ratio, globulin (calculated).
+- Out of range: total testosterone 101 (4-50, high; earlier 89), hematocrit 47.1 (34.0-46.6, high; earlier 48.6), RBC 5.29 (3.77-5.28, high), free estradiol 0.54 (0.6-7.1, low). Kidney improved: creatinine 0.91 (was 1.04), eGFR 75 (was 64).
+- Biological age card now uses the 12/07/2026 inputs + age 54 from the report; still "Needs CRP (hs-CRP)", so no PhenoAge.
+- Home Bloodwork tile shows the real sub-line and score 89. sw.js CACHE + -labs1217, labs file added to ASSETS. No protocol, schedule or invoice changes. No new PHI.
+- Tests: node --check labs JS, inline JS, sw.js OK; local Chromium+WebKit 1280/390: Labs opens, 82/82 tips open with definitions, banner math matches, earlier labs shown, no errors, no overflow.
+
 ## 2026-12-16 — /annaleah/: bloodwork added to Labs tab (Micah pt1486u)
 
 - Request: Micah Dec 16: "Add her blood work please". Two LabCorp draws: 06/19/2026 (CBC with differential, CMP, lipid panel) and 12/07/2026 (estradiol, prolactin, 17-OH progesterone, total testosterone, FSH).
