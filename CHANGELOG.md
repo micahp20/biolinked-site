@@ -7,6 +7,14 @@
 - New (PR #469): /mpauldino/ 41.9 (50.9); /lcanino/ 47.8 est (56.8); /annaleah/ 21.5 est (30.5); /cpauldino/ 26.8 (35.8); /bcox/ 40.5 est (49.5); /mdowland/ 14.7 est (23.6); /rhurst/ 59.0 est (68.0); /rsuttle/ 33.3 est (42.3); /swald/ ~44 custom est (~53); /mbahl/ 33.3 (42.2); /ttomlinson/ 45.3 (54.3).
 - bio-age.js?v=7 on all 37 non-protected pages that load it + their sw.js; CACHE + -bioage7. Protected /cpauldino/, /vbernal-quintana/, /rterry/ files untouched.
 
+## 2026-12-18 — /slindner/ + /lcanino/ MOTS-c added to household quotes; quoted compounds on schedules (Micah pt1513u)
+
+- Request: Micah Dec 18 7:38 AM: add MOTS-c to both orders and add everything just quoted to their schedules.
+- /slindner/ Cycle 8 quote now "Cycle 8 · Retatrutide + Wolverine + MOTS-c": Reta 30 mg x2 $100 + Wolverine 10 mg x2 $60 + MOTS-c 40 mg x1 $50 + $0 ship-together = $210.00 (card $216.30).
+- /lcanino/ Cycle 9 quote now "Cycle 9 · Tirzepatide + MOTS-c": Tirz 30 mg x2 $100 + MOTS-c 40 mg x1 $50 + 2-Day UPS $9.99 = $159.99 (card $164.79). No BAC on either.
+- Schedules: Scott adds Retatrutide 30 mg (Monday AM, 0.5 mg 5u, 3 mL) and MOTS-c 40 mg (Mon/Wed/Fri AM, ~1.67 mg 12.5u, 3 mL); Wolverine 500 mcg M-F PM stays. Lisa adds MOTS-c; Tirz stays. New rows use distinct names so existing cycle rows (and their old MOTS-c 10u entries) are untouched. One-time switch-on extended with a second key; existing saved/cloud entries kept. GK_PROTOCOL_REV 4; sw.js CACHE bumped.
+- cart-config regenerated. No P/L or inventory.
+
 ## 2026-12-18 — /slindner/ Cycle 8 $0 ship-together line label (health check fix)
 
 - The $0 line "Ships together with Lisa's order · no shipping charge" was counted as a shipping row by the health check. Relabelled "Ships together with Lisa's order · no charge"; amount $0 and total $160.00 unchanged. cart-config regenerated; slindner sw.js CACHE + -ship0.
