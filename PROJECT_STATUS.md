@@ -7,6 +7,10 @@
 - New (PR #469): /mpauldino/ 41.9 (50.9); /lcanino/ 47.8 est (56.8); /annaleah/ 21.5 est (30.5); /cpauldino/ 26.8 (35.8); /bcox/ 40.5 est (49.5); /mdowland/ 14.7 est (23.6); /rhurst/ 59.0 est (68.0); /rsuttle/ 33.3 est (42.3); /swald/ ~44 custom est (~53); /mbahl/ 33.3 (42.2); /ttomlinson/ 45.3 (54.3).
 - bio-age.js?v=7 on all 37 non-protected pages that load it + their sw.js; CACHE + -bioage7. Protected /cpauldino/, /vbernal-quintana/, /rterry/ files untouched.
 
+## 2026-12-18 — /slindner/ Cycle 8 $0 ship-together line label (health check fix)
+
+- The $0 line "Ships together with Lisa's order · no shipping charge" was counted as a shipping row by the health check. Relabelled "Ships together with Lisa's order · no charge"; amount $0 and total $160.00 unchanged. cart-config regenerated; slindner sw.js CACHE + -ship0.
+
 ## 2026-12-18 — /slindner/ + /lcanino/ new household quotes (Micah pt1508u)
 
 - Outcome: added Scott Cycle 8 quote (Reta 30 mg x2 + Wolverine 10 mg x2, $160.00, no shipping) and Lisa Cycle 9 quote (Tirzepatide 30 mg x2 + 2-Day UPS, $109.99). No BAC on either. Both note the orders ship together.
