@@ -7,6 +7,13 @@
 - New (PR #469): /mpauldino/ 41.9 (50.9); /lcanino/ 47.8 est (56.8); /annaleah/ 21.5 est (30.5); /cpauldino/ 26.8 (35.8); /bcox/ 40.5 est (49.5); /mdowland/ 14.7 est (23.6); /rhurst/ 59.0 est (68.0); /rsuttle/ 33.3 est (42.3); /swald/ ~44 custom est (~53); /mbahl/ 33.3 (42.2); /ttomlinson/ 45.3 (54.3).
 - bio-age.js?v=7 on all 37 non-protected pages that load it + their sw.js; CACHE + -bioage7. Protected /cpauldino/, /vbernal-quintana/, /rterry/ files untouched.
 
+## 2026-12-18 — /slindner/ + /lcanino/ new household quotes (Micah pt1508u)
+
+- Outcome: added Scott Cycle 8 quote (Reta 30 mg x2 + Wolverine 10 mg x2, $160.00, no shipping) and Lisa Cycle 9 quote (Tirzepatide 30 mg x2 + 2-Day UPS, $109.99). No BAC on either. Both note the orders ship together.
+- Paths: slindner/index.html, slindner/sw.js, lcanino/index.html, lcanino/sw.js, cart-config.json, supabase/functions/create-payment-intent/cart-config.json.
+- Checks: node --check inline JS OK; local Chromium 1280/390 quotes, totals, schedule entries OK. Live checks recorded after deploy in ledger notes.
+- Commit/push/deploy: see PR.
+
 ## 2026-12-17 — Biological age re-centered to healthy optimal baseline (Micah pt1503u)
 
 - Request: Micah Dec 17: biological ages (Lisa 44.7, Annaleah 20.8) were "very, very good ... crazy"; "I think we should be a little bit more strict" -> "Yes, let's do that".

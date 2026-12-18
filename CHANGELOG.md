@@ -7,6 +7,14 @@
 - New (PR #469): /mpauldino/ 41.9 (50.9); /lcanino/ 47.8 est (56.8); /annaleah/ 21.5 est (30.5); /cpauldino/ 26.8 (35.8); /bcox/ 40.5 est (49.5); /mdowland/ 14.7 est (23.6); /rhurst/ 59.0 est (68.0); /rsuttle/ 33.3 est (42.3); /swald/ ~44 custom est (~53); /mbahl/ 33.3 (42.2); /ttomlinson/ 45.3 (54.3).
 - bio-age.js?v=7 on all 37 non-protected pages that load it + their sw.js; CACHE + -bioage7. Protected /cpauldino/, /vbernal-quintana/, /rterry/ files untouched.
 
+## 2026-12-18 — /slindner/ Cycle 8 Retatrutide + Wolverine quote; /lcanino/ Cycle 9 Tirzepatide quote (Micah pt1508u)
+
+- Request: Micah Dec 18 6:50 AM: Scott and Lisa (husband and wife) protocol update — Retatrutide 30 mg x2 for Scott, Tirzepatide x2 for Lisa, shipping charged once on Lisa's quote only; 6:53 AM add Wolverine (BPC-157 + TB-500) 10 mg x2 to Scott's quote at 500 mcg Mon–Fri PM (client override, Master untouched); 6:54 AM no BAC water on either quote; 6:51 AM Tirzepatide dosing = Retatrutide ramp (Master Dosing row 5 updated).
+- /slindner/: new unpaid "Cycle 8 · Retatrutide + Wolverine": Reta 30 mg x2 $100 + Wolverine 10 mg x2 $60 + "Ships together with Lisa's order · no shipping charge" $0 = $160.00. Schedule: Wolverine 500 mcg (10u), 2 mL, Mon–Fri PM (one-time switch-on for saved schedules). GK_PROTOCOL_REV 3.
+- /lcanino/: new unpaid "Cycle 9 · Tirzepatide": Tirzepatide 30 mg x2 $100 + 2-Day UPS $9.99 = $109.99. Tirz 30 mg / 3 mL, Monday AM ramp 0.5/0.5/1/2/3/4 mg. Schedule: Tirzepatide Monday AM (one-time switch-on). GK_PROTOCOL_REV 3. Labs/bio-age and existing cycles unchanged.
+- cart-config.json + edge cart-config regenerated (both quotes added).
+- No P/L or inventory changes (unpaid quotes).
+
 ## 2026-12-17 — Biological age re-centered to healthy optimal baseline (Micah pt1503u)
 
 - Request: Micah Dec 17: biological ages (Lisa 44.7, Annaleah 20.8) were "very, very good ... crazy"; "I think we should be a little bit more strict" -> "Yes, let's do that".
