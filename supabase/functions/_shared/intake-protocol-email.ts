@@ -89,7 +89,7 @@ export const CYCLES: Cycle[] = [
     { name: "Armodafinil 250 mg", qty: 50, unit: "tablet", price: 2 }, // Micah 2026-12-16: $2/tablet
   ] },
   { key: "skin", name: "Skin & Beauty", aliases: ["skin & beauty", "skin and beauty", "skin"], items: [
-    { name: "AHK-Cu 50 mg", qty: 1, unit: "vial", price: 25, reconMl: 3 }, // Master Dosing 50 mg vial, $25
+    { name: "AHK-Cu 50 mg", qty: 2, unit: "vial", price: 25, reconMl: 3 }, // Micah 2026-12-18 (pt1526u): 2 x 50 mg vials, $50
     { name: "GHK-Cu 50 mg", qty: 2, unit: "vial", price: 25, reconMl: 3 },
     { name: "Melanotan I 10 mg", qty: 1, unit: "vial", price: 25, reconMl: 2 },
   ] },
