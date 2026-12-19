@@ -1,6 +1,6 @@
 // BioLinked client protocol service worker — network-first so the protocol is
 // never stale. Scoped to /mbrower/.
-const CACHE = 'mbrower-protocol-v1-20261218';
+const CACHE = 'mbrower-protocol-v2-20261218-mt1';
 const ASSETS = [
   '/portal-extras.css?v=1',
   '/portal-extras.js?v=8',
