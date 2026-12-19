@@ -1,3 +1,10 @@
+## 2026-12-18 — tbrower: new Tim Brower portal, 4 saved-cycle quotes (Micah pt1522u)
+
+- Request: "Build protocol for Tim Brower off protocol skills and saved cycles. Muscle building and holy trinity stack and energy stack and sleep stack / stress".
+- /tbrower/ built from /kyleemiller/ multi-cycle checkbox-cart layout via /workspace/ledger/scripts/build_tbrower.py. Cycle make-up from live Master Cycles; doses/recon/timing/prices from live Master Dosing (Holy Trinity Retatrutide 2 mg (20u) Monday AM per Master Cycles).
+- Cycle 1 Muscle Building $379.97 (CJC/Ipa x2, IGF-1 LR3 x2, KLOW x2, 5-Amino-1MQ x1, BAC 10 mL x2, shipping). Cycle 2 Holy Trinity (men) $1,609.97 (TRT x5 @ $120, Reta 30 x4, HGH 40 IU x13 (12-month supply), Tadalafil 260 tabs $195, BAC 30 mL x2, shipping). Cycle 3 Energy Stack $214.98 (MOTS-c 40 x1, SS-31 x1, Armodafinil 50 tabs @ $2, BAC 10 mL, shipping). Cycle 4 Sleep & Stress $184.97 (DSIP, Epithalon, Pinealon x2, Selank PRN, BAC 10 mL x2, shipping). All unpaid quotes; DUE $2,389.89.
+- Schedule shows Cycle 1; IGF-1 LR3 (right after workouts) shown on the day view every day. Selank and Armodafinil PRN, off fixed days. Added to share CLIENTS. cart-config + edge create-payment-intent updated. No P/L, no inventory.
+
 ## 2026-12-17 — Biological age calibrated to the Average Adult baseline (Micah, after PR #469)
 
 - Request: Micah reviewed PR #469 and approved switching bio-age.js from the healthy-optimal baseline (which added ~11-12 years and penalized good labs) to the Average Adult baseline on every client page.
