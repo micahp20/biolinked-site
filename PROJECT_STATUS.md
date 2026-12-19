@@ -1,3 +1,7 @@
+## 2026-12-18 — mbrower: new Michelle Brower portal, 3 saved-cycle quotes (Micah pt1523u)
+
+- /mbrower/ live: Cycle 1 Longevity & Anti-Aging $1,004.95, Cycle 2 Skin & Beauty $119.97, Cycle 3 Cognitive Enhancement $229.98. Unpaid. Notes: /workspace/ledger/notes/barry-mbrower.txt.
+
 ## 2026-12-18 — tbrower: new Tim Brower portal, 4 saved-cycle quotes (Micah pt1522u)
 
 - Request: "Build protocol for Tim Brower off protocol skills and saved cycles. Muscle building and holy trinity stack and energy stack and sleep stack / stress".

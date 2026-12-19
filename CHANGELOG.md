@@ -1,3 +1,10 @@
+## 2026-12-18 — mbrower: new Michelle Brower portal, 3 saved-cycle quotes (Micah pt1523u)
+
+- Request: "Build protocol off the skill set and save cycles for Michelle Brower. Cycle 1: longevity and anti-aging. Cycle 2: skin and beauty. Cycle 3: cognitive stack".
+- /mbrower/ built from /tbrower/ multi-cycle checkbox-cart layout via /workspace/ledger/scripts/build_mbrower.py. Cycle make-up from live Master Cycles; doses/recon/timing/prices from live Master Dosing.
+- Cycle 1 Longevity & Anti-Aging $1,004.95 (FOXO4-DRI 10 mg x1, Glutathione 1500 mg x16 (12-month supply), SS-31 50 mg x2, HGH 40 IU x9 women (12-month supply), BAC 30 mL x4, shipping). Cycle 2 Skin & Beauty $119.97 (AHK-Cu 50 mg x1, GHK-Cu 50 mg x2, Melanotan I 10 mg x1, BAC 10 mL x2, shipping). Cycle 3 Cognitive Enhancement $229.98 (N-Acetyl Semax Amidate, N-Acetyl Selank Amidate, N-Acetyl Adamax Amidate, Armodafinil 250 mg x50 @ $2, BAC 10 mL x1, shipping). Quoted total $1,354.90; paid $0.
+- Schedule shows Cycle 1 only. Cycle 3 cognitive compounds PRN AM, off fixed days. Melanotan I has no days on either Master sheet, so it is left unscheduled (flagged). Added ['mbrower','f','Michelle Brower'] to share CLIENTS. cart-config + edge create-payment-intent cart-config updated. GK_STORAGE biolinked-sched-mbrower-gk-v1, SW cache mbrower-protocol-v1-20261218. Unpaid quotes: no P/L, no inventory.
+
 ## 2026-12-18 — tbrower: new Tim Brower portal, 4 saved-cycle quotes (Micah pt1522u)
 
 - Request: "Build protocol for Tim Brower off protocol skills and saved cycles. Muscle building and holy trinity stack and energy stack and sleep stack / stress".
