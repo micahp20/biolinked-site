@@ -15,7 +15,7 @@ const expect: Record<string, Record<string, number>> = {
   "fat-loss": { any: 339.97 }, "cognitive": { any: 229.98 }, "recovery": { any: 179.97 },
   "longevity": { female: 1004.95, male: 1194.94 }, "sexual": { female: 119.97, male: 569.97 },
   "muscle": { any: 379.97 }, "sleep": { any: 184.97 }, "holy-trinity": { female: 0, male: 1609.97 },
-  "energy": { any: 214.98 }, "skin": { any: 119.97 },
+  "energy": { any: 214.98 }, "skin": { any: 144.97 },
 };
 for (const c of CYCLES) for (const sex of ["Female", "Male"]) {
   const e = buildClientEmail({ "First Name": "Testy", Goals: c.name, Sex: sex });
@@ -42,7 +42,7 @@ ok(!sf.html.includes("Testosterone"), "female no testosterone");
 const sm = buildClientEmail({ Goals: "✨ Sexual Health & Hormonal Balance, 👑 Holy Trinity", Sex: "Male" });
 ok((sm.html.match(/Testosterone Cyp/g) || []).length === 2, "male testosterone in both");
 const multi = buildClientEmail({ "First Name": "[TEST] Auto Email", Goals: "⏳ Longevity & Anti-Aging, 💎 Skin & Beauty", Sex: "Female" }, true);
-ok(multi.quotes.length === 2 && multi.quotes[0].total === 1004.95 && multi.quotes[1].total === 119.97, "multi sections " + JSON.stringify(multi.quotes));
+ok(multi.quotes.length === 2 && multi.quotes[0].total === 1004.95 && multi.quotes[1].total === 144.97, "multi sections " + JSON.stringify(multi.quotes));
 ok(multi.subject.startsWith("[TEST] ") && !multi.html.includes("[TEST] Auto Email") && multi.html.includes("Hi Auto Email,"), "test subject + name cleaned: " + multi.subject);
 writeFileSync("/workspace/intake-auto-email/out/live-test-preview.html", multi.html);
 const fb = buildClientEmail({ "First Name": "Jo", Goals: "Something else", Sex: "Male" });
@@ -61,7 +61,7 @@ ok(cog.quotes[0].total === 229.98 && cog.quotes[0].card === 236.88 && cog.html.i
 const en = buildClientEmail({ Goals: "Energy Stack", Sex: "Female" });
 ok(en.quotes[0].total === 214.98 && en.quotes[0].card === 221.43, "energy armo $2/tab totals " + JSON.stringify(en.quotes));
 const sk = buildClientEmail({ Goals: "Skin & Beauty", Sex: "Female" });
-ok(sk.html.includes("AHK-Cu 50 mg") && !sk.html.includes("AHK-Cu 100 mg") && sk.quotes[0].total === 119.97, "skin AHK-Cu 50 mg " + JSON.stringify(sk.quotes));
+ok(sk.html.includes("AHK-Cu 50 mg") && !sk.html.includes("AHK-Cu 100 mg") && sk.quotes[0].total === 144.97, "skin AHK-Cu 50 mg " + JSON.stringify(sk.quotes));
 ok(wants12Month({ "12-Month Commitment": "Yes — show me a full 12-month protocol" }) && !wants12Month({ "12-Month Commitment": "No" }) && !wants12Month({}), "commitment parsing");
 const all = buildClientEmail({ "First Name": "[TEST] All 10 Cycles", Goals: labels.join(", "), Sex: "Prefer not to say", "12-Month Commitment": "Yes — show me a full 12-month protocol" }, true);
 ok(all.cycles.length === 10, "all 10 cycles");
@@ -95,7 +95,7 @@ ok(htf.cycles.length === 1 && htf.html.includes("Your Starting Research Protocol
 const htu = buildClientEmail({ Goals: "👑 Holy Trinity", Sex: "Prefer not to say" });
 ok(htu.quotes.length === 1 && htu.quotes[0].label === "Holy Trinity (Men Only)" && htu.quotes[0].total === 1609.97 && !htu.html.includes("both versions"), "HT unknown: men-only section only " + JSON.stringify(htu.quotes));
 const htf2 = buildClientEmail({ Goals: "👑 Holy Trinity, 💎 Skin & Beauty", Sex: "Female" });
-ok(htf2.quotes.length === 1 && htf2.quotes[0].total === 119.97 && htf2.html.includes("men-only stack"), "HT + skin female: skin quote + HT note " + JSON.stringify(htf2.quotes));
+ok(htf2.quotes.length === 1 && htf2.quotes[0].total === 144.97 && htf2.html.includes("men-only stack"), "HT + skin female: skin quote + HT note " + JSON.stringify(htf2.quotes));
 ok(!/micah/i.test(htf.html + htm.html + sxm.html), "no personal name");
 writeFileSync("/workspace/intake-auto-email/out/ht-female-note.html", htf.html);
 writeFileSync("/workspace/intake-auto-email/out/ht-unknown.html", htu.html);

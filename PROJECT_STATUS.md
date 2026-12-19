@@ -1,4 +1,4 @@
-## 2026-12-18 — mbrower: Melanotan I Mon/Thu 500 mcg (10u); women's HGH 40 IU 10u (Micah pt1524u, pt1525u)
+## 2026-12-18 — Skin & Beauty: AHK-Cu 50 mg 1 -> 2 vials (Micah pt1526u)
 
-- /mbrower/ Melanotan I now 500 mcg (10u), Mon / Thu (spring & summer, or with sun/UV exposure); HGH 40 IU women ~1.33 IU (10u). Master Dosing + Master Cycles updated. Notes: /workspace/ledger/notes/barry-mbrower.txt.
+- Master Cycles + intake quote template + /mbrower/ Cycle 2 now 2 x AHK-Cu 50 mg ($50). Michelle Cycle 2 $144.97, quoted $1,379.90.
 

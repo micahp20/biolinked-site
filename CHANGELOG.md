@@ -1,6 +1,7 @@
-## 2026-12-18 — mbrower: Melanotan I Mon/Thu 500 mcg (10u); women's HGH 40 IU 10u (Micah pt1524u, pt1525u)
+## 2026-12-18 — Skin & Beauty: AHK-Cu 50 mg 1 -> 2 vials (Micah pt1526u)
 
-- Master Dosing row 57 Melanotan I: dose 250 mcg -> 500 mcg, draw 5u -> 10u, timing blank -> Mon / Thu (spring & summer, or with sun/UV exposure); recon 2 mL unchanged. Master Cycles row 40 same change.
-- Master Dosing row 20 HGH 40 IU: women 1iu / 7.5u -> ~1.33 IU / 10u (men unchanged). Master Cycles row 17 (women HGH 40 IU x9) 1 IU / 7.5u -> ~1.33 IU / 10u.
-- /mbrower/: Melanotan I updated in CMP/ALL, MINE, INV sub-line, CYC, CYCABOUT and gkSeed (dose 500, draw 10u, days [1,4], cad MTH); "Days not set yet" removed; still inactive (Cycle 2 future), Cycle 1 stays the active schedule. HGH updated to ~1.33 IU (10u) in CMP/ALL, MINE, INV, CYC, CYCABOUT, NOTES and gkSeed. /bl-dosing.js HGH 40 IU and Melanotan I rows patched to match the sheets (mbrower loads ?v=6). SW cache mbrower-protocol-v2-20261218-mt1. Prices, vial counts and BAC unchanged.
+- Request: "Since I switched over to AHK 50mg we need to add extra vial to Cycle skin and beauty please update spreadsheet and master proton. Skill".
+- Master Cycles row 38 (Skin & Beauty, AHK-Cu 50 mg) Vials 1 -> 2. Sheet has no price/total/BAC columns. BAC: 6 + 6 + 2 = 14 mL -> still 2 x 10 mL.
+- Master intake quote template supabase/functions/_shared/intake-protocol-email.ts Skin & Beauty AHK-Cu 50 mg qty 1 -> 2 (cycle total $119.97 -> $144.97); tools/intake-auto-email-test.ts expectations updated (ALL PASS).
+- /mbrower/ Cycle 2 Skin & Beauty: AHK-Cu 50 mg x1 $25 -> x2 $50; cycle $119.97 -> $144.97; DUE $1,354.90 -> $1,379.90; BAC sub-line 11 mL -> 14 mL (still 2 x 10 mL). cart-config rebuilt. SW cache mbrower-protocol-v3-20261218-ahk2. Unpaid: no P/L, no inventory.
 
