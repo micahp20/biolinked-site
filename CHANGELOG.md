@@ -1,3 +1,10 @@
+## 2026-12-21 — rholm / melissaholm (Rocky & Melissa Holm): MOTS-c 2× 40 mg quote + MOTS-c on both schedules (Micah pt1548u)
+
+- Micah: "Update Rocky protocol with quote for mots 2x vials and add to his and his wife's Melissa schedule."
+- /rholm/: new unpaid quote "Cycle 3 · MOTS-c 40 mg": 2× MOTS-c 40 mg $100 + BAC Water 10 mL $4.99 + 2-Day UPS $9.99 = $114.98. DUE $0 -> $114.98; PAID $364.97 unchanged.
+- MOTS-c 40 mg added to CMP, ALL, MINE, NOTES and gkSeed on both pages: ~1.67 mg (12.5u), Mon/Wed/Fri AM, 3 mL BAC water. GK_PROTOCOL_REV rholm 3->4, melissaholm 1->2; small ensure-MOTS script so saved schedules pick it up. Existing compounds/doses unchanged.
+- /melissaholm/: no quote. SW caches suffixed -mots1221. Cart config rebuilt (rholm cycle-3 added).
+
 ## 2026-12-21 — jlillard: 6-Month Protocol $509.98 marked paid and pulled (Micah pt1542u, pt1543u)
 
 - Invoice marked paid ($509.98 paid, $0 due); MINE shows Paid. Schedule already had MOTS-c, Retatrutide and Glutathione active, unchanged.
