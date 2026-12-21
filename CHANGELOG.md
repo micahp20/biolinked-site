@@ -1,8 +1,8 @@
-## 2026-12-20 — dmaynes: Paid Order #004 KPV + MOTS-c + BAC 30 mL $84.99, local pickup (Micah pt1527u)
+## 2026-12-20 — jmaynes (Jess Maynes): Paid Order 2 KPV 10 mg x2 $50.00, local pickup (Micah pt1527u / pt1528u)
 
-- Request: "Update derek maybe protocol maybe layout like new one off of skill and update his invoice paid he bought 1 Kpv recon 2ml dosage 500mcg m-f and mots 40 go off master and 1 30ml BAC he's picking up".
-- /dmaynes/ already on the current portal layout (same shell, tiles, slider and checkout as /mbrower/); layout unchanged. Existing paid history (Birthday gift, Orders #001-#003, PAID $1,325.00) kept.
-- Added "✔ Paid Order #004 · KPV + MOTS-c $84.99 · Local Pickup": KPV 10 mg x1 $25, MOTS-c 40 mg x1 $50, BAC Water 30 mL x1 $9.99, Local Pickup $0. PAID $1,325.00 -> $1,409.99, DUE $0.
-- KPV (client-specific): 2 mL, 500 mcg (10u), Mon-Fri PM (was 1 mg / 20u, AM). MOTS-c 40 mg to Master standard: 3 mL, ~1.67 mg (12.5u), Mon / Wed / Fri AM (was ~1.33 mg / 10u Mon-Fri). Updated CMP/ALL, gkSeed, MINE, Notes & Tips (new note + draw marks). GK_PROTOCOL_REV 2 -> 3. SW cache + -paid1220. GK_STORAGE unchanged (biolinked-sched-dmaynes-gk-v1).
-- Derek's wife: no page or record found that identifies her; not changed.
+- Micah 6:15 PM: Derek Maynes's wife is Jess Maynes. Her existing page is /jmaynes/ (manifest, protocols list and original title say Jess).
+- /jmaynes/ already on the current portal layout; layout unchanged. Existing Paid Order 1 $520.00 kept.
+- Added "✔ Paid Order 2 · KPV $50.00 · Local Pickup": KPV 10 mg x2 @ $25 = $50.00, Local Pickup $0 (Derek picking up). PAID $520.00 -> $570.00, DUE $0.
+- KPV card/schedule: 2 mL recon (was 1 mL), 1 mg (20u) (was shown 10u), Mon-Fri PM (was AM). Updated CMP/ALL, gkSeed, MINE, Notes & Tips (new note). GK_PROTOCOL_REV 1 -> 2. SW cache + -kpv2paid1220. GK_STORAGE unchanged.
+- Displayed name corrected from "Joel Maynes" / "Joel" to "Jess Maynes" / "Jess" (title, header, welcome, greeting, gkSeed member). Joel's own page /joelmaynes/ untouched.
 
