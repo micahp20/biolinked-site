@@ -1,3 +1,10 @@
+## 2026-12-21 — ejirikils (Edward Jirikils): Paid Order 5 is local pickup, shipping removed, now $249.94 (Micah 9:20 AM)
+
+- Micah 9:20 AM: "Without shipping he's picking up".
+- Paid Order 5 label/summary now "$249.94 · paid in full · Local pickup"; shipping line ($9.99) removed; PAID $2,022.92 -> $2,012.93, DUE $0.
+- P/L: shipping row 1028 ($9.99) deleted; rows 1024-1027 remain, tag EJIRIKILS-PAID-PULL-20261221, total $249.94. Inventory unchanged by this fix.
+- HGH 40 IU + KLOW 80 mg stay on protocol and schedule. SW cache suffix -pickup1221. Cart config unchanged.
+
 ## 2026-12-21 — ejirikils (Edward Jirikils): Paid Order 5 $259.93 paid and pulled; HGH 40 IU + KLOW 80 mg added to protocol and schedule (Micah pt1537u, pt1539u)
 
 - Micah 8:48 AM: "Update Ed's invoice this is paid for and pulled - 6 vials of water 10ml vials - 2 vials Thymosin - 2 vials HGH - 1 vial KLOW". 9:11 AM: "Ed's everything add to schedule and paid invoice and p/l".
