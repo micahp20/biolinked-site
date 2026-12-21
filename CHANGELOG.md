@@ -1,7 +1,8 @@
-## 2026-12-18 — Skin & Beauty: AHK-Cu 50 mg 1 -> 2 vials (Micah pt1526u)
+## 2026-12-20 — dmaynes: Paid Order #004 KPV + MOTS-c + BAC 30 mL $84.99, local pickup (Micah pt1527u)
 
-- Request: "Since I switched over to AHK 50mg we need to add extra vial to Cycle skin and beauty please update spreadsheet and master proton. Skill".
-- Master Cycles row 38 (Skin & Beauty, AHK-Cu 50 mg) Vials 1 -> 2. Sheet has no price/total/BAC columns. BAC: 6 + 6 + 2 = 14 mL -> still 2 x 10 mL.
-- Master intake quote template supabase/functions/_shared/intake-protocol-email.ts Skin & Beauty AHK-Cu 50 mg qty 1 -> 2 (cycle total $119.97 -> $144.97); tools/intake-auto-email-test.ts expectations updated (ALL PASS).
-- /mbrower/ Cycle 2 Skin & Beauty: AHK-Cu 50 mg x1 $25 -> x2 $50; cycle $119.97 -> $144.97; DUE $1,354.90 -> $1,379.90; BAC sub-line 11 mL -> 14 mL (still 2 x 10 mL). cart-config rebuilt. SW cache mbrower-protocol-v3-20261218-ahk2. Unpaid: no P/L, no inventory.
+- Request: "Update derek maybe protocol maybe layout like new one off of skill and update his invoice paid he bought 1 Kpv recon 2ml dosage 500mcg m-f and mots 40 go off master and 1 30ml BAC he's picking up".
+- /dmaynes/ already on the current portal layout (same shell, tiles, slider and checkout as /mbrower/); layout unchanged. Existing paid history (Birthday gift, Orders #001-#003, PAID $1,325.00) kept.
+- Added "✔ Paid Order #004 · KPV + MOTS-c $84.99 · Local Pickup": KPV 10 mg x1 $25, MOTS-c 40 mg x1 $50, BAC Water 30 mL x1 $9.99, Local Pickup $0. PAID $1,325.00 -> $1,409.99, DUE $0.
+- KPV (client-specific): 2 mL, 500 mcg (10u), Mon-Fri PM (was 1 mg / 20u, AM). MOTS-c 40 mg to Master standard: 3 mL, ~1.67 mg (12.5u), Mon / Wed / Fri AM (was ~1.33 mg / 10u Mon-Fri). Updated CMP/ALL, gkSeed, MINE, Notes & Tips (new note + draw marks). GK_PROTOCOL_REV 2 -> 3. SW cache + -paid1220. GK_STORAGE unchanged (biolinked-sched-dmaynes-gk-v1).
+- Derek's wife: no page or record found that identifies her; not changed.
 
