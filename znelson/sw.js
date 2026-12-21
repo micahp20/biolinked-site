@@ -1,6 +1,6 @@
 // BioLinked client protocol service worker — network-first so the protocol is
 // never stale. Scoped to /znelson/.
-const CACHE = 'znelson-protocol-v1-20261221-notrt';
+const CACHE = 'znelson-protocol-v1-20261221-paid';
 const ASSETS = [
   '/portal-extras.css?v=1',
   '/portal-extras.js?v=8',
