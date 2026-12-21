@@ -70,7 +70,7 @@ window.CHEAT_SHEET_DATA = [
   {name:'PT-141',cat:'sexual',purpose:'Sexual Health / Libido / Desire',vial:'5 mg',bac:'2 ml',dose:'500 mcg',units:'10',timing:'30 min before activity',freq:'As needed',dur:'As needed'},
   {name:'Melanotan 1',cat:'sexual',purpose:'Tanning / Selective MC1R',vial:'10 mg',bac:'2 ml',dose:'250 mcg',units:'5',timing:'AM',freq:'2 days per week',dur:'8 wks on, 8 wks off'},
   {name:'Melanotan 2',cat:'sexual',purpose:'Tanning / Sexual / Libido',vial:'10 mg',bac:'2 ml',dose:'250 mcg',units:'5',timing:'PM',freq:'Daily loading → maint',dur:'3–4 wks loading, then maint'},
-  {name:'Kisspeptin',cat:'sexual',purpose:'Sexual Health / Hormonal Axis',vial:'10 mg',bac:'2 ml',dose:'125 mcg',units:'5',timing:'1 hr before bed',freq:'Every day',dur:'30 days on, 30 days off'},
+  {name:'Kisspeptin',cat:'sexual',purpose:'Sexual Health / Hormonal Axis',vial:'10 mg',bac:'3 ml',dose:'250 mcg',units:'7.5',timing:'PM',freq:'Mon / Wed / Fri',dur:'30 days on, 30 days off'},
   {name:'Oxytocin',cat:'sexual',purpose:'Sexual Health / Bonding',vial:'10 mg',bac:'2 ml',dose:'50 mcg',units:'1',timing:'AM',freq:'As needed',dur:'As needed'},
   {name:'Tadalafil (Cialis)',cat:'sexual',purpose:'Sexual Health / ED / Vascular',vial:'Tabs 5/10/20mg',bac:'N/A',dose:'5mg daily or 10–20mg as needed',units:'N/A',timing:'As needed',freq:'Daily or as needed',dur:'Ongoing'},
   {name:'Enclomiphene',cat:'sexual',purpose:'Testosterone Restoration / Fertility',vial:'Oral tablet',bac:'N/A — oral',dose:'12.5–25 mg',units:'N/A',timing:'Morning oral',freq:'Daily oral',dur:'3–6 months'},

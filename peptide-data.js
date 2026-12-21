@@ -129,7 +129,7 @@ window.PEPTIDE_DATA = [
   { name:'HCG (5000 IU)',              cat:'hormones', vial:'5000 IU',  bac:'2mL', dose:'500 IU',units:'20', schedule:'2-3x per week', timing:'AM',                price:65,  in_stock:true },
   { name:'HCG (10000 IU)',             cat:'hormones', vial:'10000 IU', bac:'3mL', dose:'500 IU',units:'15', schedule:'2-3x per week', timing:'AM',                price:220, in_stock:false }, // not on product line
   { name:'Gonadorelin',                cat:'hormones', vial:'2mg',  bac:'2mL', dose:'200mcg',units:'20', schedule:'2-3x per week',     timing:'Morning SQ',         price:60,  in_stock:false }, // not on product line
-  { name:'Kisspeptin-10',              cat:'hormones', vial:'5mg',  bac:'2mL', dose:'125mcg',units:'5',  schedule:'Every day',         timing:'1hr before bed',     price:55,  in_stock:true },
+  { name:'Kisspeptin-10',              cat:'hormones', vial:'10mg', bac:'3mL', dose:'250mcg',units:'7.5',schedule:'Mon / Wed / Fri',   timing:'PM',                     price:55,  in_stock:true },
   { name:'PT-141',                     cat:'sexual', vial:'10mg', bac:'2mL', dose:'500mcg',units:'10', schedule:'As needed',         timing:'30 min before',      price:55,  in_stock:true },
   { name:'Melanotan I',                cat:'sexual', vial:'10mg', bac:'2mL', dose:'250mcg',units:'5',  schedule:'2 days per week',   timing:'AM',                 price:40,  in_stock:true },
   { name:'Melanotan II',               cat:'sexual', vial:'10mg', bac:'2mL', dose:'250mcg',units:'5',  schedule:'Daily loading → maint', timing:'PM',             price:45,  in_stock:true },

@@ -1,3 +1,11 @@
+## 2026-12-21 — Kisspeptin-10 new standard: 3 mL BAC water, 250 mcg (7.5u), Mon / Wed / Fri (Micah pt1554u)
+
+- Micah: "Kisseptine anybody who bought this from me and it's on the protocol we need to change it needs to be reconstituted 3ml only taken Monday, Wednesday Friday 250 MCG's. And make sure you update the master protocol spreadsheet."
+- Master Dosing row 55 (Kisspeptin-10, 10 mg vial): recon 2 mL -> 3 mL, dose 500 mcg -> 250 mcg, draw 10u -> 7.5u; timing kept "Mon / Wed / Fri, PM". Master Cycles row 20: recon 2 mL -> 3 mL, 500 mcg -> 250 mcg, draw blank -> 7.5u, "run straight; WOMEN clients only" -> "Mon / Wed / Fri, PM; WOMEN clients only".
+- Buyers (pl_sales, KissPeptin-10mg) who have it on protocol: cpeters (Corrina Peters), mwilson (Maria Wilson), eprice (Elizabeth Price). Updated Kisspeptin in CMP/ALL/MINE/NOTES/CYC/gkSeed; paid invoice prices/qty untouched. GK_PROTOCOL_REV bumped with a Kisspeptin-only migration so saved device/cloud schedules keep their other compounds. sw.js CACHE + -kiss1221; bl-dosing.js?v=6 on those pages.
+- Shared: bl-dosing.js, cheat-sheet-data.js, peptide-data.js (vial 5mg -> 10mg to match Master), intake-protocol-email.ts reconMl 2 -> 3.
+- Kisspeptin on protocol but no Kisspeptin sale in P/L (left unchanged, flag for Micah): gpadilla, losborne, sstarr. Quoted/unpaid Kisspeptin cycles left unchanged. Protected pages have no Kisspeptin protocol.
+
 ## 2026-12-21 — annaleah (Annaleah): Tesamorelin removed, free Ipamorelin 10 mg trial, balance $69.98 (Micah pt1550u–pt1552u)
 
 - Micah: "Update protocol remove Tesa and add ipa … IPA 10mg try it for free. Recon 2ml dosage 500mg M-f pm before bed" and "She just wants two bottles of Klow and IPA i will be free plus shipping".
