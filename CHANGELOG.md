@@ -1,3 +1,8 @@
+## 2026-12-21 — jlillard: 6-Month Protocol $509.98 marked paid and pulled (Micah pt1542u, pt1543u)
+
+- Invoice marked paid ($509.98 paid, $0 due); MINE shows Paid. Schedule already had MOTS-c, Retatrutide and Glutathione active, unchanged.
+- P/L rows 1029-1035 ($509.98) and inventory pull logged in Supabase. jlillard removed from cart config.
+
 ## 2026-12-21 — ejirikils (Edward Jirikils): Paid Order 5 is local pickup, shipping removed, now $249.94 (Micah 9:20 AM)
 
 - Micah 9:20 AM: "Without shipping he's picking up".
