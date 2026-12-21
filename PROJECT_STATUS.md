@@ -1,3 +1,10 @@
+## 2026-12-21 — annaleah (Annaleah): Tesamorelin removed, free Ipamorelin 10 mg trial, balance $69.98 (Micah pt1550u–pt1552u)
+
+- Micah: "Update protocol remove Tesa and add ipa … IPA 10mg try it for free. Recon 2ml dosage 500mg M-f pm before bed" and "She just wants two bottles of Klow and IPA i will be free plus shipping".
+- Invoice "Cycle 1 · KLOW + Ipamorelin": shipped Tesa 20 mg x1 $60 + KLOW 80 mg x3 $180 + BAC 30 mL $9.99 + free Ipamorelin 10 mg $0 + shipping $9.99 − $190 paid 11/15 = balance $69.98 (was $189.98). PAID 190.0, DUE 69.98. Unpaid: no P/L or inventory change.
+- Protocol cards (ALL/CMP), MINE, CYC, CYCABOUT, NOTES and gkSeed: Tesamorelin removed, Ipamorelin 10 mg added (2 mL BAC water = 5 mg/mL, 500 mcg / 10u, Mon–Fri PM before bed, fasted). KLOW unchanged. GK_PROTOCOL_REV 6->7.
+- Her schedule is driven by editor-added rows (payload.add: KLOW, Tesamorelin 2 mg), so a small page script tombstones the Tesamorelin add and adds Ipamorelin once (skipped if an Ipamorelin add already exists). SW cache suffixed -ipa1221. Cart config rebuilt.
+
 ## 2026-12-21 — rholm / melissaholm: MOTS-c quote $114.98 (Rocky) + MOTS-c on both schedules
 
 - /rholm/ open quote Cycle 3 MOTS-c 40 mg x2 $100 + BAC 10 mL $4.99 + shipping $9.99 = $114.98 (unpaid). MOTS-c ~1.67 mg (12.5u) Mon/Wed/Fri AM on Rocky and Melissa schedules. Melissa has no quote.
