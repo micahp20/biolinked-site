@@ -1,3 +1,7 @@
+## 2026-12-21 — rholm / melissaholm: MOTS-c quote $114.98 (Rocky) + MOTS-c on both schedules
+
+- /rholm/ open quote Cycle 3 MOTS-c 40 mg x2 $100 + BAC 10 mL $4.99 + shipping $9.99 = $114.98 (unpaid). MOTS-c ~1.67 mg (12.5u) Mon/Wed/Fri AM on Rocky and Melissa schedules. Melissa has no quote.
+
 ## 2026-12-21 — jlillard (Jennifer Lillard): 6-Month Protocol $509.98 marked paid and pulled (Micah pt1542u, pt1543u)
 
 - Micah 9:34 AM: "Jennifer Lillard is paid and pulled please up P/L" and "And her protocol. And add compounds to her schedule."
