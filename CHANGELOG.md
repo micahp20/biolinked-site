@@ -1,3 +1,11 @@
+## 2026-12-21 — ejirikils (Edward Jirikils): Paid Order 5 $259.93 paid and pulled; HGH 40 IU + KLOW 80 mg added to protocol and schedule (Micah pt1537u, pt1539u)
+
+- Micah 8:48 AM: "Update Ed's invoice this is paid for and pulled - 6 vials of water 10ml vials - 2 vials Thymosin - 2 vials HGH - 1 vial KLOW". 9:11 AM: "Ed's everything add to schedule and paid invoice and p/l".
+- New INV entry "✔ Paid Order 5 · BAC Water + Thymosin Alpha-1 + HGH + KLOW $259.93 · paid in full · shipped": BAC Water 10 mL x6 $29.94, Thymosin Alpha-1 x2 $70, HGH 40 IU x2 $90, KLOW 80 mg x1 $60, Shipping 2-Day UPS $9.99. PAID $1,762.99 -> $2,022.92, DUE $0.
+- HGH · 40 IU (3 mL BAC, 2 IU / 15u, Mon–Fri AM fasted) and KLOW · 80 mg (3 mL BAC, 4 mg / 15u, Mon–Fri AM) added to CMP/ALL, gkSeed, MINE and Notes & Tips (Tip 09). Thymosin Alpha-1 and other compounds unchanged. GK_PROTOCOL_REV 1 -> 2. One-time switch-on (blHkMigrate) so schedules already saved on a device or in the cloud pick up the two new compounds.
+- P/L pl_sales 1024-1028 tag EJIRIKILS-PAID-PULL-20261221, total $259.93. Inventory: BAC Water 10 mL (55) 109->103, Thymosin Alpha-1 (85) 16->14, HGH 40 IU (127) 140->138, KLOW 80 mg (82) 11->10.
+- SW cache suffix -paid1221. Cart config rebuilt: unchanged (no open quote).
+
 ## 2026-12-21 — znelson (Zack Nelson): 12-month quote $1,339.99 marked paid and pulled (Micah pt1538u)
 
 - Micah 8:49 AM: "Zack Nelson is paid for and pulled please updates". Direct ask, approved to update and publish.
