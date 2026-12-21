@@ -1,3 +1,13 @@
+## 2026-12-21 — jlillard (Jennifer Lillard): 6-Month Protocol $509.98 marked paid and pulled (Micah pt1542u, pt1543u)
+
+- Micah 9:34 AM: "Jennifer Lillard is paid and pulled please up P/L" and "And her protocol. And add compounds to her schedule."
+- site_orders 009f88f8 (Stripe card, $509.98, paid 12/20 6:51 PM MT) was already status paid.
+- P/L: pl_sales 1029-1035, date 2026-12-20, tag JLILLARD-PAID-PULL-20261221, total $509.98 (Reta 60 mg x2 $200, MOTS-c 40 mg x2 $100, Glutathione x8 $200, BAC 30 mL x2 $19.98, Modaxcel x4 $0, intake fee credit -$19.99, shipping $9.99). Card 3% fee $15.30 not booked as a line (card-order convention).
+- Inventory: Retatrutide 60mg 107->105, Mots-C 40mg 16->14, Glutathione 1500 mg 38->30, BAC Water 30ml 259->257; no shortfall. Modaxcel has no inventory SKU, so no tablet pull (flagged).
+- Page: INV "✔ Paid · Cycle 1 · 6-Month Protocol", status paid; PAID 509.98, DUE 0.0; MINE Quoted -> Paid; two "quote" -> "order" wording fixes in Notes.
+- Protocol cards, Schedule, Notes & Tips already carry all three paid compounds (MOTS-c, Retatrutide, Glutathione; all start week 1), and Modaxcel stays PRN off the schedule, so schedule data and GK_PROTOCOL_REV 3 unchanged.
+- SW cache suffix -paid1221. Cart config rebuilt; jlillard dropped.
+
 ## 2026-12-21 — ejirikils (Edward Jirikils): Paid Order 5 is local pickup, shipping removed, now $249.94 (Micah 9:20 AM)
 
 - Micah 9:20 AM: "Without shipping he's picking up".
