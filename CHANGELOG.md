@@ -1,3 +1,10 @@
+## 2026-12-21 — znelson (Zack Nelson): 12-month quote $1,339.99 marked paid and pulled (Micah pt1538u)
+
+- Micah 8:49 AM: "Zack Nelson is paid for and pulled please updates". Direct ask, approved to update and publish.
+- Invoice label "✔ Paid · 12-Month Protocol · Holy Trinity + SS-31 & MOTS-c", status paid, summary notes paid and pulled 12/21; PAID $1,339.99, DUE $0.00 (no Pay now). MINE "Quoted" -> "Paid". Schedule unchanged (Reta 2 mg Monday AM; HGH, Tadalafil, SS-31 active; MOTS-c held until week 9).
+- P/L pl_sales 1018-1023 tag ZNELSON-PAID-PULL-20261221, total $1,339.99. Inventory: Reta 30 mg (11) 115->111, HGH 40 IU (127) 153->140, Vidalista 5 mg (152) 340->80 (Tadalafil 260 tabs), SS-31 50 mg (81) 34->30, MOTS-c 40 mg (22) 19->16.
+- SW cache znelson-protocol-v1-20261221-paid. Cart config rebuilt: znelson dropped.
+
 ## 2026-12-21 — znelson (Zack Nelson): removed TRT and BAC Water from the 12-month quote, now $1,339.99 (Micah pt1533u)
 
 - Micah 8:00 AM: "Remove Trt and bac water". Direct ask, approved to update and publish.
