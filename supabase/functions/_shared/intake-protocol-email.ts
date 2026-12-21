@@ -60,7 +60,7 @@ export const CYCLES: Cycle[] = [
   ] },
   { key: "sexual", name: "Sexual Health & Hormonal Balance", aliases: ["sexual health & hormonal balance", "sexual health and hormonal balance", "sexual health", "hormonal balance"], items: [
     { name: "Testosterone Cyp 250 mg/mL (10 mL)", qty: 5, unit: "vial", price: 100, who: "male" }, // Master Cycles: year supply @ $100/vial, male only
-    { name: "Kisspeptin-10 10 mg", qty: 2, unit: "vial", price: 25, reconMl: 2, who: "female" }, // Micah 2026-12-16 (pt1477u): women only
+    { name: "Kisspeptin-10 10 mg", qty: 2, unit: "vial", price: 25, reconMl: 3, who: "female" }, // Micah 2026-12-16 (pt1477u): women only
     { name: "Oxytocin 10 mg", qty: 1, unit: "vial", price: 25, reconMl: 10 },
     { name: "PT-141 10 mg", qty: 1, unit: "vial", price: 25, reconMl: 2 },
   ] },
