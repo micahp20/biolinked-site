@@ -1,3 +1,7 @@
+## 2026-12-22 — annaleah: Cycle 1 balance $69.98 paid and shipped
+
+- Invoice marked ✔ Paid, shipped 12/22 UPS 1Z2JF4390325745619; PAID $259.98 / DUE $0. P/L 1037-1039 logged, KLOW and Ipamorelin pulled once.
+
 ## 2026-12-21 — wporter: complimentary MOTS-c 40 mg on protocol + schedule
 
 - MOTS-c 40 mg (~1.67 mg / 12.5u, 3 mL BAC water, Mon/Wed/Fri AM) added as a complimentary mailed bottle. $0 gift entry on invoice; PAID $600 / DUE $1,159.96 unchanged.
