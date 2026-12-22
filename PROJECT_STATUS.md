@@ -1,3 +1,8 @@
+## 2026-12-22 — mpauldino: Tesofensine archived; Modafinil + Armodafinil As needed (PRN), AM
+
+- Micah (via Heath): Tesofensine archived from Notes & Tips (Wake — Fasted), Vitamins & Supplements, and the Schedule meds list (kept in MEDS at its index with archived:true so saved med-seed ids stay aligned; hidden everywhere, including the meds off-list). Command Center: Tesofensine -> archived.
+- Modafinil 200 mg relabeled "As needed (PRN), AM". Armodafinil added (was missing): 250 mg (1 tablet), As needed (PRN), AM, from Master Dosing. GK_PROTOCOL_REV=1 added; sw.js CACHE -stack1222. No P/L, inventory or billing changes.
+
 ## 2026-12-22 — annaleah: Cycle 1 balance $69.98 paid and shipped
 
 - Invoice marked ✔ Paid, shipped 12/22 UPS 1Z2JF4390325745619; PAID $259.98 / DUE $0. P/L 1037-1039 logged, KLOW and Ipamorelin pulled once.

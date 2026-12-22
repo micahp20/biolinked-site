@@ -1,3 +1,9 @@
+## 2026-12-22 — mpauldino (Micah): Tesofensine archived; Modafinil + Armodafinil PRN (Micah via Heath)
+
+- Tesofensine removed from Notes & Tips and hidden from Vitamins & Supplements and the Schedule meds section (MEDS item kept at index 4 with archived:true; gkMedArchived hides it on fresh and saved devices). Command Center marks it archived.
+- Modafinil 200 mg now "200 mg · As needed (PRN), AM". Armodafinil added to Notes, MEDS and Command Center: 250 mg (1 tablet) · As needed (PRN), AM (Master Dosing).
+- GK_PROTOCOL_REV=1; sw.js CACHE suffixed -stack1222. MINE list and protocol cards had none of these; unchanged.
+
 ## 2026-12-22 — annaleah (Annaleah Blanco): Cycle 1 balance $69.98 paid and shipped (Micah pt1569u)
 
 - Micah confirmed the Cycle 1 balance is paid and shipped today (Pirate Ship UPS 1Z2JF4390325745619, 12/22).
