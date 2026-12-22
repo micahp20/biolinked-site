@@ -1,3 +1,7 @@
+## 2026-12-21 — wporter: complimentary MOTS-c 40 mg on protocol + schedule
+
+- MOTS-c 40 mg (~1.67 mg / 12.5u, 3 mL BAC water, Mon/Wed/Fri AM) added as a complimentary mailed bottle. $0 gift entry on invoice; PAID $600 / DUE $1,159.96 unchanged.
+
 ## 2026-12-21 — nbrown (Natalie Brown): NAD+ removed entirely, discount dropped, quote $100.00 (Micah "Remove nad all together asap")
 
 - Supersedes the -$50.00 discount from pt1564u (#493).
