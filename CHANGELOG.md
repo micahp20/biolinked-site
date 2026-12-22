@@ -1,3 +1,10 @@
+## 2026-12-21 — wporter (Wes Porter): complimentary MOTS-c 40 mg bottle added to protocol and schedule (Micah "Wes porter mailed free bottle of mots add to his protocol and schedule")
+
+- MOTS-c · 40 mg added to CMP/ALL (protocol card, condensed definition from assets/bl-definitions.json), gkSeed (Mon/Wed/Fri AM, ~1.67 mg / 12.5u, 3 mL BAC water), NOTES (Tip 01 rhythm + draw marks, Tip 02 BAC mixing, new Tip 04 MOTS-c) and MINE, marked as a complimentary bottle mailed to him.
+- INV: new $0 "🎁 Gift · MOTS-c 40 mg" entry (status free, same style as the HCG gift). Existing Holy Trinity order untouched. PAID $600.00 / DUE $1,159.96 unchanged. cart-config.json unchanged.
+- GK_PROTOCOL_REV 2 -> 3. One-time migration adds MOTS-c (ON) to saved device schedules before the engine loads and stamps rev 3; gkApplyProtocol override keeps other compounds' saved settings. After cloud sync, MOTS-c is switched on only if the cloud copy doesn't list it. Legacy protocol-card store turns MOTS-c on once.
+- sw.js CACHE suffixed -mots1221. P/L and inventory not touched.
+
 ## 2026-12-21 — nbrown (Natalie Brown): NAD+ removed entirely, discount dropped, quote $100.00 (Micah "Remove nad all together asap")
 
 - Supersedes the -$50.00 discount from pt1564u (#493).
