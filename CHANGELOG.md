@@ -1,3 +1,10 @@
+## 2026-12-21 — nbrown (Natalie Brown): Tesamorelin removed, NAD+ 1 vial, free BAC + free shipping, quote $150.00 (Micah pt1561u + follow-ups)
+
+- Micah: "Remove Tesa https://biolinkedsolutions.com/nbrown/", then "Only do one nad" and "Free shipping and free BAC".
+- Unpaid quote (no pl_sales rows for Natalie Brown). Cycle 1 · Fat Loss: removed Tesamorelin 20 mg x2 $120; NAD+ 1000 mg 2 vials $100 -> 1 vial $50; BAC 10 mL 3 x $4.99 ($14.97, 22 mL) -> 2 x 10 mL FREE ($0, 11 mL needed); Shipping $9.99 -> FREE $0. Total / DUE $344.96 -> $150.00 (card/Apple Pay +3% = $154.50). PAID 0.0.
+- Tesamorelin removed from CMP/ALL cards, gkSeed schedule, NOTES (start, mixing, supply), MINE, CYC and CYCABOUT. GK_PROTOCOL_REV 1 -> 2 with a one-time migration that drops only Tesamorelin from saved device/cloud schedules.
+- cart-config.json regenerated: nbrown merch 33497 -> 15000, bac false, ship false. sw.js CACHE nbrown-protocol-v2-20261221-notesatesa. No P/L or inventory change (unpaid).
+
 ## 2026-12-21 — Kisspeptin-10 new standard: 3 mL BAC water, 250 mcg (7.5u), Mon / Wed / Fri (Micah pt1554u)
 
 - Micah: "Kisseptine anybody who bought this from me and it's on the protocol we need to change it needs to be reconstituted 3ml only taken Monday, Wednesday Friday 250 MCG's. And make sure you update the master protocol spreadsheet."
