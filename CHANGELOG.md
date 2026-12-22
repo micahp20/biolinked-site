@@ -1,3 +1,11 @@
+## 2026-12-22 — annaleah (Annaleah Blanco): Cycle 1 balance $69.98 paid and shipped (Micah pt1569u)
+
+- Micah confirmed the Cycle 1 balance is paid and shipped today (Pirate Ship UPS 1Z2JF4390325745619, 12/22).
+- Invoice "Cycle 1 · KLOW + Ipamorelin" status due -> paid, label "✔ Paid · Cycle 1 · KLOW + Ipamorelin"; KLOW, Ipamorelin and shipping lines marked shipped 12/22 with the UPS tracking. PAID 190.0 -> 259.98, DUE 69.98 -> 0; no Pay now.
+- Schedule unchanged (Ipamorelin + KLOW Mon–Fri PM); GK_PROTOCOL_REV stays 7. sw.js CACHE suffixed -paid1222.
+- cart-config rebuilt: annaleah dropped (51 cart clients). create-payment-intent redeployed v90.
+- P/L pl_sales 1037-1039 (KLOW 80 mg x2 @ $60, Ipamorelin 10 mg x1 @ $0, shipping @ $9.99), tag ANNALEAH-C1-PAID-PULL-20261222. Stock: KLOW 80 mg 10->8, Ipamorelin 10 mg 10->9. site_order d1a54ced new -> paid.
+
 ## 2026-12-21 — wporter (Wes Porter): complimentary MOTS-c 40 mg bottle added to protocol and schedule (Micah "Wes porter mailed free bottle of mots add to his protocol and schedule")
 
 - MOTS-c · 40 mg added to CMP/ALL (protocol card, condensed definition from assets/bl-definitions.json), gkSeed (Mon/Wed/Fri AM, ~1.67 mg / 12.5u, 3 mL BAC water), NOTES (Tip 01 rhythm + draw marks, Tip 02 BAC mixing, new Tip 04 MOTS-c) and MINE, marked as a complimentary bottle mailed to him.
