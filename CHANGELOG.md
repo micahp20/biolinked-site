@@ -1,3 +1,9 @@
+## 2026-12-21 — nbrown (Natalie Brown): discount -$50.00, quote $100.00 even (Micah pt1564u)
+
+- Micah: "Also give her discount to get to $100 even".
+- Unpaid Cycle 1 · Fat Loss quote: added "Discount" -$50.00 after the existing lines (Reta 30 mg $50, MOTS-c 40 mg $50, NAD+ 1000 mg $50, BAC 10 mL x2 FREE, 2-Day UPS Shipping FREE). Total / DUE $150.00 -> $100.00; Venmo/Zelle $100.00, card/Apple Pay $103.00. PAID 0.0.
+- cart-config.json regenerated: nbrown merch 15000 -> 10000 with a Discount line of -5000. sw.js CACHE nbrown-protocol-v3-20261221-discount100. No P/L or inventory change (unpaid).
+
 ## 2026-12-21 — nbrown (Natalie Brown): Tesamorelin removed, NAD+ 1 vial, free BAC + free shipping, quote $150.00 (Micah pt1561u + follow-ups)
 
 - Micah: "Remove Tesa https://biolinkedsolutions.com/nbrown/", then "Only do one nad" and "Free shipping and free BAC".
