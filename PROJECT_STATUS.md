@@ -1,3 +1,9 @@
+## 2026-12-21 — nbrown (Natalie Brown): NAD+ removed entirely, discount dropped, quote $100.00 (Micah "Remove nad all together asap")
+
+- Supersedes the -$50.00 discount from pt1564u (#493).
+- Unpaid Cycle 1 · Fat Loss quote: removed NAD+ 1000 mg x1 $50 and the Discount -$50.00 line. BAC 10 mL x2 FREE (11 mL) -> x1 FREE (6 mL needed: Reta 3 + MOTS-c 3). 2-Day UPS Shipping stays FREE. Lines: Reta 30 mg $50, MOTS-c 40 mg $50. Total / DUE $100.00; Venmo/Zelle $100.00, card/Apple Pay $103.00.
+- NAD+ removed from CMP/ALL, gkSeed, NOTES, MINE, CYC, CYCABOUT. GK_PROTOCOL_REV 2 -> 3; saved-schedule migration now drops Tesamorelin and NAD+ only. sw.js CACHE nbrown-protocol-v4-20261221-nonad. cart-config nbrown merch 10000. No P/L or inventory change (unpaid).
+
 ## 2026-12-21 — nbrown (Natalie Brown): discount -$50.00, quote $100.00 even (Micah pt1564u)
 
 - Micah: "Also give her discount to get to $100 even".
