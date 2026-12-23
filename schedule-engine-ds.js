@@ -529,7 +529,7 @@ function gkPanel(c){
     '<div class="days-edit">'+GK_SHORT.map(function(l,i){
       return '<button class="chip'+(c.days.indexOf(i)>=0?" on":"")+'" data-gktoggle="'+c.id+'" data-gkd="'+i+'">'+l+'</button>';}).join("")+'</div>'+
     '<div class="gk-label" style="margin-top:14px">TIMING</div>'+
-    '<div class="days-edit"><button type="button" class="blkb'+((c.block||'AM')==='AM'?' on':'')+'" data-gkblock="'+c.id+'" data-gkb="AM">AM</button>'+
+    '<div class="days-edit"><button type="button" class="blkb'+((c.block||'AM')==='AM'?' on':'')+'" data-gkblock="'+c.id+'" data-gkb="AM">'+(((window.CMP||[]).some(function(x){return x&&x.n===c.name&&/fasted/i.test(x.c||'');}))?'Morning (fasted)':'AM')+'</button>'+
       '<button type="button" class="blkb'+((c.block||'AM')==='PM'?' on':'')+'" data-gkblock="'+c.id+'" data-gkb="PM">PM</button></div>'+
     '<div class="actions"><button class="ghost" data-gkremove="'+c.id+'">Remove</button></div></div>';
 }

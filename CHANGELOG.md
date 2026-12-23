@@ -1,3 +1,7 @@
+## 2026-12-23 — Rocky Holm Cagrilintide schedule timing label
+
+- Expanded Schedule timing now reads "Morning (fasted)" for Cagrilintide, matching the existing Mon/Fri AM-fasted cadence; dose, days, reconstitution and saved schedule state unchanged (display-only label, no protocol revision bump). Bumped rholm cache and shared schedule script versions on that portal.
+
 ## 2026-12-23 — Cagrilintide AM fasted timing on two portals
 
 - Added owner-confirmed "AM fasted" to the Cagrilintide Monday/Friday instruction (cadence, protocol notes, Starting Slow note, cycle timing reference) on both portals; dose, days and reconstitution unchanged. MOTS-c verified already present on both schedules. Bumped both portal cache names; protocol revision unchanged so saved schedules are preserved.

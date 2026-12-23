@@ -1,3 +1,8 @@
+## 2026-12-23 — Rocky Holm schedule timing shows AM fasted
+
+- Follow-up to the Cagrilintide AM-fasted wording: Rocky's expanded Schedule entry now labels timing "Morning (fasted)" (detail panel Time row, schedule-engine TIMING button, schedule-editor Timing button), derived from the existing "Mon + Fri, AM fasted" cadence in CMP. Dose (0.5 mg / 10u), days (Mon/Fri), reconstitution (2 mL BAC water), invoices, P&L and inventory unchanged. GK_PROTOCOL_REV unchanged (rholm 4) and gkSeed untouched, so saved dose/days/block are not reset — the label is display-only. Shared engine/editor label logic is gated on a fasted cadence in the page's CMP, so other compounds/portals are unaffected; rholm script versions and service-worker cache bumped (`-cagfast2-1223`).
+- Paths: `rholm/index.html`, `rholm/sw.js`, `schedule-engine-ds.js`, `schedule-editor-ds.js`, `PROJECT_STATUS.md`, `CHANGELOG.md`. Baseline main: `ed86872`. Checks: node --check on shared scripts, rholm service worker and extracted inline scripts. Deployment and live verification follow commit/push.
+
 ## 2026-12-23 — Add AM fasted timing to Cagrilintide on two portals
 
 - Owner-confirmed timing added directly (no ChatGPT): Cagrilintide cadence, protocol notes, Starting Slow note and cycle timing reference now read Monday/Friday AM fasted on both portals. Dose (0.5 mg / 10u), days (Mon/Fri) and reconstitution (2 mL BAC water) unchanged; invoices, P&L and inventory untouched.
