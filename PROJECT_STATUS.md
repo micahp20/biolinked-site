@@ -1,3 +1,8 @@
+## 2026-12-23 — Reconcile paid portal invoice
+
+- Owner-confirmed payment reflected in the existing portal and removed its settled checkout option; existing schedule and clinical review status preserved. Bumped portal and shared cache names. Verified ledger and inventory independently before website change.
+- Paths: `nbrown/index.html`, `nbrown/sw.js`, `cart-config.json`, `supabase/functions/create-payment-intent/cart-config.json`, `sw.js`, `PROJECT_STATUS.md`, `CHANGELOG.md`. Baseline: `08f307b70347c791ad91c98bdf95b084c572c35d`. Invoice totals and unchanged schedule data verified; deployment and live-page check follow merge.
+
 ## 2026-12-23 — Record personal portal morning timing
 
 - Added an owner-confirmed morning medication entry and kept the dose from a matching saved entry when available. Bumped the portal offline cache.
