@@ -1,3 +1,7 @@
+## 2026-12-23 — scastellanos testosterone reorder quote corrected
+
+- Corrected per owner: Testosterone Cypionate 250 mg/mL · 10 mL × 1 vial $150, holiday discount -$50, pickup (no BAC water, no shipping); total $100.00. Paid history and protocol/schedule unchanged; cart config regenerated (merch 10000, bac/ship false); portal cache bumped. Payment-function redeploy still needed for card/Apple Pay checkout.
+
 ## 2026-12-23 — scastellanos testosterone reorder quote
 
 - Added unpaid reorder quote: Testosterone Cypionate 250 mg/mL · 10 mL × 1 vial $100, holiday discount -$50, BAC water $4.99, shipping $9.99; total $64.98. Existing protocol/schedule and paid history unchanged; cart config regenerated; portal cache bumped. Payment-function redeploy still needed for card/Apple Pay checkout of the new quote.

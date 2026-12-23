@@ -1,3 +1,10 @@
+## 2026-12-23 — scastellanos: testosterone reorder quote corrected to $100 pickup
+
+- Owner correction: testosterone was originally $150 with a $50 holiday discount; pickup, so no shipping and no BAC water. Quote "Quote · Testosterone Reorder · Holiday Discount" now: Testosterone Cypionate · 250 mg/mL · 10 mL × 1 vial @ $150, Holiday discount -$50.00, total / DUE $100.00 exactly; PAID unchanged $1,290.00. Card/Apple Pay base x 1.03 = $103.00.
+- Protocol, schedule, calculator, GK_PROTOCOL_REV and paid invoices unchanged. No P&L or inventory change (unpaid quote).
+- Paths: `scastellanos/index.html`, `scastellanos/sw.js` (cache suffix `-trtreorder1223-fix`), `cart-config.json`, `supabase/functions/create-payment-intent/cart-config.json`, `PROJECT_STATUS.md`, `CHANGELOG.md`. Baseline main: `bf08250`. Cart config regenerated (scastellanos merch 10000, bac false, ship false).
+- Remaining: redeploy `create-payment-intent` with the corrected bundled cart config, then live-verify quote and checkout. Deployment/live verification follow commit/push.
+
 ## 2026-12-23 — scastellanos: testosterone reorder quote with holiday discount
 
 - Owner request: add a reorder quote for testosterone, $100 minus $50 holiday discount. New unpaid quote "Quote · Testosterone Reorder · Holiday Discount" (INV[0], status quote): Testosterone Cypionate · 250 mg/mL · 10 mL × 1 vial @ $100 (strength/size from the client's prior paid testosterone line on the same page), Holiday discount -$50.00, BAC Water · 10 mL $4.99, Shipping · 2-Day UPS $9.99. Total / DUE $64.98; PAID unchanged $1,290.00. Card/Apple Pay base x 1.03 = $66.93.
