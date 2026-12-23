@@ -1,3 +1,7 @@
+## 2026-12-23 — Update personal portal medication entries
+
+- Updated the personal portal medication schedule and matching detail and notes, and bumped its offline cache.
+
 ## 2026-12-23 — Revise latest unpaid portal quote
 
 - Owner-requested removal of one item from the latest quote and matching protocol/calculator/notes; updated checkout configuration. Existing paid invoices and schedule preserved. No P&L or inventory changes.

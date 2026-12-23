@@ -1,3 +1,8 @@
+## 2026-12-23 — Update personal portal medication entries
+
+- Updated timing in the personal portal and added an as-needed entry across Schedule, Vitamins & Supplements, and Notes & Tips. Updated the portal service-worker cache.
+- Paths: `mpauldino/index.html`, `mpauldino/sw.js`, `PROJECT_STATUS.md`, `CHANGELOG.md`. Baseline: `main` at `f86c71ff96c88d7357efbe72b27b6d0e9a55fcdd`. Inline JavaScript and service-worker syntax, medication rendering, existing saved IDs, and billing data checks passed. GitHub Pages verification follows merge.
+
 ## 2026-12-23 — Revise latest unpaid portal quote
 
 - Owner-requested removal of one item from the latest quote and matching protocol/calculator/notes; updated checkout configuration. Existing paid invoices and schedule preserved. No P&L or inventory changes.
