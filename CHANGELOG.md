@@ -1,3 +1,10 @@
+## 2026-12-22 — mmccarthy (Mike McCarthy): new quote Cycle 3 · TRT + Cognitive Stack, $764.98 (Micah)
+
+- New unpaid quote "Quote · Cycle 3 · TRT + Cognitive Stack": TRT Cypionate 250 mg/mL · 10 mL × 5 @ $120 ($600, 1-year supply, 66.7 mg / 27u Mon / Wed / Fri AM), Adamax 10 mg × 2 @ $25 ($50, 2 mL BAC, 500 mcg / 10u, As needed (PRN), AM), Modafinil 300 mg × 50 tablets @ $2 ($100, As needed (PRN), AM), BAC Water 10 mL × 1 @ $4.99, Shipping · 2-Day UPS $9.99. Total $764.98.
+- PAID stays $1,769.91; DUE 0 -> $764.98. Paid orders untouched.
+- Protocol cards, Cycle 3 (upcoming/quoted), Notes & Tips note and MINE list added for the three quoted compounds. gkSeed and GK_PROTOCOL_REV=1 unchanged, so the active schedule stays the 8 paid compounds.
+- sw.js CACHE suffixed -trtcog1222. cart-config rebuilt: mmccarthy added (52 cart clients), quote $764.98. No P/L or inventory changes.
+
 ## 2026-12-22 — mpauldino (Micah): Tesofensine archived; Modafinil + Armodafinil PRN (Micah via Heath)
 
 - Tesofensine removed from Notes & Tips and hidden from Vitamins & Supplements and the Schedule meds section (MEDS item kept at index 4 with archived:true; gkMedArchived hides it on fresh and saved devices). Command Center marks it archived.

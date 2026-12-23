@@ -1,3 +1,7 @@
+## 2026-12-22 — mmccarthy: new quote Cycle 3 · TRT + Cognitive Stack, $764.98
+
+- Micah: TRT year supply like Ryan Green (5 × $120), Adamax 10 mg × 2 @ $25 (Micah set $25), Modafinil 300 mg × 50 tablets @ $2, BAC 10 mL, 2-Day UPS; total $764.98 quoted. PAID $1,769.91 unchanged. Schedule unchanged (unpaid quote stays off it). No P/L or inventory changes.
+
 ## 2026-12-22 — mpauldino: Tesofensine archived; Modafinil + Armodafinil As needed (PRN), AM
 
 - Micah (via Heath): Tesofensine archived from Notes & Tips (Wake — Fasted), Vitamins & Supplements, and the Schedule meds list (kept in MEDS at its index with archived:true so saved med-seed ids stay aligned; hidden everywhere, including the meds off-list). Command Center: Tesofensine -> archived.
