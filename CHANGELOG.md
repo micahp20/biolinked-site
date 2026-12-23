@@ -1,3 +1,7 @@
+## 2026-12-23 — Record personal portal morning timing
+
+- Added an owner-confirmed morning medication entry and kept the dose from a matching saved entry when available. Bumped the portal offline cache.
+
 ## 2026-12-23 — Update personal portal medication entries
 
 - Updated the personal portal medication schedule and matching detail and notes, and bumped its offline cache.
