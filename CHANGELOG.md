@@ -1,3 +1,7 @@
+## 2026-12-23 — Reconcile paid portal invoice
+
+- Owner-confirmed payment reflected in the existing portal and removed its settled checkout option; existing schedule and clinical review status preserved. Bumped portal and shared cache names. Verified ledger and inventory independently before website change.
+
 ## 2026-12-23 — Record personal portal morning timing
 
 - Added an owner-confirmed morning medication entry and kept the dose from a matching saved entry when available. Bumped the portal offline cache.
