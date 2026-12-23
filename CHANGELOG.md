@@ -1,3 +1,7 @@
+## 2026-12-23 — Cagrilintide AM fasted timing on two portals
+
+- Added owner-confirmed "AM fasted" to the Cagrilintide Monday/Friday instruction (cadence, protocol notes, Starting Slow note, cycle timing reference) on both portals; dose, days and reconstitution unchanged. MOTS-c verified already present on both schedules. Bumped both portal cache names; protocol revision unchanged so saved schedules are preserved.
+
 ## 2026-12-23 — Reconcile settled portal invoice
 
 - Marked the settled invoice paid and removed its checkout option, retaining existing schedule and historical invoices. Bumped portal and root cache names.

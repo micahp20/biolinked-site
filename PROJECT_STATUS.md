@@ -1,3 +1,9 @@
+## 2026-12-23 — Add AM fasted timing to Cagrilintide on two portals
+
+- Owner-confirmed timing added directly (no ChatGPT): Cagrilintide cadence, protocol notes, Starting Slow note and cycle timing reference now read Monday/Friday AM fasted on both portals. Dose (0.5 mg / 10u), days (Mon/Fri) and reconstitution (2 mL BAC water) unchanged; invoices, P&L and inventory untouched.
+- MOTS-c verified present and active on both schedules (CMP/ALL/gkSeed, Mon/Wed/Fri AM); no duplicates added. GK_PROTOCOL_REV unchanged (rholm 4, melissaholm 2) because seed schedule fields did not change, so saved client schedules are not reset; both portal service-worker caches bumped (`-cagfast1223`).
+- Paths: `rholm/index.html`, `rholm/sw.js`, `melissaholm/index.html`, `melissaholm/sw.js`, `PROJECT_STATUS.md`, `CHANGELOG.md`. Baseline main: `a129fd6475f67bb2213c7af79edc0ee180e2aa59`. Checks: extracted inline scripts and both service workers pass `node --check`; parsed CMP/ALL/NOTES/CYCABOUT/gkSeed confirm fasted wording and unchanged dose/days/recon. Deployment and live verification follow commit/push.
+
 ## 2026-12-23 — Reconcile settled portal invoice
 
 - Reflected owner-confirmed and database-verified payment; removed settled quote from checkout configuration, preserved existing schedule and historical invoices, and bumped scoped and shared cache names. Ledger and stock verified separately.
