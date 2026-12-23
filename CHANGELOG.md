@@ -1,3 +1,7 @@
+## 2026-12-23 — scastellanos testosterone reorder quote
+
+- Added unpaid reorder quote: Testosterone Cypionate 250 mg/mL · 10 mL × 1 vial $100, holiday discount -$50, BAC water $4.99, shipping $9.99; total $64.98. Existing protocol/schedule and paid history unchanged; cart config regenerated; portal cache bumped. Payment-function redeploy still needed for card/Apple Pay checkout of the new quote.
+
 ## 2026-12-23 — Rocky Holm Cagrilintide schedule timing label
 
 - Expanded Schedule timing now reads "Morning (fasted)" for Cagrilintide, matching the existing Mon/Fri AM-fasted cadence; dose, days, reconstitution and saved schedule state unchanged (display-only label, no protocol revision bump). Bumped rholm cache and shared schedule script versions on that portal.
