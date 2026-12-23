@@ -1,3 +1,8 @@
+## 2026-12-23 — Revise latest unpaid portal quote
+
+- Owner-requested removal of one item from the latest quote and matching protocol/calculator/notes; updated checkout configuration. Existing paid invoices and schedule preserved. No P&L or inventory changes.
+- Paths: `mmccarthy/index.html`, `mmccarthy/sw.js`, `cart-config.json`, `supabase/functions/create-payment-intent/cart-config.json`, `sw.js`. Data reconciliation checked; deployment and live verification pending.
+
 ## 2026-12-22 — mmccarthy: new quote Cycle 3 · TRT + Cognitive Stack, $764.98
 
 - Micah: TRT year supply like Ryan Green (5 × $120), Adamax 10 mg × 2 @ $25 (Micah set $25), Modafinil 300 mg × 50 tablets @ $2, BAC 10 mL, 2-Day UPS; total $764.98 quoted. PAID $1,769.91 unchanged. Schedule unchanged (unpaid quote stays off it). No P/L or inventory changes.
