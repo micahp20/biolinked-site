@@ -1,3 +1,8 @@
+## 2026-12-23 — Record personal portal morning timing
+
+- Added an owner-confirmed morning medication entry and kept the dose from a matching saved entry when available. Bumped the portal offline cache.
+- Paths: `mpauldino/index.html`, `mpauldino/sw.js`, `PROJECT_STATUS.md`, `CHANGELOG.md`. Baseline: `477d916cc1d740b30ffb26b3863db3b154a927f0`. GitHub Pages verification follows merge.
+
 ## 2026-12-23 — Update personal portal medication entries
 
 - Updated timing in the personal portal and added an as-needed entry across Schedule, Vitamins & Supplements, and Notes & Tips. Updated the portal service-worker cache.
