@@ -1,7 +1,7 @@
 ## 2026-12-23 — Revise latest unpaid portal quote
 
 - Owner-requested removal of one item from the latest quote and matching protocol/calculator/notes; updated checkout configuration. Existing paid invoices and schedule preserved. No P&L or inventory changes.
-- Paths: `mmccarthy/index.html`, `mmccarthy/sw.js`, `cart-config.json`, `supabase/functions/create-payment-intent/cart-config.json`, `sw.js`. Data reconciliation checked; deployment and live verification pending.
+- Paths: `mmccarthy/index.html`, `mmccarthy/sw.js`, `cart-config.json`, `supabase/functions/create-payment-intent/cart-config.json`, `sw.js`. Data reconciliation and inline JavaScript syntax checks passed. PR #499 merged to main (`64a507c259ed2e01d8f05f5040e5830b23788ed6`); Pages run 2649 succeeded, live protocol and invoice verified. Payment function v92 active with matching cart configuration. No real payment tested; 390 px check not performed.
 
 ## 2026-12-22 — mmccarthy (Mike McCarthy): new quote Cycle 3 · TRT + Cognitive Stack, $764.98 (Micah)
 
