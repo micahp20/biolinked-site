@@ -1,3 +1,7 @@
+## 2026-12-23 — Reconcile settled portal invoice
+
+- Marked the settled invoice paid and removed its checkout option, retaining existing schedule and historical invoices. Bumped portal and root cache names.
+
 ## 2026-12-23 — Reconcile paid portal invoice
 
 - Owner-confirmed payment reflected in the existing portal and removed its settled checkout option; existing schedule and clinical review status preserved. Bumped portal and shared cache names. Verified ledger and inventory independently before website change.

@@ -1,3 +1,8 @@
+## 2026-12-23 — Reconcile settled portal invoice
+
+- Reflected owner-confirmed and database-verified payment; removed settled quote from checkout configuration, preserved existing schedule and historical invoices, and bumped scoped and shared cache names. Ledger and stock verified separately.
+- Paths: `rholm/index.html`, `rholm/sw.js`, `cart-config.json`, `supabase/functions/create-payment-intent/cart-config.json`, `sw.js`, `PROJECT_STATUS.md`, `CHANGELOG.md`. Baseline main: `8a6ee6ee23ac123cb589843e2221050e97ed8aa5`. Deployment, live verification and edge function deployment follow commit.
+
 ## 2026-12-23 — Reconcile paid portal invoice
 
 - Owner-confirmed payment reflected in the existing portal and removed its settled checkout option; existing schedule and clinical review status preserved. Bumped portal and shared cache names. Verified ledger and inventory independently before website change.
