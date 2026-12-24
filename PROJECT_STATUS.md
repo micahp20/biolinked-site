@@ -7,6 +7,12 @@
 
 - Micah asked for a testosterone reorder quote, $100 minus $50 holiday discount. Quote now: TRT Cypionate 250 mg/mL · 10 mL × 1 vial @ $100.00, Holiday Discount -$50.00, total / DUE $50.00 (no BAC water, oil; no shipping, none of his prior paid orders include shipping). This replaces the earlier $150 / $100 "pickup" version from cdaca49. PAID stays $1,290.00; paid invoices, protocol, schedule and GK_PROTOCOL_REV unchanged; no P/L or inventory change.
 - Paths: `scastellanos/index.html`, `scastellanos/sw.js` (cache suffix `-q50`), `cart-config.json`, `supabase/functions/create-payment-intent/cart-config.json` (scastellanos merch 5000, bac false, ship false), `PROJECT_STATUS.md`, `CHANGELOG.md`. Inline scripts and sw.js pass `node --check`.
+## 2026-12-23 — Shared quote checkout: clean payment buttons, Venmo note "Consulting", "Make private!" (Micah approved)
+
+- `portal-extras.js` shared quote / checkbox-cart Pay sheet (used by the 50 cart-config clients with an open quote) rebuilt to match the page's own payButtons: "Pay with card", "Pay with Venmo", "Send via Zelle to 720-938-0698" with no dollar amounts on any button; Venmo href `https://venmo.com/Micahp20?txn=pay&note=Consulting` plus the page's payVenmo app hand-off (note Consulting); "Venmo: Make private!" reminder under the buttons; one small line "Apple Pay and card include a 3% fee" under the card button. Apple Pay slot, card data attributes/amount, address form and "I sent payment" flow unchanged. Zelle status lookup updated for the new markup.
+- `product-line/index.html` store confirmation: Venmo/Zelle buttons no longer show the dollar amount ("Pay with Venmo", "Pay via Zelle"). Shop cart (`bl-portal-shop.js`) already complied.
+- `portal-extras.js?v=8` -> `?v=9` on 163 client pages + their sw.js (CACHE suffix -vmpriv1223). Off-limits `/rterry/` and `/vbernal-quintana/` left on `?v=8` (untouched per standing rule); they pick up the new file only when their own `?v=` changes.
+- Known, not changed: `/ngillan/` and `/bcrider/` page-level card buttons still read "Pay with card · $…" (page-specific markup, not shared JS).
 
 ## 2026-12-23 — mjohnson: paid Order BL-A246650E added, Wolverine on protocol
 
