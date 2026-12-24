@@ -1,3 +1,9 @@
+## 2026-12-23 — mjohnson: paid Order BL-A246650E added, Wolverine on protocol
+
+- Owner-confirmed paid (Venmo, local pickup): Retatrutide 30 mg × 1 $50 + BPC-157 + TB-500 10 mg × 3 @ $30 = $140.00, no shipping/BAC lines. Added as paid "Order 4" invoice; PAID $1,120 -> $1,260, DUE $0 (no open quote existed; cart config unchanged).
+- Retatrutide already active (Monday AM, ~1.33 mg / 10u, 3 mL recon) — unchanged. BPC-157 + TB-500 (Wolverine) added to CMP/ALL/MINE/gkSeed from Master Dosing: 10 mg vial, 2 mL BAC water, 1 mg / 20u, Mon-Fri PM. GK_PROTOCOL_REV 2 -> 3 with one-time migration adding Wolverine (ON) to saved/cloud schedules without resetting other compounds. Master portal layout unchanged; mjohnson SW cache bumped (-wolverine1223).
+- Paths: `mjohnson/index.html`, `mjohnson/sw.js`, `PROJECT_STATUS.md`, `CHANGELOG.md`. Baseline main: `cdaca49`. Inventory deduction (Retatrutide 30 mg -1, BPC-157+TB-500 10 mg -3), P/L sale rows and site_orders paid status handled in Supabase separately. Deployment/live verification follow commit/push.
+
 ## 2026-12-23 — scastellanos: testosterone reorder quote corrected to $100 pickup
 
 - Owner correction: testosterone was originally $150 with a $50 holiday discount; pickup, so no shipping and no BAC water. Quote "Quote · Testosterone Reorder · Holiday Discount" now: Testosterone Cypionate · 250 mg/mL · 10 mL × 1 vial @ $150, Holiday discount -$50.00, total / DUE $100.00 exactly; PAID unchanged $1,290.00. Card/Apple Pay base x 1.03 = $103.00.
