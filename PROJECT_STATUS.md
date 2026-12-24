@@ -1,3 +1,9 @@
+## 2026-12-24 — mmccarthy Cycle 3 Cognitive Stack $164.98 + scastellanos TRT reorder $100 marked paid
+
+- Micah confirmed both paid. Pages show paid invoices, $0 due, no Pay now. McCarthy shipped 12/23 USPS 9300111043900541049491; Adamax + Modafinil on schedule as PRN (gkSeed active false, GK_PROTOCOL_REV 2). Santino pickup; TRT already active.
+- Paths: mmccarthy/index.html, mmccarthy/sw.js, scastellanos/index.html, scastellanos/sw.js, cart-config.json, supabase/functions/create-payment-intent/cart-config.json, CHANGELOG.md, PROJECT_STATUS.md.
+- P/L rows 1053-1057; inventory pulled once.
+
 ## 2026-12-23 — scastellanos: testosterone reorder quote set to $100 (Micah confirmed)
 
 - Micah confirmed: testosterone is $150, with his $50 holiday discount, so $100 total. Quote now: TRT Cypionate 250 mg/mL · 10 mL × 1 vial @ $150.00, Holiday Discount -$50.00, total / DUE $100.00, pickup (no shipping, no BAC), same amounts as cdaca49 but keeping the TRT Cypionate naming. Reverts #503 ($50). PAID stays $1,290.00; paid invoices, protocol, schedule and GK_PROTOCOL_REV unchanged; no P/L or inventory change.

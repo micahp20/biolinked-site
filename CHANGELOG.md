@@ -1,3 +1,10 @@
+## 2026-12-24 — mmccarthy + scastellanos paid orders logged (Micah: "Both are paid updated inventory and PNL")
+
+- /mmccarthy/: "Quote · Cycle 3 · Cognitive Stack" ($164.98) marked "✔ Paid · Cycle 3 · Cognitive Stack", shipped 12/23 · USPS 9300111043900541049491. PAID $1,769.91 -> $1,934.89, DUE $164.98 -> $0. Adamax 10 mg and Modafinil 300 mg added to gkSeed as PRN (days [], active false); GK_PROTOCOL_REV 1 -> 2. Note 07, MINE, CYC and CYCABOUT no longer say quoted.
+- /scastellanos/: "Quote · Testosterone Reorder · Holiday Discount" ($150 - $50 = $100, pickup) marked "✔ Paid · Testosterone Reorder · Holiday Discount", paid in full, pickup. PAID $1,290.00 -> $1,390.00, DUE $100.00 -> $0. Protocol and schedule unchanged (TRT Cypionate already active, M/W/F AM).
+- Both portal caches bumped (-paid1224). Cart config regenerated: mmccarthy and scastellanos dropped (49 clients).
+- Supabase: pl_sales 1053-1056 (McCarthy, $164.98) and 1057 (Santino, TRT net $100). Inventory: Adamax 10 mg 7 -> 5, Vilafinil 300 mg 296 -> 246, BAC Water 10 mL 100 -> 99, TRT Cypionate 1 -> 0 (out).
+
 ## 2026-12-23 — scastellanos testosterone reorder quote set to $100 (Micah confirmed)
 
 - Micah confirmed the testosterone reorder is $150 with his $50 holiday discount, $100 total. Quote "Quote · Testosterone Reorder · Holiday Discount" is now TRT Cypionate 250 mg/mL · 10 mL × 1 vial @ $150.00, Holiday Discount -$50.00; total / DUE $100.00, pickup (no shipping, no BAC). Reverts the $50 version from #503. PAID $1,290.00, paid history, protocol and schedule unchanged; no P/L or inventory change. Cart config regenerated (merch 10000); portal cache bumped.
