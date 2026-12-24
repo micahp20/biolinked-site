@@ -1,3 +1,8 @@
+## 2026-12-24 — /ttomlinson/: TRT back to 30u (75 mg) Mon / Wed / Fri AM
+
+- Micah: "Update Thomas 30units m/w/f". Testosterone Cypionate 250 mg/mL · 10 mL now 30u (0.30 mL / 75 mg) Mon / Wed / Fri AM (225 mg/week); was 20u (50 mg) Mon / Thu.
+- Paths: ttomlinson/index.html (CMP + ALL card, protocol notes, Note 05, MINE, CYC, CYCABOUT timingReference, gkSeed dose 75 / draw 30u / days [1,3,5]; GK_PROTOCOL_REV 3 -> 4), ttomlinson/sw.js (cache -trt30u1224). Invoices, cart config, P/L and inventory unchanged; other compounds unchanged.
+
 ## 2026-12-24 — mmccarthy PRN compounds visible on Schedule + scastellanos pickup note
 
 - /mmccarthy/: Adamax 10 mg and Modafinil 300 mg were missing from the Schedule because the Schedule only lists the first current cycle (Cycle 1). Both are now marked as running alongside every cycle (found), so they show under "Not on schedule" as PRN and never on a fixed day. Cycle 3 card unchanged. The default schedule (paid-invoice default) no longer switches PRN compounds on. GK_PROTOCOL_REV stays 2 (gkSeed unchanged).
