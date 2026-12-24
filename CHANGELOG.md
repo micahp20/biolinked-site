@@ -1,3 +1,8 @@
+## 2026-12-24 — /ttomlinson/: labs review shows TRT 75 mg (30u) Mon / Wed / Fri
+
+- Follow-up to #508. ttomlinson/labs-dec2026.js still told Thomas "Your lower TRT dose: 50 mg (20 units) on Mondays and Thursdays"; now "Your TRT dose: 75 mg (30 units) on Mondays, Wednesdays and Fridays". The dated Dec 15 summary keeps its history and gains "Update Dec 24, 2026: the testosterone dose is now 75 mg (30 units) on Mondays, Wednesdays and Fridays".
+- labs-dec2026.js?v=3 -> v=4 (index.html + sw.js); sw cache -labstrt1224. No dose, price, invoice or schedule-data change.
+
 ## 2026-12-24 — /ttomlinson/: TRT back to 30u (75 mg) Mon / Wed / Fri AM
 
 - Micah: "Update Thomas 30units m/w/f". Testosterone Cypionate 250 mg/mL · 10 mL now 30u (0.30 mL / 75 mg) Mon / Wed / Fri AM (225 mg/week); was 20u (50 mg) Mon / Thu.
