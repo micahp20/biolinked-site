@@ -1,3 +1,7 @@
+## 2026-12-24 — mmccarthy: Adamax + Modafinil listed on Schedule as PRN; scastellanos: pickup note on paid TRT line
+
+- Follow-up to #506. Paths: mmccarthy/index.html, mmccarthy/sw.js, scastellanos/index.html, scastellanos/sw.js, CHANGELOG.md, PROJECT_STATUS.md.
+
 ## 2026-12-24 — mmccarthy Cycle 3 Cognitive Stack $164.98 + scastellanos TRT reorder $100 marked paid
 
 - Micah confirmed both paid. Pages show paid invoices, $0 due, no Pay now. McCarthy shipped 12/23 USPS 9300111043900541049491; Adamax + Modafinil on schedule as PRN (gkSeed active false, GK_PROTOCOL_REV 2). Santino pickup; TRT already active.

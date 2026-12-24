@@ -1,3 +1,9 @@
+## 2026-12-24 — mmccarthy PRN compounds visible on Schedule + scastellanos pickup note
+
+- /mmccarthy/: Adamax 10 mg and Modafinil 300 mg were missing from the Schedule because the Schedule only lists the first current cycle (Cycle 1). Both are now marked as running alongside every cycle (found), so they show under "Not on schedule" as PRN and never on a fixed day. Cycle 3 card unchanged. The default schedule (paid-invoice default) no longer switches PRN compounds on. GK_PROTOCOL_REV stays 2 (gkSeed unchanged).
+- /scastellanos/: TRT reorder line now shows "✓ Paid in full · pickup" (the invoice summary is hidden by the shared plan controls).
+- Portal caches bumped (-prn, -pickup). Cart config unchanged.
+
 ## 2026-12-24 — mmccarthy + scastellanos paid orders logged (Micah: "Both are paid updated inventory and PNL")
 
 - /mmccarthy/: "Quote · Cycle 3 · Cognitive Stack" ($164.98) marked "✔ Paid · Cycle 3 · Cognitive Stack", shipped 12/23 · USPS 9300111043900541049491. PAID $1,769.91 -> $1,934.89, DUE $164.98 -> $0. Adamax 10 mg and Modafinil 300 mg added to gkSeed as PRN (days [], active false); GK_PROTOCOL_REV 1 -> 2. Note 07, MINE, CYC and CYCABOUT no longer say quoted.
