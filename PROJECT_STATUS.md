@@ -1,3 +1,8 @@
+## 2026-12-23 — scastellanos: testosterone reorder quote set to $50
+
+- Micah asked for a testosterone reorder quote, $100 minus $50 holiday discount. Quote now: TRT Cypionate 250 mg/mL · 10 mL × 1 vial @ $100.00, Holiday Discount -$50.00, total / DUE $50.00 (no BAC water, oil; no shipping, none of his prior paid orders include shipping). This replaces the earlier $150 / $100 "pickup" version from cdaca49. PAID stays $1,290.00; paid invoices, protocol, schedule and GK_PROTOCOL_REV unchanged; no P/L or inventory change.
+- Paths: `scastellanos/index.html`, `scastellanos/sw.js` (cache suffix `-q50`), `cart-config.json`, `supabase/functions/create-payment-intent/cart-config.json` (scastellanos merch 5000, bac false, ship false), `PROJECT_STATUS.md`, `CHANGELOG.md`. Inline scripts and sw.js pass `node --check`.
+
 ## 2026-12-23 — mjohnson: paid Order BL-A246650E added, Wolverine on protocol
 
 - Owner-confirmed paid (Venmo, local pickup): Retatrutide 30 mg × 1 $50 + BPC-157 + TB-500 10 mg × 3 @ $30 = $140.00, no shipping/BAC lines. Added as paid "Order 4" invoice; PAID $1,120 -> $1,260, DUE $0 (no open quote existed; cart config unchanged).

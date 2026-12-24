@@ -1,3 +1,7 @@
+## 2026-12-23 — scastellanos testosterone reorder quote set to $50
+
+- Per Micah ("testosterone $100 - $50 holiday discount"): quote "Quote · Testosterone Reorder · Holiday Discount" is now TRT Cypionate 250 mg/mL · 10 mL × 1 vial @ $100, Holiday Discount -$50.00; total / DUE $50.00. No BAC (oil) and no shipping line, since none of his prior paid orders carry shipping. Replaces the earlier $150 - $50 = $100 "pickup" version. PAID unchanged $1,290.00; paid history, protocol and schedule unchanged; no P/L or inventory change (unpaid quote). Portal cache bumped.
+
 ## 2026-12-23 — mjohnson paid order + Wolverine protocol add
 
 - Paid Order BL-A246650E recorded: Retatrutide 30 mg × 1 ($50) + BPC-157 + TB-500 10 mg × 3 ($90) = $140, Venmo, local pickup; PAID $1,260, DUE $0. Wolverine added to protocol/schedule/calculator (1 mg / 20u, Mon-Fri PM, 2 mL BAC water, Master Dosing) with rev-3 migration; Retatrutide schedule unchanged. Portal cache bumped.
