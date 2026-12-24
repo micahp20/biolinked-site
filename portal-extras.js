@@ -377,8 +377,19 @@
       line.className=row[0]==='Order total'?'irow tot':'irow'; name.className='in'; value.className='iv'; name.textContent=row[0]; value.textContent=money(row[1]); line.append(name,value); items.append(line);
     });
     var pay=document.getElementById('i-pay'), amount=total.toFixed(2), m=money(total);
-    pay.innerHTML='<div class="cycle-pay"><a class="paybtn" target="_blank" rel="noopener">Venmo · <span class="pay-amt"></span></a><button type="button" class="paybtn" data-zelle="1">Zelle · <span class="pay-amt"></span></button><small role="status"></small></div>';
-    pay.querySelectorAll('.pay-amt').forEach(function(el){el.textContent=m});
+    /* Same clean buttons as the page's own payButtons: no prices on any payment button,
+       Venmo opens with note "Consulting", and the "Venmo: Make private!" reminder. */
+    pay.innerHTML='<div class="payrow">'+
+      '<a class="paybtn vm" target="_blank" rel="noopener" data-note="Consulting"'+((typeof window.payVenmo==='function')?' onclick="return payVenmo(this,event)"':'')+
+        ' href="https://venmo.com/'+encodeURIComponent(PAY.venmo)+'?txn=pay&note=Consulting">'+
+        '<svg viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg>'+
+        'Pay with Venmo</a>'+
+      '<button type="button" class="paybtn zl" data-zelle="1">'+
+        '<svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="12" rx="2"/><path d="M3 11h18M7 15h4"/></svg>'+
+        'Send via Zelle to '+PAY.zelle+'</button>'+
+      '</div>'+
+      '<small class="vmpriv" style="display:block;margin:6px 0 0;font-size:12px;line-height:1.35;text-align:center;opacity:.8">Venmo: Make private!</small>'+
+      '<small role="status" style="display:block;text-align:center"></small>';
     var methods=pay.firstElementChild;
     mountQuoteDetails(pay, qs.length===1?qs[0].id:'cart:'+qs.map(function(q){return q.id}).join('+'));
     if(me.card){
@@ -388,14 +399,14 @@
       var charge=cardCents(cents)/100;
       wallet.dataset.label=orders.length===1?orders[0].label:'Selected quotes'; wallet.dataset.amount=charge.toFixed(2);
       var card=document.createElement('button'); card.type='button'; card.className='paybtn'; card.dataset.cartCard='1';
-      card.innerHTML='Pay with card · <span class="pay-amt"></span>'; card.querySelector('.pay-amt').textContent=money(charge);
-      var fee=document.createElement('small'); fee.textContent='Card and Apple Pay: '+money(charge)+' (includes '+FEE+'% card fee). Venmo and Zelle: '+m+'.';
+      card.innerHTML='<svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="13" rx="2"/><path d="M2 11h20"/></svg>Pay with card';
+      var fee=document.createElement('div'); fee.className='cardfee-note'; fee.style.cssText='width:100%;text-align:center;font-size:11px;opacity:.7;margin:-4px 0 2px'; fee.textContent='Apple Pay and card include a '+FEE+'% fee';
       methods.prepend(wallet,card,fee);
     }
     var links=pay.querySelectorAll('a');
-    links[0].href='https://venmo.com/u/'+PAY.venmo;
+    /* Venmo href (with note=Consulting) is set in the markup above. */
     var zelle=pay.querySelector('[data-zelle]'); zelle.dataset.amount=amount;
-    zelle.onclick=function(){var details='Zelle to '+PAY.zelle+' · '+m;var st=pay.querySelector('.cycle-pay > small[role=status]');st.textContent=details+(navigator.clipboard?' (copied)':'');if(navigator.clipboard)navigator.clipboard.writeText(details).catch(function(){})};
+    zelle.onclick=function(){var details='Zelle to '+PAY.zelle+' · '+m;var st=pay.querySelector('small[role=status]');st.textContent=details+(navigator.clipboard?' (copied)':'');if(navigator.clipboard)navigator.clipboard.writeText(details).catch(function(){})};
     sheet('inv');
   }
   refresh();

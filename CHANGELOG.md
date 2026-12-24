@@ -5,6 +5,9 @@
 ## 2026-12-23 — scastellanos testosterone reorder quote set to $50
 
 - Per Micah ("testosterone $100 - $50 holiday discount"): quote "Quote · Testosterone Reorder · Holiday Discount" is now TRT Cypionate 250 mg/mL · 10 mL × 1 vial @ $100, Holiday Discount -$50.00; total / DUE $50.00. No BAC (oil) and no shipping line, since none of his prior paid orders carry shipping. Replaces the earlier $150 - $50 = $100 "pickup" version. PAID unchanged $1,290.00; paid history, protocol and schedule unchanged; no P/L or inventory change (unpaid quote). Portal cache bumped.
+## 2026-12-23 — Shared quote checkout sitewide fix
+
+- Quote Pay sheet from `portal-extras.js`: no prices on Apple Pay/card/Venmo/Zelle buttons, Venmo link prefills note=Consulting, "Venmo: Make private!" shown, 3% card fee stated once. Product-line store Venmo/Zelle buttons lose their dollar amounts. portal-extras bumped to v=9 on client pages (off-limits rterry/vbernal-quintana unchanged).
 
 ## 2026-12-23 — mjohnson paid order + Wolverine protocol add
 
