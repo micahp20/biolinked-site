@@ -1,3 +1,7 @@
+## 2026-12-23 — scastellanos testosterone reorder quote set to $100 (Micah confirmed)
+
+- Micah confirmed the testosterone reorder is $150 with his $50 holiday discount, $100 total. Quote "Quote · Testosterone Reorder · Holiday Discount" is now TRT Cypionate 250 mg/mL · 10 mL × 1 vial @ $150.00, Holiday Discount -$50.00; total / DUE $100.00, pickup (no shipping, no BAC). Reverts the $50 version from #503. PAID $1,290.00, paid history, protocol and schedule unchanged; no P/L or inventory change. Cart config regenerated (merch 10000); portal cache bumped.
+
 ## 2026-12-23 — scastellanos testosterone reorder quote set to $50
 
 - Per Micah ("testosterone $100 - $50 holiday discount"): quote "Quote · Testosterone Reorder · Holiday Discount" is now TRT Cypionate 250 mg/mL · 10 mL × 1 vial @ $100, Holiday Discount -$50.00; total / DUE $50.00. No BAC (oil) and no shipping line, since none of his prior paid orders carry shipping. Replaces the earlier $150 - $50 = $100 "pickup" version. PAID unchanged $1,290.00; paid history, protocol and schedule unchanged; no P/L or inventory change (unpaid quote). Portal cache bumped.

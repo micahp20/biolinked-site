@@ -1,3 +1,8 @@
+## 2026-12-23 — scastellanos: testosterone reorder quote set to $100 (Micah confirmed)
+
+- Micah confirmed: testosterone is $150, with his $50 holiday discount, so $100 total. Quote now: TRT Cypionate 250 mg/mL · 10 mL × 1 vial @ $150.00, Holiday Discount -$50.00, total / DUE $100.00, pickup (no shipping, no BAC), same amounts as cdaca49 but keeping the TRT Cypionate naming. Reverts #503 ($50). PAID stays $1,290.00; paid invoices, protocol, schedule and GK_PROTOCOL_REV unchanged; no P/L or inventory change.
+- Paths: `scastellanos/index.html`, `scastellanos/sw.js` (cache suffix `-q100`), `cart-config.json`, `supabase/functions/create-payment-intent/cart-config.json` (scastellanos merch 10000, bac false, ship false), `PROJECT_STATUS.md`, `CHANGELOG.md`. Inline scripts and sw.js pass `node --check`.
+
 ## 2026-12-23 — scastellanos: testosterone reorder quote set to $50
 
 - Micah asked for a testosterone reorder quote, $100 minus $50 holiday discount. Quote now: TRT Cypionate 250 mg/mL · 10 mL × 1 vial @ $100.00, Holiday Discount -$50.00, total / DUE $50.00 (no BAC water, oil; no shipping, none of his prior paid orders include shipping). This replaces the earlier $150 / $100 "pickup" version from cdaca49. PAID stays $1,290.00; paid invoices, protocol, schedule and GK_PROTOCOL_REV unchanged; no P/L or inventory change.
