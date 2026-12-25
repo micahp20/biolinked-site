@@ -1,3 +1,8 @@
+## 2026-12-25 — /sbahl/: $400 payment on 12-Month Protocol (Micah: "Stephen Bahl made a $400 payment")
+
+- Micah reported Stephen Bahl made a $400 payment (12/25). 12-Month Protocol invoice gains line "Payment · paid 12/25" (-$400.00) after "Month 1 payment" (-$200.00). Invoice total/balance $2,200.00 -> $1,800.00; summary now "52 weeks · 9 compounds · 52 vials · $600 paid · $1,800 balance"; status stays Quoted (due). PAID $400.00 -> $800.00, DUE $2,200.00 -> $1,800.00.
+- Paths: sbahl/index.html (INV, PAID/DUE), sbahl/sw.js (cache -pay400-1225), cart-config.json + supabase/functions/create-payment-intent/cart-config.json (sbahl 12-month-protocol merch 220000 -> 180000). Schedule, doses and compounds unchanged.
+
 ## 2026-12-24 — /ttomlinson/: labs review shows TRT 75 mg (30u) Mon / Wed / Fri
 
 - Follow-up to #508. ttomlinson/labs-dec2026.js still told Thomas "Your lower TRT dose: 50 mg (20 units) on Mondays and Thursdays"; now "Your TRT dose: 75 mg (30 units) on Mondays, Wednesdays and Fridays". The dated Dec 15 summary keeps its history and gains "Update Dec 24, 2026: the testosterone dose is now 75 mg (30 units) on Mondays, Wednesdays and Fridays".
