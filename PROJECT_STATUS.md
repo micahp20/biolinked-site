@@ -1,3 +1,11 @@
+## 2026-12-27 — /nbernal/: new Nate Bernal protocol, one unpaid quote $164.98 (Micah: "Build proptocl for Nate Bernal...")
+
+- New client page /nbernal/ built from /kmiller/ on origin/main (shared checkout portal-extras.js?v=9), reset to the unpaid-quote state. No intake or earlier record found for Nate Bernal.
+- Protocol: Retatrutide 60 mg, 3 mL BAC, 6 mg (30u), Monday only AM, continuing with no step-up (already on Reta); MOTS-c 40 mg, 3 mL BAC, ~1.67 mg (12.5u), Mon / Wed / Fri AM (Master Dosing).
+- Quote: Retatrutide 60 mg x 1 $100 + MOTS-c 40 mg x 1 $50 + BAC Water 10 mL $4.99 (6 mL needed) + Shipping $9.99 = $164.98. Quantity not given, so 1 vial each. Unpaid quote only: no P/L row, no inventory pull.
+- Paths: nbernal/index.html, nbernal/manifest.json, nbernal/sw.js (cache nbernal-protocol-v1-20261227), share/index.html (CLIENTS), cart-config.json + supabase/functions/create-payment-intent/cart-config.json (nbernal cycle-1 merch 15000, bac true, ship true).
+- Checks before publish: inline scripts + sw.js pass node --check; local Chromium + WebKit at 1280/390 show no overflow; Monday shows Reta 30u + MOTS-c 12.5u, Wed/Fri MOTS-c only; invoice and checkout $164.98 with card, 3% line once, Venmo (Consulting, Make private!), Zelle, no Cash App.
+
 ## 2026-12-25 — /sbahl/: $400 payment on 12-Month Protocol (Micah: "Stephen Bahl made a $400 payment")
 
 - Micah reported Stephen Bahl made a $400 payment (12/25). 12-Month Protocol invoice gains line "Payment · paid 12/25" (-$400.00) after "Month 1 payment" (-$200.00). Invoice total/balance $2,200.00 -> $1,800.00; summary now "52 weeks · 9 compounds · 52 vials · $600 paid · $1,800 balance"; status stays Quoted (due). PAID $400.00 -> $800.00, DUE $2,200.00 -> $1,800.00.

@@ -1,3 +1,8 @@
+## 2026-12-27 — /nbernal/: new Nate Bernal protocol page, unpaid quote $164.98
+
+- Micah asked for a protocol for Nate Bernal: Retatrutide 60 mg, 3 mL recon, 30 units (6 mg) Monday only, already on Retatrutide, plus MOTS-c 40 mg. New /nbernal/ page with both compounds, Notes & Tips, and one unpaid quote of $164.98 (1 vial each assumed).
+- Shared quote checkout (portal-extras.js?v=9). Added to share/index.html and cart config.
+
 ## 2026-12-25 — /sbahl/: $400 payment on 12-Month Protocol (Micah: "Stephen Bahl made a $400 payment")
 
 - Micah reported Stephen Bahl made a $400 payment (12/25). 12-Month Protocol invoice gains line "Payment · paid 12/25" (-$400.00) after "Month 1 payment" (-$200.00). Invoice total/balance $2,200.00 -> $1,800.00; summary now "52 weeks · 9 compounds · 52 vials · $600 paid · $1,800 balance"; status stays Quoted (due). PAID $400.00 -> $800.00, DUE $2,200.00 -> $1,800.00.
