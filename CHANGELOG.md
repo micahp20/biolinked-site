@@ -1,3 +1,10 @@
+## 2026-12-27 — Paid & shipped orders: /mberto/, /nbernal/, /jcress/
+
+- /mberto/ (Misha Roland): Cycle 1 Basic Muscle Building Stack marked paid & shipped 12/27 ($259.97 card, orders 44c279f9 + 9c4368e7). PAID $409.97, DUE $0. Retatrutide 60 mg added to CMP/MINE and activated on Schedule (GK_PROTOCOL_REV 4).
+- /nbernal/ (Nate Bernal): Cycle 1 Retatrutide & MOTS-c marked paid & shipped 12/27 ($164.98 Venmo, order 3a71e96d). PAID $164.98, DUE $0 (GK_PROTOCOL_REV 4).
+- /jcress/ (Jamie Cress): Add-On order ($309.99 Venmo, order 92418956) added as paid & shipped 12/27. PAID $1,269.98, DUE $0. Tesamorelin 20 mg (15u PM M–F), Cartalax 20 mg (10u PM M–F), and BPC-157 + TB-500 10 mg (20u PM M–F) added to CMP, MINE, and active Schedule (GK_PROTOCOL_REV 2).
+- Rebuilt cart-config.json (mberto and nbernal dropped; 48 clients). Supabase pl_sales 1059–1073 inserted and inventory decremented.
+
 ## 2026-12-27 — /nbernal/: Retatrutide 60 mg now 20u (4 mg) Monday AM
 
 - Micah confirmed Nate Bernal's Retatrutide 60 mg dose changes from 30 units (6 mg) to 20 units (4 mg), Monday AM. One vial now lasts 15 weeks. MOTS-c and the $164.98 quote are unchanged.
