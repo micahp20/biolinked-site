@@ -1,3 +1,9 @@
+## 2026-12-27 — /nbernal/: Retatrutide 60 mg changed to 20u (4 mg) Monday AM (Micah confirmed)
+
+- Retatrutide 60 mg on /nbernal/ changed from 30u (6 mg) to 20u (4 mg, 0.20 mL) Monday only AM, still continuing with no step-up. Vial now 15 doses / 15 weeks (was 10). MOTS-c 40 mg unchanged (3 mL, ~1.67 mg, 12.5u, Mon / Wed / Fri AM). Pricing and cart unchanged at $164.98.
+- Paths: nbernal/index.html (CMP, ALL, INV line, MINE, CYC, CYCABOUT, NOTES, gkSeed dose 4.0 / draw 20u; GK_PROTOCOL_REV 2 -> 3), nbernal/sw.js (cache nbernal-protocol-v2-20261227-reta20u).
+- Checks: no remaining Retatrutide 30u / 6 mg / 10 weeks / 10 doses text; the only "30 units" left is the shared calculator's 0.3 mL syringe option. Inline scripts and sw.js pass node --check.
+
 ## 2026-12-27 — /nbernal/: new Nate Bernal protocol, one unpaid quote $164.98 (Micah: "Build proptocl for Nate Bernal...")
 
 - New client page /nbernal/ built from /kmiller/ on origin/main (shared checkout portal-extras.js?v=9), reset to the unpaid-quote state. No intake or earlier record found for Nate Bernal.

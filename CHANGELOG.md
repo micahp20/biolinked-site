@@ -1,3 +1,7 @@
+## 2026-12-27 — /nbernal/: Retatrutide 60 mg now 20u (4 mg) Monday AM
+
+- Micah confirmed Nate Bernal's Retatrutide 60 mg dose changes from 30 units (6 mg) to 20 units (4 mg), Monday AM. One vial now lasts 15 weeks. MOTS-c and the $164.98 quote are unchanged.
+
 ## 2026-12-27 — /nbernal/: new Nate Bernal protocol page, unpaid quote $164.98
 
 - Micah asked for a protocol for Nate Bernal: Retatrutide 60 mg, 3 mL recon, 30 units (6 mg) Monday only, already on Retatrutide, plus MOTS-c 40 mg. New /nbernal/ page with both compounds, Notes & Tips, and one unpaid quote of $164.98 (1 vial each assumed).
