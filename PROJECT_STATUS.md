@@ -1,3 +1,11 @@
+## 2026-12-27 — Paid & shipped orders: /mberto/, /nbernal/, /jcress/ (Micah confirmed)
+
+- Marked paid & shipped (12/27), logged P/L (pl_sales 1059–1073), and pulled inventory for 3 confirmed orders (Natalie deferred pending Zoho Mail browser lookup — no Dec 24–27 site_orders row; Dec 23 Natalie Brown & Natalie Alperin orders already logged):
+  - /mberto/ (Misha Roland): Cycle 1 Basic Muscle Building Stack marked paid ($259.97 via Stripe orders 44c279f9 + 9c4368e7; 2× CJC-1295/Ipamorelin 5/5 mg, 1× MOTS-c 40 mg, 1× Retatrutide 60 mg, 2× BAC 10 mL, shipping). PAID $150.00 -> $409.97, DUE $0.00; Retatrutide 60 mg activated on Schedule (GK_PROTOCOL_REV 3 -> 4, sw cache -paid1227).
+  - /nbernal/ (Nate Bernal): Cycle 1 Retatrutide & MOTS-c marked paid ($164.98 via Venmo order 3a71e96d; 1× Retatrutide 60 mg, 1× MOTS-c 40 mg, 1× BAC 10 mL, shipping). PAID $0.00 -> $164.98, DUE $0.00; GK_PROTOCOL_REV 3 -> 4, sw cache nbernal-protocol-v3-20261227-paid.
+  - /jcress/ (Jamie Cress): Add-On order added & marked paid ($309.99 via Venmo order 92418956; 1× MOTS-c 40 mg, 2× Tesamorelin 20 mg, 2× Cartalax 20 mg, 1× BPC-157 + TB-500 10 mg, 2× KPV 10 mg, shipping). PAID $959.99 -> $1,269.98, DUE $0.00; Tesamorelin 20 mg, Cartalax 20 mg, and BPC-157 + TB-500 10 mg added to CMP, MINE, and active Schedule (GK_PROTOCOL_REV 1 -> 2, sw cache -paid1227).
+- Cart config rebuilt (48 clients; mberto and nbernal dropped). Inline scripts and sw.js pass node --check.
+
 ## 2026-12-27 — /nbernal/: Retatrutide 60 mg changed to 20u (4 mg) Monday AM (Micah confirmed)
 
 - Retatrutide 60 mg on /nbernal/ changed from 30u (6 mg) to 20u (4 mg, 0.20 mL) Monday only AM, still continuing with no step-up. Vial now 15 doses / 15 weeks (was 10). MOTS-c 40 mg unchanged (3 mL, ~1.67 mg, 12.5u, Mon / Wed / Fri AM). Pricing and cart unchanged at $164.98.
