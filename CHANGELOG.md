@@ -1,3 +1,13 @@
+## 2026-12-27 — Tesamorelin storage note on client pages (Micah: "Yes all")
+
+- Master standard (Dec 27, 2026): do not refrigerate Tesamorelin due to gelling; leave it in dry storage.
+- Added the storage sentence to each Tesamorelin compound card and a "Tesamorelin storage" entry in Notes & Tips on 42 client pages: /ahartman/, /aquintana/, /cgutierrez/, /cirilo/, /clanman/, /cmakowiecki/, /creidle/, /dbarajas/, /dbejar/, /demery/, /dholm/, /dianamaes/, /dmaynes/, /elarrea-castro/, /jcollins/, /jcress/, /jdauper/, /jhall/, /jmaynes/, /jmyers/, /knelson/, /kwells/, /kyleemiller/, /lcanino/, /lesparza/, /losborne/, /mgeramanis/, /mhartman/, /mholm/, /mjohnson/, /mnevermann/, /msalenti/, /mwilson/, /rgreen/, /rhurst/, /sbowers/, /scastellanos/, /sderby/, /skingsford/, /slindner/, /sstarr/, /swald/.
+- Also added the note to the earlier linked pages /dmaynes/protocol-1.html and /jmaynes/protocol-1.html.
+- /kwells/: the Tesamorelin card's own line "Refrigerate active vial. Keep unreconstituted vials frozen." now says "Do not refrigerate Tesamorelin due to gelling; keep in dry storage." Other compounds' refrigeration lines were left as they were.
+- Doses, units, days, recon, gkSeed, invoices, prices, and cart-config.json unchanged. sw.js CACHE bumped with -tesa1227.
+- Skipped protected /rterry/ (Tesamorelin appears only in its compound index) and /vbernal-quintana/ (editor placeholder only). /cpauldino/ does not mention Tesamorelin.
+- Not changed: pages that only mention Tesamorelin as a possible future add-on, a past order, or a removed compound (aluna, annaleah, nbrown, aburr, bdelorenzo, ejirikils), the /gmahan/ portal catalog, and the sample/workout-demo pages.
+
 ## 2026-12-27 — Paid & shipped orders: /mberto/, /nbernal/, /jcress/
 
 - /mberto/ (Misha Roland): Cycle 1 Basic Muscle Building Stack marked paid & shipped 12/27 ($259.97 card, orders 44c279f9 + 9c4368e7). PAID $409.97, DUE $0. Retatrutide 60 mg added to CMP/MINE and activated on Schedule (GK_PROTOCOL_REV 4).
