@@ -1,3 +1,12 @@
+## 2026-12-28 — /lsantos/: Retatrutide 30 mg changed from client-supplied ($0) to unpaid quote $64.98
+
+- Micah: "Update Reta 30 mg $50 add shipping and bac water".
+- INV: Cycle 1 · Fat Loss, status due: Retatrutide · 30 mg x1 $50.00, BAC Water 10 mL x1 $4.99 (3 mL needed), Shipping 2-Day UPS $9.99 = $64.98. PAID 0.00, DUE 64.98.
+- Removed client-supplied / no-charge wording from the invoice, Notes & Tips starting point, compound notes and cycle label. Larry's dosing and schedule unchanged (0.5 mg = 5u, Mon + Thu AM, slow step-up by feel).
+- schDefault switched from the paid/free invoice gate to the standard CMP list (CMP = Larry's Retatrutide entry) so the quoted Retatrutide stays on his schedule.
+- Shared quote checkout via cart config (lsantos added, 51 clients): Apple Pay / card (+3% line), Venmo (Consulting, Make private!), Zelle, no Cash App, shipping address required. sw.js cache bumped.
+- No P/L row and no inventory pull (unpaid quote).
+
 ## 2026-12-28 — /glillard/: new Gil Lillard protocol page, Recovery & Healing saved cycle, unpaid quote $179.97
 
 - Micah asked for a protocol for healing and recovery under the saved cycles for Gil Lillard. No intake found (Jotform, BioLinked Gmail), so the standard Recovery & Healing saved cycle is used.
