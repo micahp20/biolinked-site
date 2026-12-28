@@ -1,3 +1,11 @@
+## 2026-12-27 — /mpauldino/: HGH is the 40 IU vial, 2 IU (15u) daily PM before bed (Micah: "My HGH is 40iu")
+
+- Micah corrected his HGH vial from 36 IU to 40 IU. Master Dosing (Micah 12/4): 40 IU vial + 3 mL BAC water = 13.33 IU/mL; men 2 IU = 15u.
+- His active HGH (custom entry) on the saved schedule: 36 IU vial, 2 mL, 2 iu (11u), daily PM → 40 IU vial, 3 mL BAC water, 2 IU (15u), daily PM before bed.
+- Page: CMP/ALL HGH card "HGH (Somatropin) · 40 IU", 15u, 3 mL BAC water; MINE HGH vial 40 IU, 3 mL BAC water, 15u; gkSeed HGH "HGH · 40 IU", 15u, 3 mL BAC water, PM.
+- GK_PROTOCOL_REV 2 → 3; the one-time migration updates the active HGH on saved/synced schedules to 40 IU / 3 mL BAC water / 2 IU / 15u / PM / daily, and sets the inactive built-in HGH draw to 15u. sw.js CACHE suffixed -hgh40iu-1227.
+- BPC-157 injectable (1 mg, 20u, Mon–Fri PM) unchanged. No other pages, P/L, inventory or cart-config changed.
+
 ## 2026-12-27 — /mpauldino/: BPC-157 injectable Mon–Fri PM before bed, HGH moved to PM before bed (Micah)
 
 - Micah: "move bpc157 m-f PM bed 1mg and move hgh to pm bed".
