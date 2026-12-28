@@ -1,3 +1,11 @@
+## 2026-12-27 — /dholm/: Order 6 marked paid, $264.98 (Micah confirmed)
+
+- Micah confirmed Drew Holm Order 6 paid (hand delivery, $0 shipping): 2× 5-Amino-1MQ 5 mg ($50), 3× KLOW 80 mg ($180), 1× PT-141 10 mg ($25), 2× BAC Water 10 mL ($9.98) = $264.98.
+- Invoice: Order 6 status quote → paid, label "✔ Paid · Order 6 · 5-Amino-1MQ 5 mg + KLOW + PT-141", delivered/paid 12/27. PAID 2825 → 3089.98; DUE 264.98 → 0.0.
+- Notes & Tips Order 6 entry updated from quote wording to paid. Schedule unchanged: 5-Amino-1MQ 5 mg stays on (Mon/Wed/Fri AM fasted); KLOW and PT-141 from this order stay as they were (notes say they are not added). GK_PROTOCOL_REV unchanged.
+- sw.js CACHE suffixed -ord6paid-1227. cart-config.json and the create-payment-intent copy drop dholm (nothing due).
+- P/L: pl_sales 1074–1077 tagged DHOLM-ORDER6-PAID-PULL-20261227. Inventory: KLOW 80 mg 8 → 5, PT-141 10 mg 13 → 12, BAC Water 10 mL 97 → 95. 5-Amino-1MQ 5 mg is retired (inventory_id null), sale logged only, no stock pull.
+
 ## 2026-12-27 — /mpauldino/: HGH is the 40 IU vial, 2 IU (15u) daily PM before bed (Micah: "My HGH is 40iu")
 
 - Micah corrected his HGH vial from 36 IU to 40 IU. Master Dosing (Micah 12/4): 40 IU vial + 3 mL BAC water = 13.33 IU/mL; men 2 IU = 15u.
