@@ -1,3 +1,12 @@
+## 2026-12-28 — /glillard/: new Gil Lillard protocol page, Recovery & Healing saved cycle, unpaid quote $179.97
+
+- Micah asked for a protocol for healing and recovery under the saved cycles for Gil Lillard. No intake found (Jotform, BioLinked Gmail), so the standard Recovery & Healing saved cycle is used.
+- Master Cycles (Recovery & Healing): BPC-157 / TB-500 10 mg x2, Cartalax 20 mg x1, KPV 10 mg x2, GHK-Cu 50 mg x1.
+- Master Dosing: BPC-157 + TB-500 2 mL BAC, 1 mg (20u), Mon–Fri PM, $30; Cartalax 2 mL, 1 mg (10u), Mon–Fri PM, $25; KPV 2 mL, 1 mg (20u), Mon–Fri PM, $25; GHK-Cu 3 mL, ~1.67 mg (10u), Mon–Fri AM fasted, $25.
+- Quote: $60 + $25 + $50 + $25 + BAC Water 10 mL x2 $9.98 (13 mL needed) + Shipping $9.99 = $179.97, unpaid. Shared quote checkout (portal-extras.js?v=9). Added to share/index.html and cart config (50 clients).
+- Note: Master Cycles lists BPC-157 / TB-500 as 500 mcg (10u) daily PM and KPV as 500 mcg, titrate; the page follows Master Dosing, matching /swald/ Recovery & Healing.
+- No P/L row and no inventory pull.
+
 ## 2026-12-27 — /dholm/: Order 6 marked paid, $264.98 (Micah confirmed)
 
 - Micah confirmed Drew Holm Order 6 paid (hand delivery, $0 shipping): 2× 5-Amino-1MQ 5 mg ($50), 3× KLOW 80 mg ($180), 1× PT-141 10 mg ($25), 2× BAC Water 10 mL ($9.98) = $264.98.
