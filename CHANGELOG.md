@@ -1,3 +1,11 @@
+## 2026-12-27 — /chenry/: new Chris Henry protocol page, unpaid quote $164.98
+
+- Micah asked for a protocol for Chris Henry: MOTS-c 40 mg and Retatrutide 60 mg. No intake found (Jotform, BioLinked Gmail), so 1 vial each is assumed.
+- Retatrutide 60 mg: 3 mL BAC water (20 mg/mL), Monday AM, standard ramp: weeks 1–2 0.5 mg (2.5u), week 3 1 mg (5u), week 4 2 mg (10u), week 5 3 mg (15u), week 6+ 4 mg (20u). Schedule starts at 0.5 mg (2.5u).
+- MOTS-c 40 mg: 3 mL BAC water, ~1.67 mg (12.5u), Mon / Wed / Fri AM.
+- Quote: Retatrutide 60 mg $100 + MOTS-c 40 mg $50 + BAC Water 10 mL $4.99 + Shipping $9.99 = $164.98, unpaid. Shared quote checkout (portal-extras.js?v=9). Added to share/index.html and cart config (49 clients).
+- No P/L row and no inventory pull.
+
 ## 2026-12-27 — Tesamorelin storage note on client pages (Micah: "Yes all")
 
 - Master standard (Dec 27, 2026): do not refrigerate Tesamorelin due to gelling; leave it in dry storage.
