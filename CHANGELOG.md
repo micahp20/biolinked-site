@@ -1,3 +1,9 @@
+## 2026-12-28 — /tgarofalo/: shipping charge removed, unpaid quote $240.00
+
+- Micah: "Dont charge tony for shipping remove". Removed the Shipping · 2-Day UPS $9.99 line from Tony Garofalo's Cycle 1 · TRT quote.
+- Quote: TRT Cypionate 250 mg/mL · 10 mL × 2 @ $120 = $240.00, unpaid. No BAC water, no shipping charge. Total and DUE $249.99 → $240.00.
+- cart-config.json tgarofalo cycle-1 ship true → false. sw.js CACHE suffixed -noship. Dosing unchanged. No P/L row and no inventory pull.
+
 ## 2026-12-28 — /lsantos/: Retatrutide 30 mg changed from client-supplied ($0) to unpaid quote $64.98
 
 - Micah: "Update Reta 30 mg $50 add shipping and bac water".
