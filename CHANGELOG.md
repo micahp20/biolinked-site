@@ -1,3 +1,12 @@
+## 2026-12-27 — /mpauldino/: BPC-157 injectable Mon–Fri PM before bed, HGH moved to PM before bed (Micah)
+
+- Micah: "move bpc157 m-f PM bed 1mg and move hgh to pm bed".
+- BPC-157 · Injectable: 1 mg (20u), PM, Nightly (daily) → 1 mg (20u), PM before bed, Mon–Fri. His saved schedule had it off; it is now back on the schedule.
+- HGH: his active HGH (36 IU vial, 2 iu, 11u, Daily) moved from AM to PM before bed; dose, draw and days unchanged. Seed HGH · Somatropin block AM → PM.
+- CMP/ALL cards, Notes & Tips (timing note and "How The Stack Is Built") and the About timing line updated to match.
+- GK_PROTOCOL_REV 1 → 2 with a one-time migration so the saved/synced schedule adopts the change; protocolRev is now saved with the schedule. sw.js CACHE suffixed -bpc-hgh-pm-1227.
+- No other pages, P/L, inventory or cart-config changed.
+
 ## 2026-12-27 — /shenry/: new Stephanie Henry 2-cycle protocol page, unpaid quotes $309.97 + $144.97
 
 - Micah asked: "Build protocol for STEPHANIE Henry - cycle 1 (customized) Reta 60mg, mots 40mg, cjc/ipa, 5-amino 1mq and beauty skin cycle 2". No existing page (chenry = Chris Henry, thenry = Tayla Henry). No intake found (Jotform, BioLinked Gmail).
