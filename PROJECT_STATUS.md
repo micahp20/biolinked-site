@@ -1,3 +1,12 @@
+## 2026-12-27 — /shenry/: new Stephanie Henry 2-cycle protocol page, unpaid quotes $309.97 + $144.97
+
+- Micah asked: "Build protocol for STEPHANIE Henry - cycle 1 (customized) Reta 60mg, mots 40mg, cjc/ipa, 5-amino 1mq and beauty skin cycle 2". No existing page (chenry = Chris Henry, thenry = Tayla Henry). No intake found (Jotform, BioLinked Gmail).
+- Cycle 1 · Customized ($309.97): Retatrutide 60 mg × 1 $100 (3 mL BAC, Monday AM ramp 0.5 mg 2.5u wk 1–2 → 1 mg 5u wk 3 → 2 mg 10u wk 4 → 3 mg 15u wk 5 → 4 mg 20u wk 6+); MOTS-c 40 mg × 1 $50 (3 mL, ~1.67 mg 12.5u, M/W/F AM); CJC-1295 / Ipamorelin 10 mg (5/5) × 2 $90 (2 mL, 500 mcg 10u, Mon–Fri PM fasted; qty not given, 2 vials per Master Cycles Muscle Building and Misha's stack); 5-Amino-1MQ 50 mg × 1 $50 (3 mL, ~1.67 mg 10u, M/W/F AM); BAC Water 10 mL × 2 $9.98 (13 mL); Shipping $9.99.
+- Cycle 2 · Skin & Beauty ($144.97), Master Cycles #10: AHK-Cu 50 mg × 2 $50 (M/W/F, 10u); GHK-Cu 50 mg × 2 $50 (Mon–Fri AM fasted, 10u); Melanotan I 10 mg × 1 $25 (Mon/Thu, 500 mcg 10u); BAC Water 10 mL × 2 $9.98 (14 mL); Shipping $9.99.
+- Cycle 1 active on the weekly Schedule; Cycle 2 compounds inactive until Cycle 1 is done (Notes & Tips states the start order). Checkbox cart for both quotes; both selected = $444.95 with one shipping charge.
+- Built from /mbrower/ (multi-cycle template with the saved Skin & Beauty cycle). GK_STORAGE biolinked-sched-shenry-gk-v1, sw cache shenry-protocol-v1-20261227. Added to share/index.html and cart config (50 clients).
+- Unpaid quotes: no P/L row and no inventory pull.
+
 ## 2026-12-27 — /nbrown/: Retatrutide 30 mg now 2 mg (20u) Monday & Thursday AM (Micah)
 
 - Micah: "Natalie she's going to do Monday and Thursday Reta dosage 20nits each day and make sure mots is on her schedule".
