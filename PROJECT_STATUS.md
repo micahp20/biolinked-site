@@ -1,3 +1,11 @@
+## 2026-12-27 — /nbrown/: Retatrutide 30 mg now 2 mg (20u) Monday & Thursday AM (Micah)
+
+- Micah: "Natalie she's going to do Monday and Thursday Reta dosage 20nits each day and make sure mots is on her schedule".
+- Retatrutide 30 mg (3 mL BAC, 10 mg/mL): Monday-only ramp (0.5 mg → 4 mg) replaced with 2 mg (20u) Monday & Thursday AM, 4 mg/week; 15 doses per vial (~7.5 weeks). Updated CMP, ALL, INV item description, MINE, CYC, CYCABOUT, Notes & Tips, and gkSeed.
+- MOTS-c 40 mg unchanged and active: ~1.67 mg (12.5u), Mon / Wed / Fri AM.
+- GK_PROTOCOL_REV 3 → 4 (gkSeed.protocolRev 4); the page's saved-schedule migration now moves to rev 4 and sets Retatrutide to 20u Mon/Thu and keeps MOTS-c active. nbrown/sw.js cache bumped (-reta20u-1227).
+- Pricing, paid status ($100 paid / $0 due), cart config, P/L and inventory unchanged.
+
 ## 2026-12-27 — /chenry/: new Chris Henry protocol page, unpaid quote $164.98
 
 - Micah asked for a protocol for Chris Henry: MOTS-c 40 mg and Retatrutide 60 mg. No intake found (Jotform, BioLinked Gmail), so 1 vial each is assumed.
