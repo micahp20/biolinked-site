@@ -1,3 +1,10 @@
+## 2026-12-28 — /tgarofalo/: new Tony Garofalo TRT protocol page, unpaid quote $249.99
+
+- Micah asked for a protocol for Tony Garofalo: 2 bottles TRT 250 mg/mL 10 mL at $120 each, Mon/Wed/Fri, 180 mg total for the week (he first wrote 205 mg/mL, then confirmed 250). No intake found (Jotform, BioLinked Gmail).
+- Compound label: TRT Cypionate 250 mg/mL · 10 mL. Dose: 180 mg/week over Mon/Wed/Fri = 60 mg (0.24 mL, 24u) per shot, AM per Master Dosing (Master default is 66.7 mg / 27u; Micah's 180 mg/week is used). Pre-mixed oil, no BAC water.
+- Quote "Cycle 1 · TRT": TRT Cypionate 250 mg/mL · 10 mL × 2 @ $120 = $240.00 + Shipping 2-Day UPS $9.99 = $249.99, unpaid. Shared quote checkout (portal-extras.js?v=9). Added to share/index.html and cart config.
+- No P/L row and no inventory pull.
+
 ## 2026-12-28 — /glillard/: new Gil Lillard protocol page, Recovery & Healing saved cycle, unpaid quote $179.97
 
 - Micah asked for a protocol for healing and recovery under the saved cycles for Gil Lillard. No intake found (Jotform, BioLinked Gmail), so the standard Recovery & Healing saved cycle is used.
