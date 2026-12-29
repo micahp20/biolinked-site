@@ -1,3 +1,11 @@
+## 2026-12-29 — /jdauper/: new unpaid Cycle 3 Fat Loss & Recomp quote
+
+- Micah asked for a reorder of Cycle 1 without Tesamorelin, using Retatrutide 60 mg. Added Cycle 3 with standard BAC water and shipping; previous paid invoices and the active schedule are unchanged.
+- Updated jdauper/index.html (invoice, Cycle 3 protocol cards, notes, calculator list, inactive future schedule entries), jdauper/sw.js cache, cart-config.json and the create-payment-intent copy.
+- Local checks: inline JS and service worker syntax passed; cart config rebuilt; Chromium and WebKit at 1280 and 390 px passed with fresh storage. Saved-storage checks passed apart from write requests deliberately blocked by the read-only test.
+- Committed on branch jdauper-reorder-1229; see that branch's PR for merge status. This entry precedes edge-function deployment and live verification; post-publish results are recorded in /workspace/ledger/notes/barry-jdauper.txt.
+- No P/L row and no inventory pull.
+
 ## 2026-12-28 — /tgarofalo/: shipping charge removed, unpaid quote $240.00
 
 - Micah: "Dont charge tony for shipping remove". Removed the Shipping · 2-Day UPS $9.99 line from Tony Garofalo's Cycle 1 · TRT quote.
