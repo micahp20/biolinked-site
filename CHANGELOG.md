@@ -1,3 +1,10 @@
+## 2026-12-29 — /shenry/: previous unpaid quotes replaced with one unpaid cycle
+
+- At Micah's direct request, replaced the previous unpaid quotes with a single unpaid Cycle 1 · Muscle Building & Energy containing MOTS-c, CJC-1295 / Ipamorelin and KLOW, plus standard BAC water and shipping.
+- Updated shenry/index.html (invoice, protocol cards, schedule, notes, calculator list and saved-schedule migration), shenry/sw.js cache, cart-config.json and supabase/functions/create-payment-intent/cart-config.json. No P/L or inventory changes.
+- Local checks on 2026-12-29 against base fff5a971a on branch shenry-rebuild-1229: inline JavaScript and service worker syntax passed; cart configuration rebuilt; Chromium and WebKit at 1280 and 390 px passed functional checks with fresh light/dark and saved storage, with no overflow. Saved Chromium tests logged only requests blocked by the read-only test.
+- This pre-publish entry precedes the commit, PR, merge, edge-function deployment and live verification. Post-publish results: /workspace/ledger/notes/barry-shenry.txt.
+
 ## 2026-12-29 — /jdauper/: BAC water removed from unpaid Cycle 3 quote
 
 - Micah: "Remove BAC water". Removed the BAC water charge from Cycle 3 only; shipping remains. The unpaid quote is now $409.99; card and Apple Pay are $422.29 including the 3% fee.

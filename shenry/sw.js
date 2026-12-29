@@ -1,6 +1,6 @@
 // BioLinked client protocol service worker — network-first so the protocol is
 // never stale. Scoped to /shenry/.
-const CACHE = 'shenry-protocol-v1-20261227';
+const CACHE = 'shenry-protocol-v2-20261229';
 const ASSETS = [
   '/portal-extras.css?v=1',
   '/portal-extras.js?v=9',
