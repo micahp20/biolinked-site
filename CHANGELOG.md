@@ -1,3 +1,10 @@
+## 2026-12-29 — /jdauper/: BAC water removed from unpaid Cycle 3 quote
+
+- Micah: "Remove BAC water". Removed the BAC water charge from Cycle 3 only; shipping remains. The unpaid quote is now $409.99; card and Apple Pay are $422.29 including the 3% fee.
+- Updated jdauper/index.html, jdauper/sw.js cache, cart-config.json and supabase/functions/create-payment-intent/cart-config.json. Cycles 1–2, protocol details and schedule are unchanged. No P/L or inventory changes.
+- Local checks on branch jdauper-rmbac-1229: inline JavaScript and service worker syntax passed; cart configuration rebuilt; Chromium and WebKit at 1280 and 390 px passed with no overflow.
+- This pre-publish entry precedes the commit, PR, merge, edge-function deployment and live verification. Post-publish results: /workspace/ledger/notes/barry-jdauper.txt.
+
 ## 2026-12-29 — /jdauper/: new unpaid Cycle 3 Fat Loss & Recomp quote
 
 - Micah asked for a reorder of Cycle 1 without Tesamorelin, using Retatrutide 60 mg. Added Cycle 3 with standard BAC water and shipping; previous paid invoices and the active schedule are unchanged.
