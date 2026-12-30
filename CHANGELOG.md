@@ -1,3 +1,7 @@
+## 2026-12-30 — /cmyers/: confirmed installment recorded
+
+- Recorded the client's confirmed installment and updated the remaining checkout balance; no inventory pull. Details and verification: /workspace/ledger/notes/barry-cmyers.txt.
+
 ## 2026-12-29 — /cespinoza/: new customized protocol with intake fee credit
 
 - At Micah's direct request, added one unpaid quote, Cycle 1 · Customized: Retatrutide 30 mg ×1, Tesamorelin 20 mg ×2, MOTS-c 40 mg ×1, BPC-157 + TB-500 10 mg ×1, BAC water 10 mL ×2 and shipping. Applied a $19.99 credit for the paid intake fee. Subtotal $269.97; total $249.98; card or Apple Pay $257.48.
