@@ -1,3 +1,10 @@
+## 2026-12-30 — /kyleemiller/: Retatrutide only
+
+- At Micah's request, the client is going with Retatrutide only. Protocol, schedule, calculator list, notes and cycle text trimmed to Retatrutide; its existing dose steps, draws, mixing and Monday timing are unchanged. Other compounds and Cycles 2–6 quotes removed (kept in git history).
+- Quote: Retatrutide 30 mg × 1 $50 + BAC Water 10 mL × 2 $9.98 + shipping $9.99 = $69.97 (was six quotes, $1,499.82). Still unpaid. No inventory or P/L change.
+- Paths: kyleemiller/index.html, kyleemiller/sw.js, both cart-config.json copies.
+- Checks: Chromium 390 and 1280 px, no page errors or overflow; removed compounds absent from Protocol, Schedule and Invoice; Pay now opens the right amount; only this client changed in the cart config. Not checked: WebKit. This entry precedes publish and the create-payment-intent redeploy.
+
 ## 2026-12-30 — /pblottiaux/: page removed
 
 - Deleted the review page and its Share entry at Micah's request, the same day it was published. No invoice, cart config, inventory or P/L was involved. The page remains in git history.
