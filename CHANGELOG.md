@@ -4,6 +4,7 @@
 - P/L rows from 12/27 (tag DHOLM-ORDER6-PAID-PULL-20261227) and inventory were not changed; P/L correction needs Micah's OK. Inventory stays down because the order was delivered.
 - Paths: dholm/index.html, dholm/sw.js, both cart-config.json copies.
 - Checks: paid and due sums match the invoices; Chromium 390 and 1280 px with no page errors or overflow; Pay now opens the right quote and amount. This entry precedes publish and the create-payment-intent redeploy.
+- Published and deployed: create-payment-intent v122, pinned to commit cc2eb74. Live probes (no order, email or charge) match the repo for every quote; only Order 6 was added. Live page matches the repo. Real card payment not tested.
 
 ## 2026-12-30 — /dholm/: HGH changed to 40 IU × 23 on the open 12-month quote
 
