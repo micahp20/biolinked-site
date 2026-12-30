@@ -1,3 +1,10 @@
+## 2026-12-29 — /cespinoza/: new customized protocol with intake fee credit
+
+- At Micah's direct request, added one unpaid quote, Cycle 1 · Customized: Retatrutide 30 mg ×1, Tesamorelin 20 mg ×2, MOTS-c 40 mg ×1, BPC-157 + TB-500 10 mg ×1, BAC water 10 mL ×2 and shipping. Applied a $19.99 credit for the paid intake fee. Subtotal $269.97; total $249.98; card or Apple Pay $257.48.
+- Added cespinoza/index.html, cespinoza/manifest.json and cespinoza/sw.js; added the client to share/index.html and both cart-config.json copies. No P/L or inventory changes.
+- Local checks on 2026-12-29 against base ed7995d8f on branch add-cespinoza-1229: inline JavaScript and service worker syntax passed; cart configuration rebuilt; Chromium and WebKit at 1280 and 390 px passed with no overflow.
+- This pre-publish entry precedes the commit, PR, merge, edge-function deployment and live verification. Post-publish results: /workspace/ledger/notes/barry-cespinoza.txt.
+
 ## 2026-12-29 — /jmcmillan/: new Jason McMillan Fat Loss protocol
 
 - At Micah's direct request, added one unpaid quote, Cycle 1 · Fat Loss, from the saved Fat Loss cycle using Master Dosing and prices. Total $339.98 including 30 mL BAC water and shipping; $350.18 by card or Apple Pay.
