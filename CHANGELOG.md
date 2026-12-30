@@ -1,3 +1,10 @@
+## 2026-12-30 — /pblottiaux/: new review page, pending prescriber plan
+
+- New client page at Micah's request, approved to go live 2026-12-30. Lists the ten Master Cycles groupings with plain descriptions, prescription status and prescriber questions. No doses, prices, schedule, store or checkout until a prescriber's written plan is supplied. Women-only Kisspeptin row left off.
+- Added to the Share page. No invoice, cart config, inventory or P/L change.
+- Paths: pblottiaux/index.html, pblottiaux/manifest.json, share/index.html.
+- Checks: Chromium 390 and 1280 px, no page errors or overflow; all ten cycles render; Share search finds the entry. Not checked: WebKit. This entry precedes publish.
+
 ## 2026-12-30 — /dholm/: Order 6 changed back to unpaid (Micah: never paid)
 
 - Micah said Order 6 was never paid, correcting the 12/27 paid entry. Status paid → due, delivered 12/27 kept, line items and total unchanged ($264.98). PAID 3089.98 → 2825.00; DUE 2499.82 → 2764.80. Schedule and protocol unchanged.
