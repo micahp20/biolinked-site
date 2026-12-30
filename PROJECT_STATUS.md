@@ -1,3 +1,10 @@
+## 2026-12-30 — /dholm/: DRAFT, match the master 12-month page and add its quote
+
+- Micah asked for this portal to match the 12-month protocol and for invoicing to be updated. Draft aligns the nine compounds with /twelve-month/ (testosterone and NAD+ dose, draw and days corrected; three extras not in the master plan removed) and adds one unpaid 12-month quote at Master Dosing sell prices. Paid history unchanged.
+- Paths: dholm/index.html, dholm/sw.js, both cart-config.json copies. Branch claude/dholm-12mo-match, based on 3215679.
+- Checks: rendered in Chromium at 390 px with no page errors or overflow; invoice lines sum to the total; service worker syntax passed. Not checked: desktop, WebKit, live checkout.
+- State: committed locally only; not pushed, merged or deployed. Remaining: owner to confirm the quote price and whether earlier non-plan items return to the schedule; then push, merge, redeploy create-payment-intent and run the health check.
+
 ## 2026-12-30 — /chenry/ and /shenry/: mark confirmed orders paid
 
 - Following Micah's confirmation of payment, recorded both completed orders in P/L and deducted inventory once. Marked only the existing invoices paid, with zero balance due; regenerated both cart configs to remove these two clients from checkout and bumped the two client service-worker caches.
