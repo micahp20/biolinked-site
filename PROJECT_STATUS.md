@@ -1,3 +1,11 @@
+## 2026-12-30 — /chenry/ and /shenry/: mark confirmed orders paid
+
+- Following Micah's confirmation of payment, recorded both completed orders in P/L and deducted inventory once. Marked only the existing invoices paid, with zero balance due; regenerated both cart configs to remove these two clients from checkout and bumped the two client service-worker caches.
+- Dosing schedules, protocols, notes, and invoice line items are unchanged. No shipping claim was added and no client email was sent.
+- Paths: chenry/index.html, chenry/sw.js, shenry/index.html, shenry/sw.js, cart-config.json, supabase/functions/create-payment-intent/cart-config.json.
+- Checks on branch henry-paid-1230, based on 321567919: inline JavaScript and service-worker syntax passed; Chromium and WebKit at 1280 and 390 passed all 8 checks, including no invoice Pay now, no overflow, and unchanged schedules compared with the previous pages.
+- Evidence and publication/deployment status: /workspace/ledger/notes/barry-paid-1230.txt. This pre-publish entry precedes commit, PR, merge, edge-function deployment, and live verification.
+
 ## 2026-12-30 — /dholm/: copied 12-month protocol, reset to Cycle 1
 
 - At Micah's direct request, replaced Drew Holm's protocol/schedule with an exact copy of Michael Bahl's 12-month protocol: year-round foundation, Cycles 1-6, and the 4-week close, including compounds, strengths, doses, recon, draw amounts, timing, descriptions, calculator entries, and cycle explanations. Drew's identity, slug, invoices/orders, paid/due totals, labs, nutrition, and workout data were preserved; Michael's labs, invoices, orders, payment history, and personal information were not copied. Inventory, P&L, cart/checkout configuration, and balances were not changed.
