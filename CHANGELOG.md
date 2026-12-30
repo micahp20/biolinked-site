@@ -1,3 +1,10 @@
+## 2026-12-30 — /dholm/: Order 6 changed back to unpaid (Micah: never paid)
+
+- Micah said Order 6 was never paid, correcting the 12/27 paid entry. Status paid → due, delivered 12/27 kept, line items and total unchanged ($264.98). PAID 3089.98 → 2825.00; DUE 2499.82 → 2764.80. Schedule and protocol unchanged.
+- P/L rows from 12/27 (tag DHOLM-ORDER6-PAID-PULL-20261227) and inventory were not changed; P/L correction needs Micah's OK. Inventory stays down because the order was delivered.
+- Paths: dholm/index.html, dholm/sw.js, both cart-config.json copies.
+- Checks: paid and due sums match the invoices; Chromium 390 and 1280 px with no page errors or overflow; Pay now opens the right quote and amount. This entry precedes publish and the create-payment-intent redeploy.
+
 ## 2026-12-30 — /dholm/: HGH changed to 40 IU × 23 on the open 12-month quote
 
 - At Micah's request, replaced HGH 24 IU × 22 with HGH 40 IU × 23 at the Master Dosing sell price. Protocol, schedule and calculator now use 3 mL BAC water, 2 IU = 15u, Mon–Fri AM (sheet values). BAC water goes from 16 to 17 × 10 mL so every vial can be mixed. Both Tesamorelin entries stay, as Micah asked. Paid history unchanged.
