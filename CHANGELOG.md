@@ -1,3 +1,10 @@
+## 2026-12-29 — /jmcmillan/: new Jason McMillan Fat Loss protocol
+
+- At Micah's direct request, added one unpaid quote, Cycle 1 · Fat Loss, from the saved Fat Loss cycle using Master Dosing and prices. Total $339.98 including 30 mL BAC water and shipping; $350.18 by card or Apple Pay.
+- Added jmcmillan/index.html, jmcmillan/manifest.json and jmcmillan/sw.js; added the client to share/index.html and both cart-config.json copies. No P/L or inventory changes.
+- Local checks on 2026-12-29 against base 599eed708 on branch add-jmcmillan-1229: inline JavaScript and service worker syntax passed; cart configuration rebuilt; Chromium and WebKit at 1280 and 390 px passed 55 checks each, with no overflow.
+- This pre-publish entry precedes the commit, PR, merge, edge-function deployment and live verification. Post-publish results: /workspace/ledger/notes/barry-jmcmillan.txt.
+
 ## 2026-12-29 — /lsantos/, /tgarofalo/, /jdauper/: confirmed orders marked paid
 
 - Micah confirmed payment on 12/29 and asked to update inventory and P/L. Marked the confirmed invoices paid; no amount is due on these three invoices.
