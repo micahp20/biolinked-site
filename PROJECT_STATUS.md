@@ -1,3 +1,8 @@
+## 2026-12-30 — /kyleemiller/: quote changed to 2 vials of Retatrutide
+
+- Micah clarified 2 vials: Retatrutide 30 mg × 2 $100 + BAC Water 10 mL × 1 $4.99 (6 mL needed) + shipping $9.99 = $114.98. Supply wording updated to about 18 weeks. Doses and timing unchanged. Still unpaid; no inventory or P/L change.
+- Paths: kyleemiller/index.html, kyleemiller/sw.js, both cart-config.json copies. This entry precedes publish and the create-payment-intent redeploy.
+
 ## 2026-12-30 — /kyleemiller/: Retatrutide only
 
 - At Micah's request, the client is going with Retatrutide only. Protocol, schedule, calculator list, notes and cycle text trimmed to Retatrutide; its existing dose steps, draws, mixing and Monday timing are unchanged. Other compounds and Cycles 2–6 quotes removed (kept in git history).
