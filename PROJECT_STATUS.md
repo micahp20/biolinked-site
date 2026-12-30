@@ -1,9 +1,11 @@
 ## 2026-12-30 — /dholm/: DRAFT, match the master 12-month page and add its quote
 
-- Micah asked for this portal to match the 12-month protocol and for invoicing to be updated. Draft aligns the nine compounds with /twelve-month/ (testosterone and NAD+ dose, draw and days corrected; three extras not in the master plan removed) and adds one unpaid 12-month quote at Master Dosing sell prices. Paid history unchanged.
+- Micah asked for this portal to match the 12-month protocol and for invoicing to be updated. Draft aligns the nine compounds with /twelve-month/ (testosterone and NAD+ dose, draw and days corrected; three extras copied from the source page removed) and adds one unpaid 12-month quote at Master Dosing sell prices. Paid history unchanged.
 - Paths: dholm/index.html, dholm/sw.js, both cart-config.json copies. Branch claude/dholm-12mo-match, based on 3215679.
 - Checks: rendered in Chromium at 390 px with no page errors or overflow; invoice lines sum to the total; service worker syntax passed. Not checked: desktop, WebKit, live checkout.
-- State: committed locally only; not pushed, merged or deployed. Remaining: owner to confirm the quote price and whether earlier non-plan items return to the schedule; then push, merge, redeploy create-payment-intent and run the health check.
+- Micah then asked that the client's own earlier schedule items stay because they are still being taken. Eleven items active before the copy and not covered by the plan were restored exactly as before; where a compound is in both, the 12-month version is used. Schedule storage key and revision bumped so devices that loaded the copied schedule pick them up.
+- Micah confirmed Master Dosing sheet prices. Checkout tested with mocked services: card and Apple Pay amounts, quote id and the server pricing rule agree. Live payment function not tested.
+- State: committed locally only; not pushed (GitHub App access missing), merged or deployed. Remaining: push, merge, redeploy create-payment-intent, live-verify the card checkout, run the health check. Open: two Tesamorelin vial entries are both active, as before the copy.
 
 ## 2026-12-30 — /chenry/ and /shenry/: mark confirmed orders paid
 
