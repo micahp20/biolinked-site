@@ -1,3 +1,9 @@
+## 2026-12-30 — /cmyers/: confirmed installment recorded
+
+- At Micah's direct request, recorded an installment against his existing payment plan and left the remaining balance payable. Updated cmyers/index.html, cmyers/sw.js and both cart-config.json copies. Schedule, historical paid invoices and inventory unchanged.
+- Local checks on 2026-12-30 against base d27a80fc6 on branch cmyers-installment-1230: inline JavaScript and service worker syntax passed; cart configuration rebuilt; Chromium and WebKit at 1280 and 390 px passed with no overflow. Local health check differed only because the payment function had not yet been redeployed.
+- This pre-publish entry precedes the commit, PR, merge, edge-function deployment and live verification. Payment and post-publish results: /workspace/ledger/notes/barry-cmyers.txt.
+
 ## 2026-12-29 — /cespinoza/: new customized protocol with intake fee credit
 
 - At Micah's direct request, added one unpaid quote, Cycle 1 · Customized: Retatrutide 30 mg ×1, Tesamorelin 20 mg ×2, MOTS-c 40 mg ×1, BPC-157 + TB-500 10 mg ×1, BAC water 10 mL ×2 and shipping. Applied a $19.99 credit for the paid intake fee. Subtotal $269.97; total $249.98; card or Apple Pay $257.48.
