@@ -2,6 +2,7 @@
 // Hosted Checkout supports cards and Apple Pay on eligible devices.
 import OC_RAW from "./order-catalog.json" with { type: "json" };
 import { clientEmailHtml, ownerEmailHtml, clientSubject, ownerSubject, fromSiteOrder } from "../_shared/order-email.ts";
+import { sendPaidOrderEmails, type PaidContext } from "../_shared/paid-owner-email.ts";
 // Order-form catalog overlay (tools/cart/build_order_catalog.py): items no longer carried, Master Dosing
 // prices, one TRT Cypionate card. Mirrors what the browser shows so card / Apple Pay totals match.
 type OcMerge = { label: string; canonical: number; members: number[]; price: number };
@@ -72,23 +73,24 @@ async function sendMail(k: string, to: string, subject: string, html: string) {
   const j = await r.json().catch(() => ({}));
   return r.ok ? { ok: true, id: j.id } : { ok: false, error: String(j.message || r.status).slice(0, 200) };
 }
-async function sendClientConfirmation(orderId: string, paid: boolean) {
-  const res = await fetch(SB + "/rest/v1/site_orders?id=eq." + encodeURIComponent(orderId) + "&select=id,name,email,items,shipping,total,payment_method,is_test,shipping_address,emails&limit=1", { headers: dbHeaders });
-  if (!res.ok) return "failed";
-  const rows = await res.json();
-  if (rows.length !== 1) return "failed";
-  const row = rows[0];
-  const emails = { ...(row.emails || {}) };
-  if (emails.client?.ok && emails.owner?.ok) return "sent";
-  const k = await resendKey();
-  if (!k) emails.error = "no key";
-  else {
+async function sendClientConfirmation(orderId: string, paid: boolean, context: PaidContext) {
+  try {
+    const res = await fetch(SB + "/rest/v1/site_orders?id=eq." + encodeURIComponent(orderId) + "&select=id,name,contact,payment_handle,email,items,shipping,total,payment_method,is_test,shipping_address,emails&limit=1", { headers: dbHeaders });
+    if (!res.ok) {
+      console.error("Order email lookup failed", orderId, res.status);
+      return "failed";
+    }
+    const rows = await res.json();
+    if (rows.length !== 1) return "failed";
+    const row = rows[0];
     const mail = fromSiteOrder(row, paid);
-    if (!emails.owner?.ok) emails.owner = await sendMail(k, OWNER, ownerSubject(mail), ownerEmailHtml(mail));
-    if (!emails.client?.ok && row.email) emails.client = await sendMail(k, row.email, clientSubject(mail), clientEmailHtml(mail));
+    const sent = await sendPaidOrderEmails(orderId, row, mail.fulfillment, context, resendKey,
+      (k, to, m) => sendMail(k, to, clientSubject(m), clientEmailHtml(m)));
+    return sent.client;
+  } catch (e) {
+    console.error("Order confirmation email failed", orderId, String(e));
+    return "failed";
   }
-  await fetch(SB + "/rest/v1/site_orders?id=eq." + encodeURIComponent(orderId), { method: "PATCH", headers: dbHeaders, body: JSON.stringify({ emails }) });
-  return emails.client?.ok ? "sent" : (row.email ? "failed" : "none");
 }
 
 function appendStripeShipping(params: URLSearchParams, prefix: string, fulfillment: Fulfillment) {
@@ -130,7 +132,7 @@ Deno.serve(async (req: Request) => {
         });
         if (!patched.ok) throw new Error("order_update_failed");
       }
-      const client_email = await sendClientConfirmation(list[0].id, true);
+      const client_email = await sendClientConfirmation(list[0].id, true, { slug: client, payment: session });
       return reply({ paid: true, client_email }, 200, origin);
     }
     if (body.action === "verify_intent") {
@@ -150,7 +152,7 @@ Deno.serve(async (req: Request) => {
         });
         if (!updated.ok) throw new Error("order_update_failed");
       }
-      const client_email = await sendClientConfirmation(orders[0].id, true);
+      const client_email = await sendClientConfirmation(orders[0].id, true, { slug: client, payment: pi });
       return reply({ paid: true, client_email }, 200, origin);
     }
     if (body.action !== "create" && body.action !== "intent") return reply({ error: "action" }, 400, origin);
