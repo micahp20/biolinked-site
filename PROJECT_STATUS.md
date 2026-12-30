@@ -1,3 +1,10 @@
+## 2026-12-29 — /creed/: new two-cycle client protocol with unpaid quotes
+
+- At Micah's direct request, added a new client protocol. Cycle 1 · Fat Loss & Muscle combines the full saved Fat Loss and Muscle Building cycles because Master Cycles has no combined cycle; Cycle 2 · Energy Stack uses the saved Energy Stack. Both quotes include BAC water by volume and standard shipping.
+- Added creed/index.html, creed/manifest.json and creed/sw.js; added the client to share/index.html and both cart-config.json copies. No P/L or inventory changes.
+- Local checks on 2026-12-29 against base 5f894607e on branch add-creed-1229: inline JavaScript and service worker syntax passed; cart configuration rebuilt; Chromium and WebKit at 1280 and 390 px passed 95 checks each, with no overflow.
+- This pre-publish entry precedes the commit, PR, merge, edge-function deployment and live verification. Post-publish results: /workspace/ledger/notes/barry-creed.txt.
+
 ## 2026-12-29 — /shenry/: previous unpaid quotes replaced with one unpaid cycle
 
 - At Micah's direct request, replaced the previous unpaid quotes with a single unpaid Cycle 1 · Muscle Building & Energy containing MOTS-c, CJC-1295 / Ipamorelin and KLOW, plus standard BAC water and shipping.
