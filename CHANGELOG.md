@@ -1,3 +1,8 @@
+## 2026-12-30 — /dholm/: copied 12-month protocol, reset to Cycle 1
+
+- Replaced Drew Holm's protocol/schedule with an exact copy of Michael Bahl's 12-month protocol (foundation, Cycles 1-6, 4-week close), reset Drew to Cycle 1 current, and preserved Drew's identity, invoices/orders, totals, labs, nutrition, and workout data. Source labs/invoices/orders/payment history were not copied; inventory, P&L, cart/checkout, and balances were untouched. Added saved-state migration so pre-copy schedules do not restore the old protocol, and bumped Drew's service-worker cache.
+- Local checks: copied protocol data matched source exactly, cycle reset and preserved Drew history verified, inline JavaScript and service-worker syntax passed. This pre-publish entry precedes commit, push, merge, deployment, and live verification.
+
 ## 2026-12-30 — Detailed owner email for paid online orders
 
 - At Micah's direct request, updated the existing owner notification for successful card / Apple Pay orders to include client contact details, phone when known, page link, quote or cart, itemized totals, shipping address, payment method and America/Denver payment time. Recipient remains the intake-alert address, admin@biolinkedsolutions.com.
