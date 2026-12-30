@@ -5,6 +5,7 @@
 - Schedule storage key, protocol revision and cloud schedule revision bumped so devices holding the 24 IU version switch over.
 - Paths: dholm/index.html, dholm/sw.js, both cart-config.json copies.
 - Checks: invoice lines sum to the total; Chromium 390 and 1280 px with no page errors or overflow; mocked checkout sends the right quote and amount; cart config check and service-worker syntax passed. Not checked: WebKit. This entry precedes the main-branch publish and the create-payment-intent redeploy (pinned to the published commit, as in v120).
+- Published and deployed: create-payment-intent v121, pinned to commit 13c2928. Live probes with no order, email or charge: all 147 quotes match the repo and only this quote changed. Live page and cart config match the repo. Real card / Apple Pay payment not tested.
 
 ## 2026-12-30 — /dholm/: match the master 12-month page and add its quote
 
