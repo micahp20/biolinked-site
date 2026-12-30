@@ -10,6 +10,7 @@
 // function whenever that file changes.
 import CART from "./cart-config.json" with { type: "json" };
 import { clientEmailHtml, ownerEmailHtml, clientSubject, ownerSubject } from "../_shared/order-email.ts";
+import { sendPaidOrderEmails, type PaidContext } from "../_shared/paid-owner-email.ts";
 type CartQuote = { i: number; id: string; label: string; merch: number; bac: boolean; ship: boolean; flat?: boolean; items?: [string, number, number][] };
 type CartClient = { card: boolean; own_sheet: boolean; quotes: CartQuote[] };
 const CART_CLIENTS = (CART as unknown as { clients: Record<string, CartClient> }).clients;
@@ -193,7 +194,28 @@ async function sendMail(k: string, to: string, subject: string, html: string) {
   const j = await r.json().catch(() => ({}));
   return r.ok ? { ok: true, id: j.id } : { ok: false, error: String(j.message || r.status).slice(0, 200) };
 }
-async function sendClientEmail(orderId: string, row: any, paid: boolean, method: string, fulfillment: Fulfillment, handle?: string, pending = false) {
+async function sendClientEmail(orderId: string, row: any, paid: boolean, method: string, fulfillment: Fulfillment, handle?: string, pending = false, context?: PaidContext) {
+  if (paid) {
+    const payment = context?.payment;
+    const slug = String(payment?.metadata?.client || "");
+    const quoteId = String(row.emails?.quote || "");
+    let orderLabel = quoteId;
+    try {
+      if (quoteId) {
+        const q = cartQuote(slug, quoteId) ?? QUOTES[slug + "/" + quoteId];
+        if (q) orderLabel = q.label;
+        else {
+          const ids = quoteIds(quoteId);
+          const labels = ids.map((id) => (CART_CLIENTS[slug] || RECORD_CLIENTS[slug])?.quotes.find((x) => x.id === id)?.label);
+          if (labels.length && labels.every(Boolean)) orderLabel = labels.join(" + ");
+        }
+      }
+    } catch (e) {
+      console.error("Owner order label lookup failed", orderId, String(e));
+    }
+    return await sendPaidOrderEmails(orderId, row, fulfillment, { slug, orderLabel, payment }, resendKey,
+      (k, to, mail) => sendMail(k, to, clientSubject(mail), clientEmailHtml(mail)));
+  }
   const emails = { ...(row.emails || {}), fulfillment };
   if (emails.client?.ok && emails.owner?.ok) return { client: "sent", owner: "sent" };
   const k = await resendKey();
@@ -255,7 +277,7 @@ Deno.serve(async (req: Request) => {
     const g = await fetch(`https://api.stripe.com/v1/payment_intents/${id}`, { headers: { Authorization: `Bearer ${key}` } });
     const pi = await g.json();
     if (!g.ok || pi?.metadata?.source !== "applepay-button" || pi.status !== "succeeded") return json({ paid: false }, 200, origin);
-    const rowsRes = await fetch(SB + "/rest/v1/site_orders?select=id,name,email,items,shipping,total,payment_method,is_test,shipping_address,emails,status&payment_handle=eq." + encodeURIComponent(id) + "&limit=1", { headers: dbHeaders() });
+    const rowsRes = await fetch(SB + "/rest/v1/site_orders?select=id,name,contact,payment_handle,email,items,shipping,total,payment_method,is_test,shipping_address,emails,status&payment_handle=eq." + encodeURIComponent(id) + "&limit=1", { headers: dbHeaders() });
     if (!rowsRes.ok) return json({ error: "order_lookup_failed" }, 500, origin);
     const rows = await rowsRes.json();
     if (rows.length !== 1) return json({ error: "order_missing" }, 404, origin);
@@ -266,7 +288,7 @@ Deno.serve(async (req: Request) => {
       if (!patched.ok) return json({ error: "order_update_failed" }, 500, origin);
     }
     const fulfillment = rows[0].emails?.fulfillment || (rows[0].shipping_address ? { method: "shipping", address: rows[0].shipping_address } : null);
-    const sent = fulfillment ? await sendClientEmail(rows[0].id, rows[0], true, "Card / Apple Pay", fulfillment) : { client: "none", owner: "failed" };
+    const sent = fulfillment ? await sendClientEmail(rows[0].id, rows[0], true, "Card / Apple Pay", fulfillment, undefined, false, { payment: pi }) : { client: "none", owner: "failed" };
     return json({ paid: true, client_email: sent.client, owner_email: sent.owner }, 200, origin);
   }
 

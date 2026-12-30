@@ -348,3 +348,49 @@ export function ownerEmailHtml(o: OrderEmail) {
     ${closing("admin")}`;
   return shell(title, o.test, inner);
 }
+
+export type PaidOwnerDetails = {
+  email: string;
+  phone: string;
+  slug: string;
+  order: string;
+  paymentId: string;
+  timestamp: string;
+};
+
+export function paidOwnerSubject(o: OrderEmail) {
+  const amount = chargedTotal(o.total, o.fee);
+  const name = String(o.name || "").replace(/[\r\n]+/g, " ").trim();
+  return `${o.test ? "[TEST] " : ""}New BioLinked order paid — ${name} — ${moneyDollars(amount)}`;
+}
+
+export function paidOwnerEmailHtml(o: OrderEmail, d: PaidOwnerDetails) {
+  const title = "New order paid";
+  const link = d.slug ? `${SITE}/${encodeURIComponent(d.slug)}/` : "";
+  const details: [string, string][] = [
+    ["Client", esc(o.name)],
+    ["Email", esc(d.email || "Not provided")],
+  ];
+  if (d.phone) details.push(["Phone", esc(d.phone)]);
+  if (link) details.push(["Page", `<a class="bl-gold" href="${esc(link)}" style="color:#7A6530;text-decoration:underline;overflow-wrap:anywhere;">${esc(link)}</a>`]);
+  details.push(["Order", esc(d.order || shortOrderId(o.orderId))]);
+  if (d.paymentId) details.push(["Stripe payment", esc(d.paymentId)]);
+  details.push(["Payment time", esc(d.timestamp)]);
+  const rows = details.map(([label, value]) => `<tr class="bl-line">
+      <td class="bl-ink" valign="top" style="padding:5px 12px 5px 0;font-family:Montserrat,Arial,Helvetica,sans-serif;font-size:13px;color:#7A6530;line-height:1.5;white-space:nowrap;vertical-align:top;">${esc(label)}</td>
+      <td class="bl-ink" valign="top" style="padding:5px 0;font-family:Montserrat,Arial,Helvetica,sans-serif;font-size:14px;color:#242729;line-height:1.5;overflow-wrap:anywhere;word-break:break-word;">${value}</td>
+    </tr>`).join("");
+  const inner = `
+    <h1 class="bl-gold" style="margin:0 0 16px;font-family:Georgia,'Times New Roman',Times,serif;font-size:26px;line-height:1.25;font-weight:500;color:#7A6530;">${title}</h1>
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;margin:0 0 22px;">${rows}</table>
+    ${itemTable(o)}
+    <div style="height:18px;line-height:18px;font-size:18px;">&nbsp;</div>
+    ${fulfillmentBlock(o)}
+    <div style="height:18px;line-height:18px;font-size:18px;">&nbsp;</div>
+    ${paymentBlock(o, "admin")}
+    <div style="height:18px;line-height:18px;font-size:18px;">&nbsp;</div>
+    ${orderChip(o, true)}
+    <div style="height:22px;line-height:22px;font-size:22px;">&nbsp;</div>
+    ${closing("admin")}`;
+  return shell(title, o.test, inner);
+}

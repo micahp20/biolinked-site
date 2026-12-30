@@ -1,3 +1,10 @@
+## 2026-12-30 — Detailed owner email for paid online orders
+
+- At Micah's direct request, updated the existing owner notification for successful card / Apple Pay orders to include client contact details, phone when known, page link, quote or cart, itemized totals, shipping address, payment method and America/Denver payment time. Recipient remains the intake-alert address, admin@biolinkedsolutions.com.
+- Paths: supabase/functions/create-payment-intent/index.ts, supabase/functions/portal-stripe-checkout/index.ts, supabase/functions/_shared/order-email.ts, supabase/functions/_shared/paid-owner-email.ts.
+- Branch site-owner-order-email-1230, based on ca76f7172. Deno type checks and mocked tests for quote, inline cart, hosted cart and product-line checkout passed; client receipts and manual-payment owner emails are unchanged. Tests covered retries, unpaid orders and isolated email failures.
+- This pre-publish entry precedes commit, PR, merge and edge-function deployment. Deployment and live verification: /workspace/ledger/notes/barry-owner-order-email.txt.
+
 ## 2026-12-30 — /cmyers/: confirmed installment recorded
 
 - At Micah's direct request, recorded an installment against his existing payment plan and left the remaining balance payable. Updated cmyers/index.html, cmyers/sw.js and both cart-config.json copies. Schedule, historical paid invoices and inventory unchanged.
