@@ -6,6 +6,8 @@
 - Micah then asked that the client's own earlier schedule items stay because they are still being taken. Eleven items active before the copy and not covered by the plan were restored exactly as before; where a compound is in both, the 12-month version is used. Schedule storage key and revision bumped so devices that loaded the copied schedule pick them up.
 - Micah confirmed Master Dosing sheet prices. Checkout tested with mocked services: card and Apple Pay amounts, quote id and the server pricing rule agree. Live payment function not tested.
 - State: owner approved publishing 2026-12-30. This entry precedes the main-branch publish. Remaining after publish: redeploy create-payment-intent (card / Apple Pay return unknown_quote until then), live-verify checkout, run the health check. Open: two Tesamorelin vial entries are both active, as before the copy.
+- Deployed after publish: create-payment-intent v120 (verify_jwt off, as before). Live probes with no order, email or charge: all 147 quotes return the repo total, and only this quote changed. Real card / Apple Pay payment not tested.
+- Deployment note: v120's index.ts is a one-line import of the repo function pinned to commit 38d1581dd (bundled at deploy), so the deployed source looks different from the repo file. A later normal deploy of the repo files replaces it; pushing to main alone does not update it.
 
 ## 2026-12-30 — /chenry/ and /shenry/: mark confirmed orders paid
 
