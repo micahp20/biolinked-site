@@ -4,6 +4,7 @@
 - Quote: Retatrutide 30 mg × 1 $50 + BAC Water 10 mL × 2 $9.98 + shipping $9.99 = $69.97 (was six quotes, $1,499.82). Still unpaid. No inventory or P/L change.
 - Paths: kyleemiller/index.html, kyleemiller/sw.js, both cart-config.json copies.
 - Checks: Chromium 390 and 1280 px, no page errors or overflow; removed compounds absent from Protocol, Schedule and Invoice; Pay now opens the right amount; only this client changed in the cart config. Not checked: WebKit. This entry precedes publish and the create-payment-intent redeploy.
+- Published and deployed: create-payment-intent v123, pinned to commit 71f1564. Live probes (no order, email or charge) match the repo for all 143 quotes; only this client changed. Live page matches the repo. Real card payment not tested.
 
 ## 2026-12-30 — /pblottiaux/: page removed
 
