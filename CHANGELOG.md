@@ -1,3 +1,10 @@
+## 2026-12-29 — /lsantos/, /tgarofalo/, /jdauper/: confirmed orders marked paid
+
+- Micah confirmed payment on 12/29 and asked to update inventory and P/L. Marked the confirmed invoices paid; no amount is due on these three invoices.
+- Updated the three client pages and their service-worker caches; removed the paid clients from both cart-config.json copies. /lsantos/ and /tgarofalo/ schedules unchanged. /jdauper/ Cycle 3 is now on the schedule, including saved schedules; historical paid cycles are preserved.
+- Local checks: inline and service-worker JavaScript syntax passed; invoice items and totals preserved; Chromium and WebKit at 1280 and 390 px passed for invoices and schedules. Saved-storage tests blocked write requests as intended.
+- Prepared on branch paid-1229-orders before commit, push, edge deployment and live verification. Sales and post-publish verification are recorded in /workspace/ledger/notes/barry-paid-1229.txt.
+
 ## 2026-12-29 — /creed/: new two-cycle client protocol with unpaid quotes
 
 - At Micah's direct request, added a new client protocol. Cycle 1 · Fat Loss & Muscle combines the full saved Fat Loss and Muscle Building cycles because Master Cycles has no combined cycle; Cycle 2 · Energy Stack uses the saved Energy Stack. Both quotes include BAC water by volume and standard shipping.

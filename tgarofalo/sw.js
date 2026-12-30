@@ -1,6 +1,6 @@
 // BioLinked client protocol service worker — network-first so the protocol is
 // never stale. Scoped to /tgarofalo/.
-const CACHE = 'tgarofalo-protocol-v1-20261228-noship';
+const CACHE = 'tgarofalo-protocol-v1-20261228-noship-paid1229';
 const ASSETS = [
   '/portal-extras.css?v=1',
   '/portal-extras.js?v=9',
