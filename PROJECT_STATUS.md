@@ -2,6 +2,7 @@
 
 - Micah clarified 2 vials: Retatrutide 30 mg × 2 $100 + BAC Water 10 mL × 1 $4.99 (6 mL needed) + shipping $9.99 = $114.98. Supply wording updated to about 18 weeks. Doses and timing unchanged. Still unpaid; no inventory or P/L change.
 - Paths: kyleemiller/index.html, kyleemiller/sw.js, both cart-config.json copies. This entry precedes publish and the create-payment-intent redeploy.
+- Published and deployed: create-payment-intent v124, pinned to commit ddd8f65. Live probes (no order, email or charge) match the repo for every quote; only this quote changed. Live page matches the repo. Real card payment not tested.
 
 ## 2026-12-30 — /kyleemiller/: Retatrutide only
 
