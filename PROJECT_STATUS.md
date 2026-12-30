@@ -1,3 +1,8 @@
+## 2026-12-30 — /pblottiaux/: page removed
+
+- Deleted the review page and its Share entry at Micah's request, the same day it was published. No invoice, cart config, inventory or P/L was involved. The page remains in git history.
+- Paths: pblottiaux/ (removed), share/index.html. This entry precedes publish.
+
 ## 2026-12-30 — /pblottiaux/: new review page, pending prescriber plan
 
 - New client page at Micah's request, approved to go live 2026-12-30. Lists the ten Master Cycles groupings with plain descriptions, prescription status and prescriber questions. No doses, prices, schedule, store or checkout until a prescriber's written plan is supplied. Women-only Kisspeptin row left off.
