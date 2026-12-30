@@ -1,3 +1,11 @@
+## 2026-12-30 — /dholm/: HGH changed to 40 IU × 23 on the open 12-month quote
+
+- At Micah's request, replaced HGH 24 IU × 22 with HGH 40 IU × 23 at the Master Dosing sell price. Protocol, schedule and calculator now use 3 mL BAC water, 2 IU = 15u, Mon–Fri AM (sheet values). BAC water goes from 16 to 17 × 10 mL so every vial can be mixed. Both Tesamorelin entries stay, as Micah asked. Paid history unchanged.
+- Quantity note: 23 × 40 IU at 2 IU Mon–Fri is about 92 weeks of supply; 13 vials cover 52 weeks. Quantity is as Micah stated.
+- Schedule storage key, protocol revision and cloud schedule revision bumped so devices holding the 24 IU version switch over.
+- Paths: dholm/index.html, dholm/sw.js, both cart-config.json copies.
+- Checks: invoice lines sum to the total; Chromium 390 and 1280 px with no page errors or overflow; mocked checkout sends the right quote and amount; cart config check and service-worker syntax passed. Not checked: WebKit. This entry precedes the main-branch publish and the create-payment-intent redeploy (pinned to the published commit, as in v120).
+
 ## 2026-12-30 — /dholm/: match the master 12-month page and add its quote
 
 - Micah asked for this portal to match the 12-month protocol and for invoicing to be updated. Draft aligns the nine compounds with /twelve-month/ (testosterone and NAD+ dose, draw and days corrected; three extras copied from the source page removed) and adds one unpaid 12-month quote at Master Dosing sell prices. Paid history unchanged.
