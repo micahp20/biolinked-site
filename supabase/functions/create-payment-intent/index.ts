@@ -59,6 +59,41 @@ function cartQuote(slug: string, quoteId: string): Quote | undefined {
   return { client: slug, label: sel.length === 1 ? sel[0].label : "Cart: " + sel.map((q) => q.label).join(" + "), base, charge: Math.round(base * (100 + CART.card_fee_pct) / 100) };
 }
 
+// Custom quote builder: recompute the charge from validated line items.
+// Stripe receives only the generic description and identifiers, never product names.
+type BuilderPricing = { quote: Quote; priced: { items: { name: string; qty: number; price: number }[]; subtotal: number; shipping: number; total: number } };
+function builderPricing(raw: any, quoteId: string): BuilderPricing {
+  const fail = (message: string): never => { throw new Error(message); };
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) fail("Invalid quote.");
+  const integer = (v: any, min: number, max: number): number => {
+    if (typeof v !== "number" || !Number.isSafeInteger(v) || v < min || v > max) return fail("A quote amount is invalid or exceeds the allowed limit.");
+    return v;
+  };
+  if (!Array.isArray(raw.items) || raw.items.length < 1 || raw.items.length > 50) fail("A quote must contain between 1 and 50 items.");
+  let subtotal = 0;
+  const items: { name: string; qty: number; price: number }[] = [];
+  for (const it of raw.items) {
+    if (!it || typeof it.name !== "string" || !it.name.trim() || it.name.length > 250) fail("Invalid quote item.");
+    const qty = it.qty;
+    if (typeof qty !== "number" || !Number.isFinite(qty) || qty <= 0 || qty > 100 || Math.abs(qty * 1000 - Math.round(qty * 1000)) > 1e-7) fail("Quantity must be greater than zero and no more than 100.");
+    const price = integer(it.price_cents, 0, 1000000);
+    const line = Math.floor(qty * price + 0.5 + 1e-8);
+    subtotal += line;
+    if (Number.isInteger(qty)) items.push({ name: it.name.trim(), qty, price: price / 100 });
+    else items.push({ name: it.name.trim() + " (quantity " + qty + ")", qty: 1, price: line / 100 });
+  }
+  const shipping = integer(raw.shipping_cents, 0, 50000);
+  const discount = integer(raw.discount_cents, 0, 5000000);
+  const base = subtotal + shipping - discount;
+  if (base < 50 || base > 2500000) fail("The payment total must be between $0.50 and $25,000.00.");
+  if (discount) items.push({ name: safe(raw.discount_label, 200) || "Discount / credit", qty: 1, price: -discount / 100 });
+  const label = [safe(raw.title, 200) || "Custom quote", safe(raw.number, 80) || quoteId].filter(Boolean).join(" · ");
+  return {
+    quote: { client: "quote-builder", label, base, charge: base + Math.floor(base * CART.card_fee_pct / 100 + 0.5 + 1e-8) },
+    priced: { items, subtotal: (subtotal - discount) / 100, shipping: shipping / 100, total: base / 100 },
+  };
+}
+
 const ALLOWED_ORIGINS = [
   "https://biolinkedsolutions.com",
   "https://www.biolinkedsolutions.com",
@@ -202,7 +237,9 @@ async function sendClientEmail(orderId: string, row: any, paid: boolean, method:
     let orderLabel = quoteId;
     try {
       if (quoteId) {
-        const q = cartQuote(slug, quoteId) ?? QUOTES[slug + "/" + quoteId];
+        const q = slug === "quote-builder"
+          ? { label: safe(row.emails?.quote_label, 300) || "Custom quote" }
+          : cartQuote(slug, quoteId) ?? QUOTES[slug + "/" + quoteId];
         if (q) orderLabel = q.label;
         else {
           const ids = quoteIds(quoteId);
@@ -295,7 +332,15 @@ Deno.serve(async (req: Request) => {
   const slug = String(body.client || "").trim();
   const quoteId = String(body.quote || "").trim();
   const recording = body.action === "record";
-  let q = cartQuote(slug, quoteId) ?? QUOTES[`${slug}/${quoteId}`] ?? (recording ? recordQuote(slug, quoteId) : undefined);
+  let builder: BuilderPricing | undefined;
+  if (slug === "quote-builder") {
+    if (!origin || !ALLOWED_ORIGINS.includes(origin)) return json({ error: "invalid_origin" }, 403, origin);
+    if (!SB || !SR) return json({ error: "not_configured" }, 503, origin);
+    if (!/^[A-Za-z0-9_-]{1,80}$/.test(quoteId)) return json({ error: "invalid_quote", message: "Invalid quote number." }, 400, origin);
+    try { builder = builderPricing(body.builder, quoteId); }
+    catch (err) { return json({ error: "invalid_quote", message: err instanceof Error ? err.message : "Invalid quote." }, 400, origin); }
+  }
+  let q = builder?.quote ?? (slug === "quote-builder" ? undefined : cartQuote(slug, quoteId) ?? QUOTES[`${slug}/${quoteId}`] ?? (recording ? recordQuote(slug, quoteId) : undefined));
   if (!q) return json({ error: "unknown_quote" }, 404, origin);
   if (q.manualOnly && !recording) return json({ error: "unknown_quote" }, 404, origin);
 
@@ -304,7 +349,8 @@ Deno.serve(async (req: Request) => {
   const email = emailFrom(contact);
   const fulfillment = requireShipping(body.fulfillment, name);
   if (!name || !contact || !fulfillment) return json({ error: "invalid_shipping_address" }, 400, origin);
-  const priced = quoteItems(q, slug, quoteId);
+  if (builder && !email) return json({ error: "invalid_email", message: "Enter a valid email address." }, 400, origin);
+  const priced = builder ? builder.priced : quoteItems(q, slug, quoteId);
   const test = /^\[?test\b/i.test(name);
 
   if (recording) {
@@ -326,12 +372,12 @@ Deno.serve(async (req: Request) => {
         id: orderId, name, contact, email, items: priced.items,
         subtotal: priced.subtotal.toFixed(2), shipping: priced.shipping.toFixed(2), total: priced.total.toFixed(2),
         payment_method: method, payment_handle: handle, status: "new", is_test: test,
-        shipping_address: (fulfillment as { address: ShipAddr }).address, emails: { fulfillment, source: "quote-pay-now", quote: quoteId, client: slug, payment_sent: pending },
+        shipping_address: (fulfillment as { address: ShipAddr }).address, emails: { fulfillment, source: "quote-pay-now", quote: quoteId, client: slug, ...(builder ? { quote_label: builder.quote.label, quote_client: safe(body.builder.client, 200) } : {}), payment_sent: pending },
       }),
     });
     if (!ins.ok) return json({ error: "order_save_failed" }, 500, origin);
     const row = (await ins.json())[0];
-    const sent = await sendClientEmail(row.id, { ...row, items: priced.items, shipping: priced.shipping, total: priced.total, is_test: test, email, name, emails: { fulfillment, source: "quote-pay-now", quote: quoteId, client: slug, payment_sent: pending } }, false, method, fulfillment, handle, pending);
+    const sent = await sendClientEmail(row.id, { ...row, items: priced.items, shipping: priced.shipping, total: priced.total, is_test: test, email, name, emails: { fulfillment, source: "quote-pay-now", quote: quoteId, client: slug, ...(builder ? { quote_label: builder.quote.label, quote_client: safe(body.builder.client, 200) } : {}), payment_sent: pending } }, false, method, fulfillment, handle, pending);
     return json({ ok: true, id: row.id, total: priced.total, pending_verification: pending, client_email: sent.client, owner_email: sent.owner }, 200, origin);
   }
 
@@ -373,7 +419,7 @@ Deno.serve(async (req: Request) => {
         subtotal: priced.subtotal.toFixed(2), shipping: priced.shipping.toFixed(2), total: priced.total.toFixed(2),
         payment_method: "Stripe inline", payment_handle: pi.id, status: "new", is_test: test,
         shipping_address: (fulfillment as { address: ShipAddr }).address,
-        emails: { stripe_intent: pi.id, fulfillment, checkout_status: "pending", fee: (feeCents / 100).toFixed(2), source: "quote-pay-now", quote: quoteId, client: slug },
+        emails: { stripe_intent: pi.id, fulfillment, checkout_status: "pending", fee: (feeCents / 100).toFixed(2), source: "quote-pay-now", quote: quoteId, client: slug, ...(builder ? { quote_label: builder.quote.label, quote_client: safe(body.builder.client, 200) } : {}) },
       }),
     });
     if (!ins.ok) {
