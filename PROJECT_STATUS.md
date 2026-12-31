@@ -1,3 +1,10 @@
+## 2026-12-31 — /pblottiaux/: 12-month review page, pending prescriber plan
+
+- New page at Micah's request, approved to go live 2026-12-31. Follows the 12-month structure (foundation, six 8-week cycles, 4-week close) with plain descriptions, prescription status and prescriber questions. No doses, prices, schedule, store or checkout until the prescriber's written plan is supplied.
+- Added to the Share page. No invoice, cart config, inventory or P/L change.
+- Paths: pblottiaux/index.html, pblottiaux/manifest.json, share/index.html.
+- Checks: Chromium 390 and 1280 px, no page errors or overflow; Share search finds the entry. Not checked: WebKit. This entry precedes publish.
+
 ## 2026-12-30 — /kyleemiller/: quote changed to 2 vials of Retatrutide
 
 - Micah clarified 2 vials: Retatrutide 30 mg × 2 $100 + BAC Water 10 mL × 1 $4.99 (6 mL needed) + shipping $9.99 = $114.98. Supply wording updated to about 18 weeks. Doses and timing unchanged. Still unpaid; no inventory or P/L change.
