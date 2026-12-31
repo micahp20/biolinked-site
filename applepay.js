@@ -17,7 +17,9 @@
   }
   function intentBody(el){
     var d=checkoutDetails();
-    return { client: el.dataset.client, quote: el.dataset.quote, name:d.name, contact:d.contact, fulfillment:d.fulfillment };
+    var body={ client: el.dataset.client, quote: el.dataset.quote, name:d.name, contact:d.contact, fulfillment:d.fulfillment };
+    if(el.dataset.client==='quote-builder') body.builder=d.builder;
+    return body;
   }
   function confirmPaid(intentId, el, extra){
     if(!intentId) return Promise.resolve();
@@ -89,7 +91,7 @@
           .then(function(intentId){
             return confirmPaid(intentId, el, function(mailed){
               var btn=el.querySelector('.apbtn'); if(btn) btn.remove();
-              msg(el, 'ok', 'Thank you! Your Apple Pay payment went through.'+(mailed?' Your order confirmation is on its way by email.':' Micah will confirm it on your page shortly.'));
+              msg(el, 'ok', 'Thank you! Your Apple Pay payment went through.'+(mailed?' Your order confirmation is on its way by email.':(el.dataset.client==='quote-builder'?'':' Micah will confirm it on your page shortly.')));
             });
           })
           .catch(function(){

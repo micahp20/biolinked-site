@@ -1,3 +1,10 @@
+## 2026-12-31 — /quote-builder/: shareable quotes and invoices with payment
+
+- Published with owner approval. Unlisted page (noindex, nofollow), absent from navigation and sitemaps. Share links encode a read-only quote; existing client pages and protected client pages are unchanged.
+- Paths: quote-builder/index.html, applepay.js (quote-builder-only payload and message), supabase/functions/create-payment-intent/index.ts. The new quote-builder payment path recalculates totals from validated line items, with limits, and reuses existing confirmation and email handling.
+- Checks: JavaScript syntax, Deno type check, mocked backend tests for pricing, limits, legacy checkout and itemized emails; Chromium desktop and phone tests for sharing, read-only view, payment buttons, Venmo/Zelle and printing. No real charge.
+- This entry precedes PR, merge, GitHub Pages deployment and edge function redeployment. Remaining: publish and verify live.
+
 ## 2026-12-31 — /pblottiaux/: 12-month review page, pending prescriber plan
 
 - New page at Micah's request, approved to go live 2026-12-31. Follows the 12-month structure (foundation, six 8-week cycles, 4-week close) with plain descriptions, prescription status and prescriber questions. No doses, prices, schedule, store or checkout until the prescriber's written plan is supplied.
