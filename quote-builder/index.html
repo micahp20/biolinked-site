@@ -248,6 +248,7 @@ body.shared-view .payment{margin-top:26px}
   <button type="button" class="btn" id="copyBtn">Copy as text</button>
   <button type="button" class="btn gold" id="shareBtn">Share link</button>
   <button type="button" class="btn" id="emailBtn">Email quote to client</button>
+  <button type="button" class="btn" id="toHubBtn">Create client page from this quote</button>
   <span class="spacer"></span>
   <button type="button" class="btn gold" id="saveBtn">Save quote</button>
   <button type="button" class="btn" id="loadBtn" aria-expanded="false" aria-controls="savedPanel">Load saved</button>
@@ -1188,7 +1189,7 @@ liveReady=true;
 if(sharedMode){
  document.querySelector(".editor-sheet").hidden=true;
  $("sharedQuote").hidden=false;
- for(const id of ["shareBtn","saveBtn","loadBtn","clearBtn","emailBtn"])$(id).hidden=true;
+ for(const id of ["shareBtn","saveBtn","loadBtn","clearBtn","emailBtn","toHubBtn"])$(id).hidden=true;
  $("savedPanel").hidden=true;
  if(sharedInvalid){
   for(const id of ["printBtn","copyBtn"])$(id).hidden=true;
@@ -1412,6 +1413,22 @@ replaceClick("clearBtn",()=>{
  state=fresh();savedId="";quoteStatus="saved";render();autosave();$("copyBox").hidden=true;notice("Cleared. Your saved quotes are still available under Load saved.");
 });
 $("emailBtn").addEventListener("click",()=>{emailQuote();});
+$("toHubBtn").addEventListener("click",()=>{
+ if(sharedMode)return;
+ sanitizeOutput();
+ const payload={
+  client:state.client.trim(),
+  contact:state.contact.trim(),
+  date:state.date||today(),
+  items:orderedRows(activeRows()).map(r=>Object.assign({item:r.item.trim(),qty:Number(r.qty)||1,price:cents(r.price)/100,notes:r.notes.trim()},sectionFields(r))),
+  shipping:state.shipping,
+  discount:state.discount,
+  discountLabel:state.discountLabel.trim(),
+  documentNotes:state.documentNotes.trim()
+ };
+ try{localStorage.setItem("biolinked-hub-handoff",JSON.stringify(payload));}catch(e){}
+ location.href="/hub/?from=quote-builder";
+});
 
 (async function bootV2(){
  if(sharedMode){

@@ -61,7 +61,7 @@ function cartQuote(slug: string, quoteId: string): Quote | undefined {
 
 // Custom quote builder: price comes only from the saved builder_quotes row.
 type BuilderPricing = { quote: Quote; priced: { items: { name: string; qty: number; price: number }[]; subtotal: number; shipping: number; total: number } };
-function storedBuilderPricing(row: any): BuilderPricing {
+function storedBuilderPricing(row: any, clientSlug = "quote-builder"): BuilderPricing {
   const itemsIn = Array.isArray(row?.items) ? row.items : [];
   if (!itemsIn.length || itemsIn.length > 50) throw new Error("A quote must contain between 1 and 50 items.");
   let subtotal = 0;
@@ -84,9 +84,9 @@ function storedBuilderPricing(row: any): BuilderPricing {
   const base = subtotal + shipping - discount;
   if (base < 50 || base > 2500000) throw new Error("The payment total must be between $0.50 and $25,000.00.");
   if (discount) items.push({ name: safe(row.discount_label, 200) || "Discount / credit", qty: 1, price: -discount / 100 });
-  const label = ("Quote " + safe(row.quote_number, 80)).trim();
+  const label = clientSlug === "hub" ? (safe(row.title, 120) || ("Order " + safe(row.order_number, 20))) + (row.quote_number ? " (" + safe(row.quote_number, 80) + ")" : "") : ("Quote " + safe(row.quote_number, 80)).trim();
   return {
-    quote: { client: "quote-builder", label, base, charge: base + Math.floor(base * CART.card_fee_pct / 100 + 0.5 + 1e-8) },
+    quote: { client: clientSlug, label, base, charge: base + Math.floor(base * CART.card_fee_pct / 100 + 0.5 + 1e-8) },
     priced: { items, subtotal: (subtotal - discount) / 100, shipping: shipping / 100, total: base / 100 },
   };
 }
@@ -234,8 +234,8 @@ async function sendClientEmail(orderId: string, row: any, paid: boolean, method:
     let orderLabel = quoteId;
     try {
       if (quoteId) {
-        const q = slug === "quote-builder"
-          ? { label: safe(row.emails?.quote_label, 300) || "Custom quote" }
+        const q = (slug === "quote-builder" || slug === "hub")
+          ? { label: safe(row.emails?.quote_label, 300) || (slug === "hub" ? "Protocol order" : "Custom quote") }
           : cartQuote(slug, quoteId) ?? QUOTES[slug + "/" + quoteId];
         if (q) orderLabel = q.label;
         else {
@@ -330,6 +330,12 @@ Deno.serve(async (req: Request) => {
         body: JSON.stringify({ status: "paid", paid_at: new Date().toISOString(), paid_method: "Card / Apple Pay" }),
       }).catch(() => null);
     }
+    if (rows[0].emails?.client === "hub" && /^[0-9a-f-]{36}$/i.test(builderId)) {
+      await fetch(SB + "/rest/v1/hub_orders?id=eq." + encodeURIComponent(builderId) + "&status=eq.unpaid", {
+        method: "PATCH", headers: dbHeaders(),
+        body: JSON.stringify({ status: "paid", paid_at: new Date().toISOString(), paid_method: "Card / Apple Pay" }),
+      }).catch(() => null);
+    }
     return json({ paid: true, client_email: sent.client, owner_email: sent.owner }, 200, origin);
   }
 
@@ -353,7 +359,24 @@ Deno.serve(async (req: Request) => {
     try { builder = storedBuilderPricing(rows[0]); }
     catch (err) { return json({ error: "invalid_quote", message: err instanceof Error ? err.message : "Invalid quote." }, 400, origin); }
   }
-  let q = builder?.quote ?? (slug === "quote-builder" ? undefined : cartQuote(slug, quoteId) ?? QUOTES[`${slug}/${quoteId}`] ?? (recording ? recordQuote(slug, quoteId) : undefined));
+  if (slug === "hub") {
+    if (!origin || !ALLOWED_ORIGINS.includes(origin)) return json({ error: "invalid_origin" }, 403, origin);
+    if (!SB || !SR) return json({ error: "not_configured" }, 503, origin);
+    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(quoteId)) {
+      return json({ error: "invalid_quote", message: "This order link is invalid." }, 400, origin);
+    }
+    const loaded = await fetch(SB + "/rest/v1/hub_orders?id=eq." + encodeURIComponent(quoteId) + "&deleted_at=is.null&select=id,client_id,order_number,quote_number,title,items,shipping_cents,discount_cents,discount_label,status&limit=1", { headers: dbHeaders() });
+    if (!loaded.ok) return json({ error: "quote_lookup_failed" }, 500, origin);
+    const rows = await loaded.json();
+    if (!Array.isArray(rows) || rows.length !== 1) return json({ error: "unknown_quote", message: "This order is no longer available." }, 404, origin);
+    if (rows[0].status === "paid" && !recording) return json({ error: "already_paid", message: "This order is already paid." }, 409, origin);
+    const cr = await fetch(SB + "/rest/v1/hub_clients?id=eq." + encodeURIComponent(rows[0].client_id) + "&deleted_at=is.null&select=name&limit=1", { headers: dbHeaders() });
+    const crows = cr.ok ? await cr.json() : [];
+    builderClient = String(crows[0]?.name || "");
+    try { builder = storedBuilderPricing(rows[0], "hub"); }
+    catch (err) { return json({ error: "invalid_quote", message: err instanceof Error ? err.message : "Invalid order." }, 400, origin); }
+  }
+  let q = builder?.quote ?? ((slug === "quote-builder" || slug === "hub") ? undefined : cartQuote(slug, quoteId) ?? QUOTES[`${slug}/${quoteId}`] ?? (recording ? recordQuote(slug, quoteId) : undefined));
   if (!q) return json({ error: "unknown_quote" }, 404, origin);
   if (q.manualOnly && !recording) return json({ error: "unknown_quote" }, 404, origin);
 
