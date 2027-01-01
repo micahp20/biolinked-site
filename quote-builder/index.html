@@ -231,11 +231,15 @@ body.shared-view .payment{margin-top:26px}
     <header class="header"><div><h1 class="brand">BioLinked Solutions</h1><p class="brand-sub">admin@biolinkedsolutions.com</p></div></header>
     <div class="content">
       <h2>Quote builder sign-in</h2>
-      <p class="hint">Enter the BioLinked admin email. We will send a sign-in link. Open that link on this device.</p>
-      <label for="loginEmail">Email</label>
-      <input id="loginEmail" type="email" autocomplete="email" inputmode="email" value="admin@biolinkedsolutions.com">
-      <button type="button" class="btn primary" id="loginBtn" style="margin-top:12px">Email me a sign-in link</button>
-      <p id="loginStatus" class="status" role="status"></p>
+      <p class="hint">Sign in with the BioLinked admin email and password.</p>
+      <form id="loginForm">
+        <label for="loginEmail">Email</label>
+        <input id="loginEmail" name="username" type="email" autocomplete="username" inputmode="email" autocapitalize="none" spellcheck="false" value="admin@biolinkedsolutions.com" required>
+        <label for="loginPassword" style="display:block;margin-top:12px">Password</label>
+        <input id="loginPassword" name="password" type="password" autocomplete="current-password" required>
+        <button type="submit" class="btn primary" id="loginBtn" style="margin-top:12px">Sign in</button>
+        <p id="loginStatus" class="status" role="status" aria-live="polite"></p>
+      </form>
     </div>
   </div>
 </section>
@@ -1067,28 +1071,43 @@ function authHeaders(extra){
  if(session&&session.access_token)h.Authorization="Bearer "+session.access_token;
  return h;
 }
+let refreshPending=null;
+function persistSession(j){
+ if(!j.expires_at)j.expires_at=Math.floor(Date.now()/1000)+Number(j.expires_in||3600);
+ session=j;sessionWrite(j);
+}
 async function refreshSession(){
- if(!session||!session.refresh_token)return false;
- const r=await fetch(SB_URL+"/auth/v1/token?grant_type=refresh_token",{method:"POST",headers:{apikey:SB_ANON,"Content-Type":"application/json"},body:JSON.stringify({refresh_token:session.refresh_token})});
- if(!r.ok)return false;
- const j=await r.json();
- if(!j.access_token)return false;
- session=j;sessionWrite(j);return true;
+ if(refreshPending)return refreshPending;
+ refreshPending=(async()=>{
+  const stored=sessionRead();
+  if(stored&&stored.refresh_token)session=stored;
+  if(!session||!session.refresh_token)return false;
+  const r=await fetch(SB_URL+"/auth/v1/token?grant_type=refresh_token",{method:"POST",headers:{apikey:SB_ANON,"Content-Type":"application/json"},body:JSON.stringify({refresh_token:session.refresh_token})});
+  if(!r.ok){
+   if([400,401,403].includes(r.status))return false;
+   throw new Error("Could not reconnect. Your session is saved on this device; please reload to try again.");
+  }
+  const j=await r.json();
+  if(!j.access_token)return false;
+  persistSession(j);return true;
+ })();
+ try{return await refreshPending;}finally{refreshPending=null;}
+}
+async function ensureFreshSession(){
+ const stored=sessionRead();
+ if(stored&&stored.access_token&&session&&Number(stored.expires_at||0)>Number(session.expires_at||0))session=stored;
+ if(session&&session.refresh_token&&(!session.expires_at||Number(session.expires_at)<=Math.floor(Date.now()/1000)+60))await refreshSession();
 }
 async function currentUser(){
  if(!session||!session.access_token)return null;
+ await ensureFreshSession();
  let r=await fetch(SB_URL+"/auth/v1/user",{headers:authHeaders()});
- if(r.status===401 && await refreshSession()) r=await fetch(SB_URL+"/auth/v1/user",{headers:authHeaders()});
- if(!r.ok)return null;
+ if((r.status===401||r.status===403) && await refreshSession()) r=await fetch(SB_URL+"/auth/v1/user",{headers:authHeaders()});
+ if(!r.ok){
+  if(r.status>=500||r.status===429)throw new Error("Could not reconnect. Your session is saved on this device; please reload to try again.");
+  return null;
+ }
  return r.json();
-}
-function takeHashSession(){
- const h=new URLSearchParams((location.hash||"").replace(/^#/,""));
- if(!h.get("access_token"))return false;
- session={access_token:h.get("access_token"),refresh_token:h.get("refresh_token"),expires_in:Number(h.get("expires_in")||0)};
- sessionWrite(session);
- history.replaceState(null,"",location.pathname+location.search);
- return true;
 }
 function showLogin(msg){
  $("loginGate").hidden=false;
@@ -1099,19 +1118,33 @@ function showApp(){
  $("loginGate").hidden=true;
  $("appRoot").hidden=false;
 }
-async function sendMagicLink(){
+async function signInPassword(event){
+ event.preventDefault();
  const email=$("loginEmail").value.trim().toLowerCase();
+ const password=$("loginPassword").value;
  if(email!==OWNER_EMAIL){$("loginStatus").textContent="Sign-in is limited to the BioLinked admin email.";return;}
+ if(!password){$("loginStatus").textContent="Enter your password.";return;}
+ if($("loginBtn").disabled)return;
  $("loginBtn").disabled=true;
- $("loginStatus").textContent="Sending sign-in link…";
+ $("loginStatus").textContent="Signing in…";
  try{
-  const redirect=encodeURIComponent("https://biolinkedsolutions.com/quote-builder/");
-  const r=await fetch(SB_URL+"/auth/v1/otp?redirect_to="+redirect,{method:"POST",headers:{apikey:SB_ANON,"Content-Type":"application/json"},body:JSON.stringify({email:OWNER_EMAIL,create_user:false})});
+  const r=await fetch(SB_URL+"/auth/v1/token?grant_type=password",{method:"POST",headers:{apikey:SB_ANON,"Content-Type":"application/json"},body:JSON.stringify({email,password})});
   const j=await r.json().catch(()=>({}));
-  if(!r.ok)throw new Error(j.msg||j.error_description||j.error||"Could not send the sign-in link.");
-  $("loginStatus").textContent="Check admin@biolinkedsolutions.com for the sign-in link, then open it on this device.";
+  if(!r.ok||!j.access_token){
+   if(r.status===429)throw new Error("Too many sign-in attempts. Please wait a moment and try again.");
+   throw new Error("Sign-in failed. Check your email and password.");
+  }
+  const u=await fetch(SB_URL+"/auth/v1/user",{headers:{apikey:SB_ANON,Authorization:"Bearer "+j.access_token}});
+  const user=u.ok?await u.json():null;
+  if(!user||String(user.email||"").toLowerCase()!==OWNER_EMAIL)throw new Error("Sign-in is limited to the BioLinked admin email.");
+  persistSession(j);
+  $("loginPassword").value="";
+  $("loginStatus").textContent="";
+  showApp();
+  savedId=state.savedId||"";
+  syncCyclePick();
  }catch(e){
-  $("loginStatus").textContent=e.message||"Could not send the sign-in link.";
+  $("loginStatus").textContent=e.message||"Could not sign in. Please try again.";
  }finally{$("loginBtn").disabled=false;}
 }
 function quoteBody(){
@@ -1150,6 +1183,7 @@ function applySaved(row){
  autosave();
 }
 async function rest(path,opts){
+ await ensureFreshSession();
  let r=await fetch(SB_URL+"/rest/v1/"+path,Object.assign({headers:authHeaders({Prefer:"return=representation"})},opts||{}));
  if(r.status===401 && await refreshSession()){
   r=await fetch(SB_URL+"/rest/v1/"+path,Object.assign({headers:authHeaders({Prefer:"return=representation"})},opts||{}));
@@ -1228,7 +1262,9 @@ async function emailQuote(){
  if(!to)return;
  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to.trim())){notice("Enter a valid client email.",true);return;}
  notice("Sending quote…");
- const r=await fetch(BUILDER_FN,{method:"POST",headers:authHeaders(),body:JSON.stringify({action:"email",id:row.id,to:to.trim()})});
+ await ensureFreshSession();
+ let r=await fetch(BUILDER_FN,{method:"POST",headers:authHeaders(),body:JSON.stringify({action:"email",id:row.id,to:to.trim()})});
+ if(r.status===401 && await refreshSession())r=await fetch(BUILDER_FN,{method:"POST",headers:authHeaders(),body:JSON.stringify({action:"email",id:row.id,to:to.trim()})});
  const j=await r.json().catch(()=>({}));
  if(!r.ok||!j.ok){notice(j.error==="unauthorized"?"Sign in again to email this quote.":"Could not send the quote email.",true);return;}
  notice("Quote emailed to "+to.trim()+".");
@@ -1305,7 +1341,7 @@ replaceClick("clearBtn",()=>{
  state=fresh();savedId="";quoteStatus="saved";render();autosave();syncCyclePick();$("copyBox").hidden=true;notice("Cleared. Your saved quotes are still available under Load saved.");
 });
 $("emailBtn").addEventListener("click",()=>{emailQuote();});
-$("loginBtn").addEventListener("click",()=>{sendMagicLink();});
+$("loginForm").addEventListener("submit",signInPassword);
 
 (async function bootV2(){
  if(sharedMode){
@@ -1320,9 +1356,10 @@ $("loginBtn").addEventListener("click",()=>{sendMagicLink();});
   }
   return;
  }
- takeHashSession();
- session=session||sessionRead();
- const user=await currentUser();
+ session=sessionRead();
+ let user;
+ try{user=await currentUser();}
+ catch(e){showLogin(e.message||"Could not reconnect. Please reload to try again.");return;}
  if(!user||String(user.email||"").toLowerCase()!==OWNER_EMAIL){
   session=null;sessionWrite(null);showLogin("");
   return;
@@ -1330,6 +1367,10 @@ $("loginBtn").addEventListener("click",()=>{sendMagicLink();});
  showApp();
  savedId=state.savedId||"";
  syncCyclePick();
+ document.addEventListener("visibilitychange",()=>{
+  if(document.visibilityState==="visible"&&session)ensureFreshSession().catch(()=>{});
+ });
+ window.addEventListener("online",()=>{if(session)ensureFreshSession().catch(()=>{});});
 })();
 
 </script>
