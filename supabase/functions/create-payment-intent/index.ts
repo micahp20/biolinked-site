@@ -70,7 +70,7 @@ function storedBuilderPricing(row: any): BuilderPricing {
     const name = String(it?.item || it?.name || "").trim();
     const qty = Number(it?.qty);
     const price = Math.round(Number(it?.price || 0) * 100);
-    if (!name || !Number.isFinite(qty) || qty <= 0 || qty > 100) throw new Error("Invalid quote item.");
+    if (!name || !Number.isFinite(qty) || qty <= 0 || qty > 10000) throw new Error("Invalid quote item.");
     if (!Number.isSafeInteger(price) || price < 0 || price > 1000000) throw new Error("A quote amount is invalid or exceeds the allowed limit.");
     const line = Math.floor(qty * price + 0.5 + 1e-8);
     subtotal += line;

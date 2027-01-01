@@ -218,32 +218,12 @@ body.shared-view .payment{margin-top:26px}
  .checkout-methods .apbtn::after{content:"Apple Pay"}
 }
 
-.login-gate{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
-.login-card{width:min(460px,100%)}
-.login-card h2{margin:0 0 8px}
 #number[readonly]{background:#f6f6f4;color:#333}
 .paid-badge{display:inline-block;margin-left:8px;padding:3px 8px;border-radius:999px;background:#1f6b3a;color:#fff;font-size:12px;font-weight:700}
 </style>
 </head>
 <body>
-<section id="loginGate" class="login-gate" hidden>
-  <div class="sheet login-card">
-    <header class="header"><div><h1 class="brand">BioLinked Solutions</h1><p class="brand-sub">admin@biolinkedsolutions.com</p></div></header>
-    <div class="content">
-      <h2>Quote builder sign-in</h2>
-      <p class="hint">Sign in with the BioLinked admin email and password.</p>
-      <form id="loginForm">
-        <label for="loginEmail">Email</label>
-        <input id="loginEmail" name="username" type="email" autocomplete="username" inputmode="email" autocapitalize="none" spellcheck="false" value="admin@biolinkedsolutions.com" required>
-        <label for="loginPassword" style="display:block;margin-top:12px">Password</label>
-        <input id="loginPassword" name="password" type="password" autocomplete="current-password" required>
-        <button type="submit" class="btn primary" id="loginBtn" style="margin-top:12px">Sign in</button>
-        <p id="loginStatus" class="status" role="status" aria-live="polite"></p>
-      </form>
-    </div>
-  </div>
-</section>
-<main class="wrap" id="appRoot" hidden>
+<main class="wrap" id="appRoot">
  <div class="toolbar">
   <button type="button" class="btn primary" id="printBtn">Print / Save as PDF</button>
   <button type="button" class="btn" id="copyBtn">Copy as text</button>
@@ -256,7 +236,7 @@ body.shared-view .payment{margin-top:26px}
  </div>
  <section class="saved" id="savedPanel" hidden>
   <h2>Saved quotes</h2>
-  <p class="hint">Saved quotes are stored in your BioLinked account and available on your phone and iPad. The current draft is also kept on this device until you save it.</p>
+  <p class="hint">Saved quotes are stored in the cloud and available on your phone and iPad. The current draft is also kept on this device until you save it.</p>
   <ul class="saved-list" id="savedList"></ul>
  </section>
  <section class="saved" id="sharePanel" hidden>
@@ -325,8 +305,8 @@ body.shared-view .payment{margin-top:26px}
 <section id="printDoc" aria-hidden="true"><div id="printInner"></div></section>
 <script>
 "use strict";
-const CYCLES = [{"id":"1","name":"Fat Loss","title":"Cycle 1 · Fat Loss","items":[{"item":"Retatrutide · 30 mg","qty":1.0,"price":50.0,"notes":""},{"item":"Tesamorelin · 20 mg","qty":2.0,"price":60.0,"notes":""},{"item":"MOTS-c · 40 mg","qty":1.0,"price":50.0,"notes":""},{"item":"NAD+ · 1000 mg","qty":2.0,"price":50.0,"notes":""}]},{"id":"2","name":"Cognitive Enhancement","title":"Cycle 2 · Cognitive Enhancement","items":[{"item":"N-Acetyl Semax Amidate · 30 mg","qty":1.0,"price":40.0,"notes":""},{"item":"N-Acetyl Selank Amidate · 30 mg","qty":1.0,"price":40.0,"notes":""},{"item":"N-Acetyl Adamax Amidate · 5 mg","qty":1.0,"price":35.0,"notes":""},{"item":"Armodafinil · 250 mg tablets","qty":50.0,"price":2.0,"notes":""}]},{"id":"3","name":"Recovery & Healing","title":"Cycle 3 · Recovery & Healing","items":[{"item":"BPC-157 + TB-500 · 10 mg","qty":2.0,"price":30.0,"notes":""},{"item":"Cartalax · 20 mg","qty":1.0,"price":25.0,"notes":""},{"item":"KPV · 10 mg","qty":2.0,"price":25.0,"notes":""},{"item":"GHK-Cu · 50 mg","qty":1.0,"price":25.0,"notes":""}]},{"id":"4","name":"Longevity & Anti-Aging","title":"Cycle 4 · Longevity & Anti-Aging","items":[{"item":"FOXO4-DRI · 10 mg","qty":1.0,"price":50.0,"notes":""},{"item":"Glutathione · 1500 mg","qty":16.0,"price":25.0,"notes":""},{"item":"SS-31 · 50 mg","qty":2.0,"price":50.0,"notes":""},{"item":"HGH · 40 iu","qty":9.0,"price":45.0,"notes":"Women clients only"},{"item":"HGH · 40 iu","qty":13.0,"price":45.0,"notes":"Men clients only"}]},{"id":"5","name":"Sexual Health & Hormonal Balance","title":"Cycle 5 · Sexual Health & Hormonal Balance","items":[{"item":"TRT Cypionate 250 mg/mL · 10 mL","qty":5.0,"price":75.0,"notes":"Men clients only"},{"item":"Kisspeptin-10 · 10 mg","qty":2.0,"price":25.0,"notes":"Women clients only"},{"item":"Oxytocin · 10 mg","qty":1.0,"price":25.0,"notes":""},{"item":"PT-141 · 10 mg","qty":1.0,"price":25.0,"notes":""}]},{"id":"6","name":"Muscle Building","title":"Cycle 6 · Muscle Building","items":[{"item":"CJC-1295 / Ipamorelin · 10 mg (5/5)","qty":2.0,"price":45.0,"notes":""},{"item":"IGF-1 LR3 · 1 mg","qty":2.0,"price":50.0,"notes":""},{"item":"KLOW · 80 mg","qty":2.0,"price":60.0,"notes":""},{"item":"5-Amino-1MQ · 50 mg","qty":1.0,"price":50.0,"notes":""}]},{"id":"7","name":"Sleep & Stress","title":"Cycle 7 · Sleep & Stress","items":[{"item":"DSIP · 10 mg","qty":1.0,"price":25.0,"notes":""},{"item":"Epithalon · 50 mg","qty":1.0,"price":50.0,"notes":""},{"item":"Pinealon · 10 mg","qty":2.0,"price":25.0,"notes":""},{"item":"N-Acetyl Selank Amidate · 30 mg","qty":1.0,"price":40.0,"notes":""}]},{"id":"8","name":"Holy Trinity (Men Only)","title":"Cycle 8 · Holy Trinity (Men Only)","items":[{"item":"TRT Cypionate 250 mg/mL · 10 mL","qty":5.0,"price":75.0,"notes":"Men clients only"},{"item":"Retatrutide · 30 mg","qty":4.0,"price":50.0,"notes":"Men clients only"},{"item":"HGH · 40 iu","qty":13.0,"price":45.0,"notes":"Men clients only"},{"item":"Tadalafil 5 mg tablets","qty":260.0,"price":null,"notes":"Men clients only"}]},{"id":"9","name":"Energy Stack","title":"Cycle 9 · Energy Stack","items":[{"item":"MOTS-c · 40 mg","qty":1.0,"price":50.0,"notes":""},{"item":"SS-31 · 50 mg","qty":1.0,"price":50.0,"notes":""},{"item":"Armodafinil · 250 mg tablets","qty":50.0,"price":2.0,"notes":""}]},{"id":"10","name":"Skin & Beauty","title":"Cycle 10 · Skin & Beauty","items":[{"item":"AHK-Cu · 50 mg","qty":2.0,"price":25.0,"notes":""},{"item":"GHK-Cu · 50 mg","qty":2.0,"price":25.0,"notes":""},{"item":"Melanotan I · 10 mg","qty":1.0,"price":25.0,"notes":""}]}];
-const CATALOG = [{"name":"5-Amino-1MQ · 50 mg","price":50.0},{"name":"Adamax · 10 mg","price":45.0},{"name":"Adamax · 5 mg","price":25.0},{"name":"AHK-Cu · 50 mg","price":25.0},{"name":"AOD-9604 · 5 mg","price":25.0},{"name":"Armodafinil · 250 mg tablets","price":2.0},{"name":"BAC Water · 10 mL","price":4.99},{"name":"BAC Water · 30 mL","price":9.99},{"name":"BPC-157 + TB-500 · 10 mg","price":30.0},{"name":"BPC-157 · 10 mg","price":25.0},{"name":"Cagrilintide · 10 mg","price":40.0},{"name":"Cartalax · 20 mg","price":25.0},{"name":"CJC-1295 / Ipamorelin · 10 mg (5/5)","price":45.0},{"name":"DSIP · 10 mg","price":25.0},{"name":"Epithalon · 50 mg","price":50.0},{"name":"FOXO4-DRI · 10 mg","price":50.0},{"name":"GHK-Cu · 50 mg","price":25.0},{"name":"Glutathione · 1500 mg","price":25.0},{"name":"HCG · 5000 iu","price":25.0},{"name":"HGH · 40 iu","price":45.0},{"name":"IGF-1 LR3 · 1 mg","price":50.0},{"name":"Kisspeptin-10 · 10 mg","price":25.0},{"name":"KLOW · 80 mg","price":60.0},{"name":"KPV · 10 mg","price":25.0},{"name":"Melanotan I · 10 mg","price":25.0},{"name":"MOTS-c · 40 mg","price":50.0},{"name":"N-Acetyl Adamax Amidate · 5 mg","price":35.0},{"name":"N-Acetyl Selank Amidate · 30 mg","price":40.0},{"name":"N-Acetyl Semax Amidate · 30 mg","price":40.0},{"name":"N-Acetyl Semax Amidate · 50 mg","price":60.0},{"name":"NAD+ · 1000 mg","price":50.0},{"name":"Oxytocin · 10 mg","price":25.0},{"name":"P21 · 5 mg","price":55.0},{"name":"PE-22-28 · 10 mg","price":25.0},{"name":"Pinealon · 10 mg","price":25.0},{"name":"Pinealon · 20 mg","price":25.0},{"name":"PT-141 · 10 mg","price":25.0},{"name":"Retatrutide · 30 mg","price":50.0},{"name":"Retatrutide · 60 mg","price":100.0},{"name":"Selank · 10 mg","price":25.0},{"name":"Semax · 10 mg","price":25.0},{"name":"Semax · 30 mg","price":45.0},{"name":"SLU-PP-332 · 5 mg","price":35.0},{"name":"SS-31 · 50 mg","price":50.0},{"name":"Tesamorelin · 20 mg","price":60.0},{"name":"Tesofensine · 3 mcg tablets","price":120.0},{"name":"Testagen · 20 mg","price":40.0},{"name":"Thymosin Alpha-1 · 5 mg","price":35.0},{"name":"Tirzepatide · 30 mg","price":50.0},{"name":"TRT Cypionate 250 mg/mL · 10 mL","price":75.0},{"name":"Vesugen · 20 mg","price":30.0},{"name":"Vilon · 10 mg","price":40.0},{"name":"VIP · 10 mg","price":30.0}];
+const CYCLES = [{"id":"1","name":"Fat Loss","title":"Cycle 1 · Fat Loss","items":[{"item":"Retatrutide · 30 mg","qty":1.0,"price":50.0,"notes":""},{"item":"Tesamorelin · 20 mg","qty":2.0,"price":60.0,"notes":""},{"item":"MOTS-c · 40 mg","qty":1.0,"price":50.0,"notes":""},{"item":"NAD+ · 1000 mg","qty":2.0,"price":50.0,"notes":""}]},{"id":"2","name":"Cognitive Enhancement","title":"Cycle 2 · Cognitive Enhancement","items":[{"item":"N-Acetyl Semax Amidate · 30 mg","qty":1.0,"price":40.0,"notes":""},{"item":"N-Acetyl Selank Amidate · 30 mg","qty":1.0,"price":40.0,"notes":""},{"item":"N-Acetyl Adamax Amidate · 5 mg","qty":1.0,"price":35.0,"notes":""},{"item":"Armodafinil · 250 mg tablets","qty":50.0,"price":2.0,"notes":""}]},{"id":"3","name":"Recovery & Healing","title":"Cycle 3 · Recovery & Healing","items":[{"item":"BPC-157 + TB-500 · 10 mg","qty":2.0,"price":30.0,"notes":""},{"item":"Cartalax · 20 mg","qty":1.0,"price":25.0,"notes":""},{"item":"KPV · 10 mg","qty":2.0,"price":25.0,"notes":""},{"item":"GHK-Cu · 50 mg","qty":1.0,"price":25.0,"notes":""}]},{"id":"4","name":"Longevity & Anti-Aging","title":"Cycle 4 · Longevity & Anti-Aging","items":[{"item":"FOXO4-DRI · 10 mg","qty":1.0,"price":50.0,"notes":""},{"item":"Glutathione · 1500 mg","qty":16.0,"price":25.0,"notes":""},{"item":"SS-31 · 50 mg","qty":2.0,"price":50.0,"notes":""},{"item":"HGH · 40 iu","qty":9.0,"price":45.0,"notes":"Women clients only"},{"item":"HGH · 40 iu","qty":13.0,"price":45.0,"notes":"Men clients only"}]},{"id":"5","name":"Sexual Health & Hormonal Balance","title":"Cycle 5 · Sexual Health & Hormonal Balance","items":[{"item":"TRT Cypionate 250 mg/mL · 10 mL","qty":5.0,"price":75.0,"notes":"Men clients only"},{"item":"Kisspeptin-10 · 10 mg","qty":2.0,"price":25.0,"notes":"Women clients only"},{"item":"Oxytocin · 10 mg","qty":1.0,"price":25.0,"notes":""},{"item":"PT-141 · 10 mg","qty":1.0,"price":25.0,"notes":""}]},{"id":"6","name":"Muscle Building","title":"Cycle 6 · Muscle Building","items":[{"item":"CJC-1295 / Ipamorelin · 10 mg (5/5)","qty":2.0,"price":45.0,"notes":""},{"item":"IGF-1 LR3 · 1 mg","qty":2.0,"price":50.0,"notes":""},{"item":"KLOW · 80 mg","qty":2.0,"price":60.0,"notes":""},{"item":"5-Amino-1MQ · 50 mg","qty":1.0,"price":50.0,"notes":""}]},{"id":"7","name":"Sleep & Stress","title":"Cycle 7 · Sleep & Stress","items":[{"item":"DSIP · 10 mg","qty":1.0,"price":25.0,"notes":""},{"item":"Epithalon · 50 mg","qty":1.0,"price":50.0,"notes":""},{"item":"Pinealon · 10 mg","qty":2.0,"price":25.0,"notes":""},{"item":"N-Acetyl Selank Amidate · 30 mg","qty":1.0,"price":40.0,"notes":""}]},{"id":"8","name":"Holy Trinity (Men Only)","title":"Cycle 8 · Holy Trinity (Men Only)","items":[{"item":"TRT Cypionate 250 mg/mL · 10 mL","qty":5.0,"price":75.0,"notes":"Men clients only"},{"item":"Retatrutide · 30 mg","qty":4.0,"price":50.0,"notes":"Men clients only"},{"item":"HGH · 40 iu","qty":13.0,"price":45.0,"notes":"Men clients only"},{"item":"Tadalafil 5 mg tablets","qty":260.0,"price":1.0,"notes":"Men clients only"}]},{"id":"9","name":"Energy Stack","title":"Cycle 9 · Energy Stack","items":[{"item":"MOTS-c · 40 mg","qty":1.0,"price":50.0,"notes":""},{"item":"SS-31 · 50 mg","qty":1.0,"price":50.0,"notes":""},{"item":"Armodafinil · 250 mg tablets","qty":50.0,"price":2.0,"notes":""}]},{"id":"10","name":"Skin & Beauty","title":"Cycle 10 · Skin & Beauty","items":[{"item":"AHK-Cu · 50 mg","qty":2.0,"price":25.0,"notes":""},{"item":"GHK-Cu · 50 mg","qty":2.0,"price":25.0,"notes":""},{"item":"Melanotan I · 10 mg","qty":1.0,"price":25.0,"notes":""}]}];
+const CATALOG = [{"name":"5-Amino-1MQ · 50 mg","price":50.0},{"name":"Adamax · 10 mg","price":45.0},{"name":"Adamax · 5 mg","price":25.0},{"name":"AHK-Cu · 50 mg","price":25.0},{"name":"AOD-9604 · 5 mg","price":25.0},{"name":"Armodafinil · 250 mg tablets","price":2.0},{"name":"BAC Water · 10 mL","price":4.99},{"name":"BAC Water · 30 mL","price":9.99},{"name":"BPC-157 + TB-500 · 10 mg","price":30.0},{"name":"BPC-157 · 10 mg","price":25.0},{"name":"Cagrilintide · 10 mg","price":40.0},{"name":"Cartalax · 20 mg","price":25.0},{"name":"CJC-1295 / Ipamorelin · 10 mg (5/5)","price":45.0},{"name":"DSIP · 10 mg","price":25.0},{"name":"Epithalon · 50 mg","price":50.0},{"name":"FOXO4-DRI · 10 mg","price":50.0},{"name":"GHK-Cu · 50 mg","price":25.0},{"name":"Glutathione · 1500 mg","price":25.0},{"name":"HCG · 5000 iu","price":25.0},{"name":"HGH · 40 iu","price":45.0},{"name":"IGF-1 LR3 · 1 mg","price":50.0},{"name":"Kisspeptin-10 · 10 mg","price":25.0},{"name":"KLOW · 80 mg","price":60.0},{"name":"KPV · 10 mg","price":25.0},{"name":"Melanotan I · 10 mg","price":25.0},{"name":"MOTS-c · 40 mg","price":50.0},{"name":"N-Acetyl Adamax Amidate · 5 mg","price":35.0},{"name":"N-Acetyl Selank Amidate · 30 mg","price":40.0},{"name":"N-Acetyl Semax Amidate · 30 mg","price":40.0},{"name":"N-Acetyl Semax Amidate · 50 mg","price":60.0},{"name":"NAD+ · 1000 mg","price":50.0},{"name":"Oxytocin · 10 mg","price":25.0},{"name":"P21 · 5 mg","price":55.0},{"name":"PE-22-28 · 10 mg","price":25.0},{"name":"Pinealon · 10 mg","price":25.0},{"name":"Pinealon · 20 mg","price":25.0},{"name":"PT-141 · 10 mg","price":25.0},{"name":"Retatrutide · 30 mg","price":50.0},{"name":"Retatrutide · 60 mg","price":100.0},{"name":"Selank · 10 mg","price":25.0},{"name":"Semax · 10 mg","price":25.0},{"name":"Semax · 30 mg","price":45.0},{"name":"SLU-PP-332 · 5 mg","price":35.0},{"name":"SS-31 · 50 mg","price":50.0},{"name":"Tadalafil 5 mg tablets","price":1.0},{"name":"Tesamorelin · 20 mg","price":60.0},{"name":"Tesofensine · 3 mcg tablets","price":120.0},{"name":"Testagen · 20 mg","price":40.0},{"name":"Thymosin Alpha-1 · 5 mg","price":35.0},{"name":"Tirzepatide · 30 mg","price":50.0},{"name":"TRT Cypionate 250 mg/mL · 10 mL","price":75.0},{"name":"Vesugen · 20 mg","price":30.0},{"name":"Vilon · 10 mg","price":40.0},{"name":"VIP · 10 mg","price":30.0}];
 const $ = id => document.getElementById(id);
 const DRAFT_KEY = "biolinked-quote-builder-v1-draft";
 const SAVED_KEY = "biolinked-quote-builder-v1-saved";
@@ -824,7 +804,7 @@ function checkoutLimits(){
  if(rows.length>50)return "Online payment supports up to 50 items.";
  for(const r of rows){
   const q=Number(r.qty);
-  if(q<=0||q>100||Math.abs(q*1000-Math.round(q*1000))>1e-7)return "For online payment, each quantity must be greater than zero and no more than 100, with up to 3 decimal places.";
+  if(q<=0||q>10000||Math.abs(q*1000-Math.round(q*1000))>1e-7)return "For online payment, each quantity must be greater than zero and no more than 10,000, with up to 3 decimal places.";
   if(cents(r.price)>1000000)return "For online payment, each unit price must be $10,000.00 or less.";
  }
  if(c.shipping>50000)return "For online payment, shipping must be $500.00 or less.";
@@ -1051,101 +1031,14 @@ window.addEventListener("hashchange",()=>location.reload());
 // Responsive placement is handled by the single-column CSS grid.
 
 const SB_URL="https://bfjydzealeethhcpdfxl.supabase.co";
-const SB_ANON="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJmanlkemVhbGVldGhoY3BkZnhsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzU1MjM1NTMsImV4cCI6MjA5MTA5OTU1M30.dPVJ8X7PQkq4UbG218JVoX-C96ezno5Z4lQECXxcbgQ";
 const BUILDER_FN=SB_URL+"/functions/v1/quote-builder";
-const SESSION_KEY="biolinked-quote-builder-session";
-const OWNER_EMAIL="admin@biolinkedsolutions.com";
-let session=null;
 let savedId="";
 let quoteStatus="saved";
 let cloudQuotes=[];
+try{localStorage.removeItem("biolinked-quote-builder-session");}catch(e){}
 
-function sessionRead(){
- try{return JSON.parse(localStorage.getItem(SESSION_KEY)||"null");}catch(e){return null;}
-}
-function sessionWrite(v){
- try{if(v)localStorage.setItem(SESSION_KEY,JSON.stringify(v));else localStorage.removeItem(SESSION_KEY);}catch(e){}
-}
-function authHeaders(extra){
- const h=Object.assign({apikey:SB_ANON,"Content-Type":"application/json"},extra||{});
- if(session&&session.access_token)h.Authorization="Bearer "+session.access_token;
- return h;
-}
-let refreshPending=null;
-function persistSession(j){
- if(!j.expires_at)j.expires_at=Math.floor(Date.now()/1000)+Number(j.expires_in||3600);
- session=j;sessionWrite(j);
-}
-async function refreshSession(){
- if(refreshPending)return refreshPending;
- refreshPending=(async()=>{
-  const stored=sessionRead();
-  if(stored&&stored.refresh_token)session=stored;
-  if(!session||!session.refresh_token)return false;
-  const r=await fetch(SB_URL+"/auth/v1/token?grant_type=refresh_token",{method:"POST",headers:{apikey:SB_ANON,"Content-Type":"application/json"},body:JSON.stringify({refresh_token:session.refresh_token})});
-  if(!r.ok){
-   if([400,401,403].includes(r.status))return false;
-   throw new Error("Could not reconnect. Your session is saved on this device; please reload to try again.");
-  }
-  const j=await r.json();
-  if(!j.access_token)return false;
-  persistSession(j);return true;
- })();
- try{return await refreshPending;}finally{refreshPending=null;}
-}
-async function ensureFreshSession(){
- const stored=sessionRead();
- if(stored&&stored.access_token&&session&&Number(stored.expires_at||0)>Number(session.expires_at||0))session=stored;
- if(session&&session.refresh_token&&(!session.expires_at||Number(session.expires_at)<=Math.floor(Date.now()/1000)+60))await refreshSession();
-}
-async function currentUser(){
- if(!session||!session.access_token)return null;
- await ensureFreshSession();
- let r=await fetch(SB_URL+"/auth/v1/user",{headers:authHeaders()});
- if((r.status===401||r.status===403) && await refreshSession()) r=await fetch(SB_URL+"/auth/v1/user",{headers:authHeaders()});
- if(!r.ok){
-  if(r.status>=500||r.status===429)throw new Error("Could not reconnect. Your session is saved on this device; please reload to try again.");
-  return null;
- }
- return r.json();
-}
-function showLogin(msg){
- $("loginGate").hidden=false;
- $("appRoot").hidden=true;
- if(msg)$("loginStatus").textContent=msg;
-}
-function showApp(){
- $("loginGate").hidden=true;
- $("appRoot").hidden=false;
-}
-async function signInPassword(event){
- event.preventDefault();
- const email=$("loginEmail").value.trim().toLowerCase();
- const password=$("loginPassword").value;
- if(email!==OWNER_EMAIL){$("loginStatus").textContent="Sign-in is limited to the BioLinked admin email.";return;}
- if(!password){$("loginStatus").textContent="Enter your password.";return;}
- if($("loginBtn").disabled)return;
- $("loginBtn").disabled=true;
- $("loginStatus").textContent="Signing in…";
- try{
-  const r=await fetch(SB_URL+"/auth/v1/token?grant_type=password",{method:"POST",headers:{apikey:SB_ANON,"Content-Type":"application/json"},body:JSON.stringify({email,password})});
-  const j=await r.json().catch(()=>({}));
-  if(!r.ok||!j.access_token){
-   if(r.status===429)throw new Error("Too many sign-in attempts. Please wait a moment and try again.");
-   throw new Error("Sign-in failed. Check your email and password.");
-  }
-  const u=await fetch(SB_URL+"/auth/v1/user",{headers:{apikey:SB_ANON,Authorization:"Bearer "+j.access_token}});
-  const user=u.ok?await u.json():null;
-  if(!user||String(user.email||"").toLowerCase()!==OWNER_EMAIL)throw new Error("Sign-in is limited to the BioLinked admin email.");
-  persistSession(j);
-  $("loginPassword").value="";
-  $("loginStatus").textContent="";
-  showApp();
-  savedId=state.savedId||"";
-  syncCyclePick();
- }catch(e){
-  $("loginStatus").textContent=e.message||"Could not sign in. Please try again.";
- }finally{$("loginBtn").disabled=false;}
+function builderCall(payload){
+ return fetch(BUILDER_FN,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
 }
 function quoteBody(){
  return {
@@ -1182,41 +1075,37 @@ function applySaved(row){
  syncCyclePick();
  autosave();
 }
-async function rest(path,opts){
- await ensureFreshSession();
- let r=await fetch(SB_URL+"/rest/v1/"+path,Object.assign({headers:authHeaders({Prefer:"return=representation"})},opts||{}));
- if(r.status===401 && await refreshSession()){
-  r=await fetch(SB_URL+"/rest/v1/"+path,Object.assign({headers:authHeaders({Prefer:"return=representation"})},opts||{}));
- }
- return r;
-}
+let saving=false;
 async function saveCloud(){
  if(sharedMode)return null;
+ if(saving){notice("This quote is still being saved. Please wait.",true);return null;}
  if(!state.client.trim()){notice("Enter the client name before saving.",true);$("client").focus();return null;}
  if(!validateOutput())return null;
- const body=quoteBody();
- let r;
- if(savedId){
-  r=await rest("builder_quotes?id=eq."+encodeURIComponent(savedId)+"&deleted_at=is.null",{method:"PATCH",body:JSON.stringify(body)});
- }else{
-  r=await rest("builder_quotes",{method:"POST",body:JSON.stringify(body)});
- }
- const j=await r.json().catch(()=>null);
- if(!r.ok||!Array.isArray(j)||!j[0]){notice("Could not save this quote.",true);return null;}
- savedId=j[0].id;
- state.savedId=savedId;
- state.number=j[0].quote_number;
- quoteStatus=j[0].status||"saved";
- $("number").value=state.number;
- autosave();
- notice("Saved quote "+state.number+".");
- return j[0];
+ saving=true;
+ try{
+  const r=await builderCall({action:"save",id:savedId||undefined,quote:quoteBody()});
+  const j=await r.json().catch(()=>null);
+  if(!r.ok||!j||!j.quote){notice((j&&j.message)||"Could not save this quote.",true);return null;}
+  savedId=j.quote.id;
+  state.savedId=savedId;
+  state.number=j.quote.quote_number;
+  quoteStatus=j.quote.status||"saved";
+  $("number").value=state.number;
+  autosave();
+  notice("Saved quote "+state.number+".");
+  return j.quote;
+ }catch(e){
+  notice("Could not save this quote. Please try again.",true);return null;
+ }finally{saving=false;}
 }
 async function listCloud(){
- const r=await rest("builder_quotes?deleted_at=is.null&select=id,quote_number,client,title,quote_date,status,items,shipping_cents,discount_cents,discount_label,document_notes,contact,updated_at&order=updated_at.desc",{method:"GET"});
- const j=await r.json().catch(()=>[]);
- cloudQuotes=Array.isArray(j)?j:[];
- renderCloud();
+ try{
+  const r=await builderCall({action:"list"});
+  const j=await r.json();
+  if(!r.ok||!Array.isArray(j.quotes))throw new Error("list failed");
+  cloudQuotes=j.quotes;
+  renderCloud();
+ }catch(e){notice("Could not load saved quotes. Please try again.",true);}
 }
 function renderCloud(){
  const list=$("savedList");list.replaceChildren();
@@ -1227,11 +1116,18 @@ function renderCloud(){
   info.append(el("div","saved-meta",(row.quote_number||"")+" · "+(row.status==="paid"?"Paid":"Saved")));
   const actions=el("div","actions");
   const load=el("button","btn small","Load");load.type="button";
-  load.addEventListener("click",()=>{applySaved(row);$("savedPanel").hidden=true;notice("Loaded "+(row.quote_number||"quote")+".");});
+  load.addEventListener("click",async()=>{
+ try{
+  const r=await builderCall({action:"load",id:row.id});
+  const j=await r.json();
+  if(!r.ok||!j.quote)throw new Error("load failed");
+  applySaved(j.quote);$("savedPanel").hidden=true;notice("Loaded "+(j.quote.quote_number||"quote")+".");
+ }catch(e){notice("Could not load this quote. Please try again.",true);}
+});
   const del=el("button","btn small danger","Delete");del.type="button";
   del.addEventListener("click",async()=>{
    if(!window.confirm("Delete this saved quote?"))return;
-   const r=await rest("builder_quotes?id=eq."+encodeURIComponent(row.id),{method:"DELETE"});
+   const r=await builderCall({action:"delete",id:row.id});
    if(!r.ok){notice("Could not delete this quote.",true);return;}
    if(savedId===row.id){savedId="";state.savedId="";}
    await listCloud();notice("Saved quote deleted.");
@@ -1262,11 +1158,9 @@ async function emailQuote(){
  if(!to)return;
  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to.trim())){notice("Enter a valid client email.",true);return;}
  notice("Sending quote…");
- await ensureFreshSession();
- let r=await fetch(BUILDER_FN,{method:"POST",headers:authHeaders(),body:JSON.stringify({action:"email",id:row.id,to:to.trim()})});
- if(r.status===401 && await refreshSession())r=await fetch(BUILDER_FN,{method:"POST",headers:authHeaders(),body:JSON.stringify({action:"email",id:row.id,to:to.trim()})});
+ const r=await builderCall({action:"email",id:row.id,to:to.trim()});
  const j=await r.json().catch(()=>({}));
- if(!r.ok||!j.ok){notice(j.error==="unauthorized"?"Sign in again to email this quote.":"Could not send the quote email.",true);return;}
+ if(!r.ok||!j.ok){notice(j.message||"Could not send the quote email.",true);return;}
  notice("Quote emailed to "+to.trim()+".");
 }
 function syncCyclePick(){
@@ -1341,11 +1235,10 @@ replaceClick("clearBtn",()=>{
  state=fresh();savedId="";quoteStatus="saved";render();autosave();syncCyclePick();$("copyBox").hidden=true;notice("Cleared. Your saved quotes are still available under Load saved.");
 });
 $("emailBtn").addEventListener("click",()=>{emailQuote();});
-$("loginForm").addEventListener("submit",signInPassword);
 
 (async function bootV2(){
  if(sharedMode){
-  showApp();
+  $("appRoot").hidden=false;
   await loadSharedQuote();
   renderShared();
   syncCheckout();
@@ -1356,21 +1249,9 @@ $("loginForm").addEventListener("submit",signInPassword);
   }
   return;
  }
- session=sessionRead();
- let user;
- try{user=await currentUser();}
- catch(e){showLogin(e.message||"Could not reconnect. Please reload to try again.");return;}
- if(!user||String(user.email||"").toLowerCase()!==OWNER_EMAIL){
-  session=null;sessionWrite(null);showLogin("");
-  return;
- }
- showApp();
+ $("appRoot").hidden=false;
  savedId=state.savedId||"";
  syncCyclePick();
- document.addEventListener("visibilitychange",()=>{
-  if(document.visibilityState==="visible"&&session)ensureFreshSession().catch(()=>{});
- });
- window.addEventListener("online",()=>{if(session)ensureFreshSession().catch(()=>{});});
 })();
 
 </script>
