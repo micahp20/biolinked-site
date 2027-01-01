@@ -218,7 +218,9 @@ body{margin:0;background:#eeeeec;color:#1a1c1f;font-family:Montserrat,system-ui,
       html = html.split("__HUB_NAME__").join(escHtml(name));
       html = html.split("__HUB_FIRST__").join(escHtml(first));
       html = html.split("__HUB_KEY__").join(key);
-      var payload = "<script>window.__HUB_PAGE__=" + js(window.__HUB_PAGE__) + ";<\/script>";
+      var schedOn = {};
+      compounds.forEach(function (c) { schedOn[c.n] = 1; });
+      var payload = "<script>window.__HUB_PAGE__=" + js(window.__HUB_PAGE__) + ";(function(){try{var k='biolinked-sched-hub-" + key + "';if(!localStorage.getItem(k)){localStorage.setItem(k, JSON.stringify({v:1,on:" + js(schedOn) + ",blk:{}}));}}catch(e){}})();<\/script>";
       html = html.replace("</head>", payload + "</head>");
       document.open();
       document.write(html);
