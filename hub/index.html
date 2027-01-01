@@ -966,13 +966,13 @@ function renderClientDetailView() {
             },
           });
           if (syncCb.checked && addedSchedule.length) {
-            const merged = [...(c.schedule || [])];
+            const cur = currentClient || c; const merged = [...(cur.schedule || [])];
             for (const entry of addedSchedule) {
               if (!merged.some(s => s.compound.toLowerCase() === entry.compound.toLowerCase() && s.vial.toLowerCase() === entry.vial.toLowerCase())) {
                 merged.push(entry);
               }
             }
-            await hubCall({ action: "update_client", id: c.id, client: { name: c.name, email: c.email, phone: c.phone, notes: c.notes, schedule: merged } });
+            await hubCall({ action: "update_client", id: cur.id, client: { name: cur.name, email: cur.email, phone: cur.phone, notes: cur.notes, schedule: merged } });
           }
           await loadClients();
           await openClient(c.id);
