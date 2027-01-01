@@ -139,7 +139,9 @@ Deno.serve(async (req: Request) => {
     const key = await resendKey();
     if (!key) return json({ error: "email_not_configured" }, 503, origin);
     const link = "https://biolinkedsolutions.com/quote-builder/?id=" + encodeURIComponent(row.id);
-    const subject = "Your quote from BioLinked Solutions" + (row.title ? " — " + row.title : "");
+    const testClient = String(row.client || "").trim().toLowerCase();
+    const testPrefix = testClient === "test" || testClient.startsWith("test ") || testClient.startsWith("[test]") ? "[TEST] " : "";
+    const subject = testPrefix + "Your quote from BioLinked Solutions" + (row.title ? " — " + row.title : "");
     const r = await fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: { Authorization: "Bearer " + key, "Content-Type": "application/json" },
