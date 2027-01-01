@@ -18,7 +18,6 @@
   function intentBody(el){
     var d=checkoutDetails();
     var body={ client: el.dataset.client, quote: el.dataset.quote, name:d.name, contact:d.contact, fulfillment:d.fulfillment };
-    if(el.dataset.client==='quote-builder') body.builder=d.builder;
     return body;
   }
   function confirmPaid(intentId, el, extra){
