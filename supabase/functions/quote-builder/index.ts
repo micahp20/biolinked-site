@@ -150,8 +150,8 @@ function quoteEmailHtml(row: any, link: string) {
     "<div style=\"font-family:Georgia,serif;font-size:26px;\">BioLinked Solutions</div>" +
     "<div style=\"color:#dedede;font-size:13px;margin-top:6px;\">admin@biolinkedsolutions.com</div></div>" +
     "<p>Hi" + (row.client ? " " + esc(row.client) : "") + ",</p>" +
-    "<p>Here is your quote from BioLinked Solutions" + (row.title ? " for " + esc(row.title) : "") + ".</p>" +
-    "<p>Quote " + esc(row.quote_number) + (row.quote_date ? " · " + esc(row.quote_date) : "") + "</p>" +
+    "<p>Here is your quote from BioLinked Solutions.</p>" +
+    "<p>Quote " + esc(row.quote_number) + (row.client ? " · " + esc(row.client) : "") + (row.quote_date ? " · " + esc(row.quote_date) : "") + "</p>" +
     "<table width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"border-collapse:collapse;\">" +
     "<tr><th align=\"left\">Item</th><th>Qty</th><th align=\"right\">Amount</th></tr>" + rows +
     "<tr><td colspan=\"2\" style=\"padding-top:10px;\">Subtotal</td><td align=\"right\" style=\"padding-top:10px;\">" + money(t.subtotal) + "</td></tr>" +
@@ -189,7 +189,7 @@ Deno.serve(async (req: Request) => {
     if (action === "list") {
       const all: any[] = [];
       for (let offset = 0; ; offset += 500) {
-        const r = await fetch(SB + "/rest/v1/builder_quotes?deleted_at=is.null&select=id,quote_number,client,title,status,updated_at&order=updated_at.desc,id.asc&limit=500&offset=" + offset, { headers: dbHeaders() });
+        const r = await fetch(SB + "/rest/v1/builder_quotes?deleted_at=is.null&select=id,quote_number,client,title,quote_date,status,updated_at&order=updated_at.desc,id.asc&limit=500&offset=" + offset, { headers: dbHeaders() });
         if (!r.ok) return json({ error: "list_failed" }, 500, origin);
         const rows = await r.json();
         all.push(...rows);
@@ -268,7 +268,7 @@ Deno.serve(async (req: Request) => {
     const link = "https://biolinkedsolutions.com/quote-builder/?id=" + encodeURIComponent(row.id);
     const testClient = String(row.client || "").trim().toLowerCase();
     const testPrefix = testClient === "test" || testClient.startsWith("test ") || testClient.startsWith("[test]") ? "[TEST] " : "";
-    const subject = testPrefix + "Your quote from BioLinked Solutions" + (row.title ? " — " + row.title : "");
+    const subject = testPrefix + "Your BioLinked Solutions quote – " + row.quote_number;
     const r = await fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: { Authorization: "Bearer " + key, "Content-Type": "application/json" },

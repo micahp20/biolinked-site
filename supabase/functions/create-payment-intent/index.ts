@@ -84,7 +84,7 @@ function storedBuilderPricing(row: any): BuilderPricing {
   const base = subtotal + shipping - discount;
   if (base < 50 || base > 2500000) throw new Error("The payment total must be between $0.50 and $25,000.00.");
   if (discount) items.push({ name: safe(row.discount_label, 200) || "Discount / credit", qty: 1, price: -discount / 100 });
-  const label = [safe(row.title, 200) || "Custom quote", safe(row.quote_number, 80)].filter(Boolean).join(" · ");
+  const label = ("Quote " + safe(row.quote_number, 80)).trim();
   return {
     quote: { client: "quote-builder", label, base, charge: base + Math.floor(base * CART.card_fee_pct / 100 + 0.5 + 1e-8) },
     priced: { items, subtotal: (subtotal - discount) / 100, shipping: shipping / 100, total: base / 100 },
