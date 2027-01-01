@@ -122,6 +122,7 @@ const CYCLES = [{"id":"1","name":"Fat Loss","title":"Cycle 1 · Fat Loss","items
 const CATALOG = [{"name":"5-Amino-1MQ · 50 mg","price":50.0},{"name":"Adamax · 10 mg","price":45.0},{"name":"Adamax · 5 mg","price":25.0},{"name":"AHK-Cu · 50 mg","price":25.0},{"name":"AOD-9604 · 5 mg","price":25.0},{"name":"Armodafinil · 250 mg tablets","price":2.0},{"name":"BAC Water · 10 mL","price":4.99},{"name":"BAC Water · 30 mL","price":9.99},{"name":"BPC-157 + TB-500 · 10 mg","price":30.0},{"name":"BPC-157 · 10 mg","price":25.0},{"name":"Cagrilintide · 10 mg","price":40.0},{"name":"Cartalax · 20 mg","price":25.0},{"name":"CJC-1295 / Ipamorelin · 10 mg (5/5)","price":45.0},{"name":"DSIP · 10 mg","price":25.0},{"name":"Epithalon · 50 mg","price":50.0},{"name":"FOXO4-DRI · 10 mg","price":50.0},{"name":"GHK-Cu · 50 mg","price":25.0},{"name":"Glutathione · 1500 mg","price":25.0},{"name":"HCG · 5000 iu","price":25.0},{"name":"HGH · 40 iu","price":45.0},{"name":"IGF-1 LR3 · 1 mg","price":50.0},{"name":"Kisspeptin-10 · 10 mg","price":25.0},{"name":"KLOW · 80 mg","price":60.0},{"name":"KPV · 10 mg","price":25.0},{"name":"Melanotan I · 10 mg","price":25.0},{"name":"MOTS-c · 40 mg","price":50.0},{"name":"N-Acetyl Adamax Amidate · 5 mg","price":35.0},{"name":"N-Acetyl Selank Amidate · 30 mg","price":40.0},{"name":"N-Acetyl Semax Amidate · 30 mg","price":40.0},{"name":"N-Acetyl Semax Amidate · 50 mg","price":60.0},{"name":"NAD+ · 1000 mg","price":50.0},{"name":"Oxytocin · 10 mg","price":25.0},{"name":"P21 · 5 mg","price":55.0},{"name":"PE-22-28 · 10 mg","price":25.0},{"name":"Pinealon · 10 mg","price":25.0},{"name":"Pinealon · 20 mg","price":25.0},{"name":"PT-141 · 10 mg","price":25.0},{"name":"Retatrutide · 30 mg","price":50.0},{"name":"Retatrutide · 60 mg","price":100.0},{"name":"Selank · 10 mg","price":25.0},{"name":"Semax · 10 mg","price":25.0},{"name":"Semax · 30 mg","price":45.0},{"name":"SLU-PP-332 · 5 mg","price":35.0},{"name":"SS-31 · 50 mg","price":50.0},{"name":"Tadalafil 5 mg tablets","price":1.0},{"name":"Tesamorelin · 20 mg","price":60.0},{"name":"Tesofensine · 3 mcg tablets","price":120.0},{"name":"Testagen · 20 mg","price":40.0},{"name":"Thymosin Alpha-1 · 5 mg","price":35.0},{"name":"Tirzepatide · 30 mg","price":50.0},{"name":"TRT Cypionate 250 mg/mL · 10 mL","price":75.0},{"name":"Vesugen · 20 mg","price":30.0},{"name":"Vilon · 10 mg","price":40.0},{"name":"VIP · 10 mg","price":30.0}];
 const HUB_FN = "https://bfjydzealeethhcpdfxl.supabase.co/functions/v1/hub";
 const QUOTE_TZ = "America/Denver";
+const FORBIDDEN_LEGACY = new Set(["vbernal-quintana", "rterry", "cpauldino"]);
 const HANDOFF_KEY = "biolinked-hub-handoff";
 const $ = id => document.getElementById(id);
 
@@ -574,6 +575,11 @@ function renderListView() {
   list.id = "clientsList";
   host.append(list);
 
+  const importedBySlug = new Map();
+  for (const c of hubClients) {
+    if (c.legacy_slug) importedBySlug.set(String(c.legacy_slug).toLowerCase(), c);
+  }
+
   function paintRows() {
     list.replaceChildren();
     const q = searchQuery.trim().toLowerCase();
@@ -581,13 +587,14 @@ function renderListView() {
 
     if (activeFilter === "all" || activeFilter === "hub") {
       for (const c of hubClients) {
-        const hay = [c.name, c.slug, c.email, c.phone].join(" ").toLowerCase();
+        const hay = [c.name, c.slug, c.legacy_slug || "", c.email, c.phone].join(" ").toLowerCase();
         if (q && !hay.includes(q)) continue;
         rows.push({ kind: "hub", data: c });
       }
     }
     if (activeFilter === "all" || activeFilter === "legacy") {
       for (const l of legacyClients) {
+        if (activeFilter === "all" && importedBySlug.has(String(l.slug).toLowerCase())) continue;
         const hay = (l.name + " " + l.slug).toLowerCase();
         if (q && !hay.includes(q)) continue;
         rows.push({ kind: "legacy", data: l });
@@ -609,6 +616,7 @@ function renderListView() {
         const stCls = c.paid_status === "Paid" ? "paid" : c.paid_status === "Unpaid" ? "unpaid" : c.paid_status === "Partial" ? "partial" : "none";
         const nameRow = el("div", "client-name");
         nameRow.append(el("span", "", c.name), el("span", "badge " + stCls, c.paid_status));
+        if (c.legacy_slug) nameRow.append(el("span", "badge legacy", "/" + c.legacy_slug + "/"));
         const metaParts = [
           c.last_order_date ? "Last order: " + dateText(c.last_order_date) : "No orders",
           "Open balance: " + money(c.open_balance_cents || 0),
@@ -622,11 +630,42 @@ function renderListView() {
         pageLink.href = clientPageUrl(c.token);
         pageLink.target = "_blank"; pageLink.rel = "noopener";
         actions.append(openBtn, pageLink);
+        if (c.legacy_slug) {
+          const legLink = el("a", "btn small", "Legacy ↗");
+          legLink.href = "/" + encodeURIComponent(c.legacy_slug) + "/";
+          legLink.target = "_blank"; legLink.rel = "noopener";
+          actions.append(legLink);
+        }
       } else {
         const l = entry.data;
+        const slugLower = String(l.slug || "").toLowerCase();
+        const imported = importedBySlug.get(slugLower);
         const nameRow = el("div", "client-name");
-        nameRow.append(el("span", "", l.name), el("span", "badge legacy", "Legacy"));
+        nameRow.append(el("span", "", l.name), el("span", "badge legacy", imported ? "Imported" : "Legacy"));
         main.append(nameRow, el("div", "client-meta", "/" + l.slug + "/"));
+        if (imported) {
+          const openHub = el("button", "btn small dark", "Open in hub"); openHub.type = "button";
+          openHub.addEventListener("click", () => openClient(imported.id));
+          actions.append(openHub);
+        } else if (!FORBIDDEN_LEGACY.has(slugLower)) {
+          const impBtn = el("button", "btn small gold", "Import to hub"); impBtn.type = "button";
+          impBtn.addEventListener("click", async () => {
+            impBtn.disabled = true;
+            impBtn.textContent = "Importing…";
+            notice("Importing /" + l.slug + "/ into hub…");
+            try {
+              const res = await hubCall({ action: "import_legacy", slug: l.slug });
+              await loadClients();
+              await openClient(res.client.id);
+              notice("Imported " + res.client.name + " from /" + l.slug + "/.");
+            } catch (err) {
+              impBtn.disabled = false;
+              impBtn.textContent = "Import to hub";
+              notice(err.message || "Could not import legacy client.", true);
+            }
+          });
+          actions.append(impBtn);
+        }
         const link = el("a", "btn small", "Open page ↗");
         link.href = "/" + encodeURIComponent(l.slug) + "/";
         link.target = "_blank"; link.rel = "noopener";
@@ -682,7 +721,52 @@ function renderNewClientView(handoff = null) {
 
   // Card 1: Client info
   const c1 = el("section", "card");
-  c1.append(el("div", "eyebrow", "New client"), el("h2", "", "Client details"));
+  const c1Head = el("div", "controls");
+  c1Head.style.marginBottom = "10px";
+  const c1Left = el("div");
+  c1Left.append(el("div", "eyebrow", "New client"), el("h2", "", "Client details"));
+  const intakeBtn = el("button", "btn small", "Prefill from intake"); intakeBtn.type = "button";
+  intakeBtn.style.marginLeft = "auto";
+  const intakeHost = el("div");
+  intakeBtn.addEventListener("click", async () => {
+    if (intakeHost.childElementCount) { intakeHost.replaceChildren(); return; }
+    intakeBtn.disabled = true;
+    try {
+      const res = await hubCall({ action: "list_intakes" });
+      const list = res.intakes || [];
+      if (!list.length) {
+        intakeHost.append(el("div", "empty", "No recent intake submissions found."));
+      } else {
+        const sel = el("select");
+        sel.style.marginBottom = "10px";
+        const def = el("option", "", "Choose an intake submission to prefill…"); def.value = "";
+        sel.append(def);
+        list.forEach((it, idx) => {
+          const opt = el("option", "", it.name + (it.email ? " · " + it.email : "") + (it.created_at ? " (" + dateText(it.created_at) + ")" : ""));
+          opt.value = String(idx);
+          sel.append(opt);
+        });
+        sel.addEventListener("change", () => {
+          if (sel.value === "") return;
+          const it = list[Number(sel.value)];
+          if (!it) return;
+          clientState.name = it.name || ""; $("new_name").value = clientState.name;
+          clientState.email = it.email || ""; $("new_email").value = clientState.email;
+          clientState.phone = it.phone || ""; $("new_phone").value = clientState.phone;
+          clientState.notes = it.notes || ""; $("new_notes").value = clientState.notes;
+          notice("Prefilled from intake: " + it.name + ".");
+          intakeHost.replaceChildren();
+        });
+        intakeHost.append(sel);
+      }
+    } catch (err) {
+      notice(err.message || "Could not load intakes.", true);
+    } finally {
+      intakeBtn.disabled = false;
+    }
+  });
+  c1Head.append(c1Left, intakeBtn);
+  c1.append(c1Head, intakeHost);
   const g = el("div", "grid3");
   const addField = (k, lbl, ph, type = "text", cls = "") => {
     const d = el("div", cls);
@@ -832,6 +916,12 @@ function renderClientDetailView() {
     } catch (err) { notice(err.message || "Could not send email.", true); }
   });
   linkBar.append(urlInp, copyBtn, openPage, emailBtn);
+  if (c.legacy_slug) {
+    const legBtn = el("a", "btn", "Legacy /" + c.legacy_slug + "/ ↗");
+    legBtn.href = "/" + encodeURIComponent(c.legacy_slug) + "/";
+    legBtn.target = "_blank"; legBtn.rel = "noopener";
+    linkBar.append(legBtn);
+  }
   host.append(linkBar);
 
   // Edit client details + schedule
@@ -995,9 +1085,14 @@ function renderClientDetailView() {
       const item = el("div", "order-item");
       const top = el("div", "order-top");
       const left = el("div");
+      const metaExtra = [
+        o.status === "paid" && o.paid_method ? "Paid via " + o.paid_method + (o.paid_at ? " (" + dateText(o.paid_at) + ")" : "") : "",
+        o.status === "paid" && o.pl_synced ? (o.is_legacy_import ? "Legacy paid (P/L skipped)" : "P/L & inventory synced") : "",
+        o.emailed_to ? "Emailed to " + o.emailed_to + (o.emailed_at ? " (" + dateText(o.emailed_at) + ")" : "") : "",
+      ].filter(Boolean);
       left.append(
         el("strong", "", (o.title || ("Order " + o.order_number)) + (o.quote_number ? " · " + o.quote_number : "")),
-        el("div", "client-meta", dateText(o.order_date) + " · Total: " + money(o.total_cents) + " (Card: " + money(o.card_cents) + ")" + (o.status === "paid" && o.paid_method ? " · Paid via " + o.paid_method + (o.paid_at ? " (" + dateText(o.paid_at) + ")" : "") : ""))
+        el("div", "client-meta", dateText(o.order_date) + " · Total: " + money(o.total_cents) + " (Card: " + money(o.card_cents) + ")" + (metaExtra.length ? " · " + metaExtra.join(" · ") : ""))
       );
       const badge = el("span", "badge " + (o.status === "paid" ? "paid" : "unpaid"), o.status === "paid" ? "Paid" : "Unpaid");
       top.append(left, badge);
@@ -1009,9 +1104,83 @@ function renderClientDetailView() {
         item.append(el("div", "client-meta", g.name + " (" + g.rows.length + " item" + (g.rows.length === 1 ? "" : "s") + ") — " + money(sc)));
       }
 
+      const editHost = el("div");
       const acts = el("div", "row-actions");
       acts.style.marginTop = "10px";
       if (o.status !== "paid") {
+        const editBtn = el("button", "btn small", "Edit order"); editBtn.type = "button";
+        editBtn.addEventListener("click", () => {
+          if (editHost.childElementCount) { editHost.replaceChildren(); return; }
+          const editOrd = {
+            title: o.title || ("Order " + o.order_number),
+            order_date: o.order_date || today(),
+            items: (o.items || []).map(r => ({
+              item: String(r.item || ""), qty: String(r.qty ?? 1), price: Number(r.price || 0).toFixed(2), notes: cleanNotes(r.notes || ""),
+              section_id: r.section_id || "addons", section_name: r.section_name || "Items", section_type: r.section_type === "addons" ? "addons" : "cycle",
+            })),
+            shipping: (Number(o.shipping_cents || 0) / 100).toFixed(2),
+            discount: o.discount_cents ? (Number(o.discount_cents) / 100).toFixed(2) : "",
+            discount_label: o.discount_label || "",
+            document_notes: o.document_notes || "",
+          };
+          const box = el("div", "card");
+          box.style.background = "#faf8f3";
+          box.style.marginTop = "10px";
+          box.append(el("h3", "", "Edit " + editOrd.title));
+          const og = el("div", "grid2");
+          const td = el("div"); const ti = el("input"); ti.value = editOrd.title; ti.addEventListener("input", () => { editOrd.title = ti.value; }); td.append(el("label", "", "Order title"), ti);
+          const dd = el("div"); const di = el("input"); di.type = "date"; di.value = editOrd.order_date; di.addEventListener("input", () => { editOrd.order_date = di.value; }); dd.append(el("label", "", "Order date"), di);
+          og.append(td, dd);
+          box.append(og);
+          const edHost = el("div"); edHost.style.marginTop = "10px";
+          renderOrderEditor(edHost, editOrd);
+          box.append(edHost);
+          const dnd = el("div"); dnd.style.marginTop = "10px";
+          const dni = el("textarea"); dni.value = editOrd.document_notes; dni.placeholder = "Order notes (optional)";
+          dni.addEventListener("input", () => { editOrd.document_notes = cleanNotes(dni.value); });
+          dnd.append(el("label", "", "Order notes"), dni);
+          box.append(dnd);
+          const ebtns = el("div", "row-actions"); ebtns.style.marginTop = "12px";
+          const saveEd = el("button", "btn dark", "Save order changes"); saveEd.type = "button";
+          const cancelEd = el("button", "btn", "Cancel"); cancelEd.type = "button";
+          cancelEd.addEventListener("click", () => editHost.replaceChildren());
+          saveEd.addEventListener("click", async () => {
+            const activeItems = editOrd.items.filter(r => String(r.item || "").trim());
+            if (!activeItems.length) { notice("Add at least one item.", true); return; }
+            saveEd.disabled = true;
+            notice("Saving order changes…");
+            try {
+              await hubCall({
+                action: "save_order",
+                client_id: c.id,
+                order_id: o.id,
+                order: {
+                  title: editOrd.title,
+                  order_date: editOrd.order_date,
+                  items: activeItems.map(r => ({
+                    item: r.item.trim(), qty: Number(r.qty) || 1, price: cents(r.price) / 100, notes: cleanNotes(r.notes || ""),
+                    section_id: r.section_id || "addons", section_name: r.section_name || "Add-ons", section_type: r.section_type === "addons" ? "addons" : "cycle",
+                  })),
+                  shipping_cents: cents(editOrd.shipping),
+                  discount_cents: cents(editOrd.discount),
+                  discount_label: editOrd.discount_label.trim(),
+                  document_notes: cleanNotes(editOrd.document_notes),
+                },
+              });
+              await loadClients();
+              await openClient(c.id);
+              notice(editOrd.title + " updated.");
+            } catch (err) {
+              saveEd.disabled = false;
+              notice(err.message || "Could not update order.", true);
+            }
+          });
+          ebtns.append(saveEd, cancelEd);
+          box.append(ebtns);
+          editHost.append(box);
+        });
+        acts.append(editBtn);
+
         for (const method of ["Venmo", "Zelle"]) {
           const b = el("button", "btn small dark", "Mark paid (" + method + ")");
           b.type = "button";
@@ -1021,7 +1190,7 @@ function renderClientDetailView() {
               await hubCall({ action: "mark_paid", order_id: o.id, paid: true, method });
               await loadClients();
               await openClient(c.id);
-              notice((o.title || "Order") + " marked paid (" + method + ").");
+              notice((o.title || "Order") + " marked paid (" + method + ") & synced to P/L.");
             } catch (err) { b.disabled = false; notice(err.message || "Could not mark paid.", true); }
           });
           acts.append(b);
@@ -1039,6 +1208,23 @@ function renderClientDetailView() {
         acts.append(un);
       }
 
+      const emailOrdBtn = el("button", "btn small gold", "Email client"); emailOrdBtn.type = "button";
+      emailOrdBtn.addEventListener("click", async () => {
+        const to = window.prompt("Email " + (o.title || "order") + " to:", c.email || o.emailed_to || "");
+        if (!to) return;
+        emailOrdBtn.disabled = true;
+        notice("Sending order email…");
+        try {
+          await hubCall({ action: "email_order", order_id: o.id, to: to.trim() });
+          await openClient(c.id);
+          notice((o.title || "Order") + " emailed to " + to.trim() + ".");
+        } catch (err) {
+          emailOrdBtn.disabled = false;
+          notice(err.message || "Could not send order email.", true);
+        }
+      });
+      acts.append(emailOrdBtn);
+
       const delOrd = el("button", "btn small danger", "Delete order"); delOrd.type = "button";
       delOrd.addEventListener("click", async () => {
         if (!window.confirm("Delete " + (o.title || "this order") + "?")) return;
@@ -1050,7 +1236,7 @@ function renderClientDetailView() {
         } catch (err) { notice(err.message || "Could not delete order.", true); }
       });
       acts.append(delOrd);
-      item.append(acts);
+      item.append(acts, editHost);
       ordersCard.append(item);
     }
   }

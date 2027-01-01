@@ -331,9 +331,10 @@ Deno.serve(async (req: Request) => {
       }).catch(() => null);
     }
     if (rows[0].emails?.client === "hub" && /^[0-9a-f-]{36}$/i.test(builderId)) {
-      await fetch(SB + "/rest/v1/hub_orders?id=eq." + encodeURIComponent(builderId) + "&status=eq.unpaid", {
-        method: "PATCH", headers: dbHeaders(),
-        body: JSON.stringify({ status: "paid", paid_at: new Date().toISOString(), paid_method: "Card / Apple Pay" }),
+      await fetch(SB + "/functions/v1/hub", {
+        method: "POST",
+        headers: { Authorization: "Bearer " + SR, "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "mark_paid", order_id: builderId, paid: true, method: "Card / Apple Pay" }),
       }).catch(() => null);
     }
     return json({ paid: true, client_email: sent.client, owner_email: sent.owner }, 200, origin);
