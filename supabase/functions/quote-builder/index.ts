@@ -1,7 +1,6 @@
-// quote-builder — public read of one saved quote, and owner-only quote email.
-// Public callers may fetch a single quote by its unguessable id.
-// Email is sent only when the caller's Supabase session belongs to
-// admin@biolinkedsolutions.com.
+// quote-builder — cloud storage, sharing, and email for the quote builder.
+// At the owner's request, the builder works without sign-in.
+// Direct anonymous access to builder_quotes remains denied by RLS.
 
 const ALLOWED_ORIGINS = [
   "https://biolinkedsolutions.com",
@@ -11,7 +10,6 @@ const OWNER = "admin@biolinkedsolutions.com";
 const FROM = "BioLinked Solutions <admin@biolinkedsolutions.com>";
 const SB = Deno.env.get("SUPABASE_URL") || "";
 const SR = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
-const ANON = Deno.env.get("SUPABASE_ANON_KEY") || "";
 
 function cors(origin: string | null) {
   const allow = origin && ALLOWED_ORIGINS.includes(origin) ? origin : ALLOWED_ORIGINS[0];
@@ -59,13 +57,83 @@ async function loadQuote(id: string) {
   return Array.isArray(rows) && rows.length === 1 ? rows[0] : null;
 }
 
-async function ownerEmail(req: Request) {
-  const auth = req.headers.get("authorization") || "";
-  if (!auth.toLowerCase().startsWith("bearer ")) return "";
-  const r = await fetch(SB + "/auth/v1/user", { headers: { apikey: ANON || SR, Authorization: auth } });
-  if (!r.ok) return "";
-  const user = await r.json();
-  return String(user?.email || "").toLowerCase();
+const COLUMNS = "id,quote_number,client,contact,title,quote_date,items,shipping_cents,discount_cents,discount_label,document_notes,status,paid_at,created_at,updated_at";
+const MAX_BODY = 64 * 1024;
+
+async function readBody(req: Request): Promise<any> {
+  if (Number(req.headers.get("content-length") || 0) > MAX_BODY) throw new Error("too_large");
+  if (!req.body) throw new Error("bad_json");
+  const reader = req.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    size += value.byteLength;
+    if (size > MAX_BODY) {
+      await reader.cancel();
+      throw new Error("too_large");
+    }
+    chunks.push(value);
+  }
+  const all = new Uint8Array(size);
+  let offset = 0;
+  for (const c of chunks) { all.set(c, offset); offset += c.byteLength; }
+  let body: any;
+  try { body = JSON.parse(new TextDecoder().decode(all)); } catch { throw new Error("bad_json"); }
+  if (!body || typeof body !== "object" || Array.isArray(body)) throw new Error("bad_json");
+  return body;
+}
+
+function validateQuote(raw: any) {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) throw new Error("Invalid quote.");
+  const text = (v: unknown, max: number, label: string, required = false) => {
+    if (v == null) v = "";
+    if (typeof v !== "string") throw new Error(label + " is invalid.");
+    const out = v.trim();
+    if (out.length > max || (required && !out)) throw new Error(label + " is missing or too long.");
+    return out;
+  };
+  const cents = (v: unknown, max: number, label: string) => {
+    if (typeof v !== "number" || !Number.isSafeInteger(v) || v < 0 || v > max) throw new Error(label + " is invalid.");
+    return v;
+  };
+  if (!Array.isArray(raw.items) || raw.items.length < 1 || raw.items.length > 50) throw new Error("A quote must contain between 1 and 50 items.");
+  const items = raw.items.map((it: any) => {
+    if (!it || typeof it !== "object" || Array.isArray(it)) throw new Error("Invalid quote item.");
+    const qty = it.qty;
+    const price = it.price;
+    if (typeof qty !== "number" || !Number.isFinite(qty) || qty <= 0 || qty > 10000 || Math.abs(qty * 1000 - Math.round(qty * 1000)) > 1e-7) throw new Error("Each quantity must be greater than zero and no more than 10,000.");
+    if (typeof price !== "number" || !Number.isFinite(price) || price < 0 || price > 10000) throw new Error("Each unit price must be between $0 and $10,000.");
+    return { item: text(it.item, 250, "Item name", true), qty, price: Math.round(price * 100) / 100, notes: text(it.notes, 2000, "Item notes") };
+  });
+  const date = text(raw.quote_date, 10, "Date");
+  if (date) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) throw new Error("Date is invalid.");
+    const d = new Date(date + "T00:00:00Z");
+    if (!Number.isFinite(d.getTime()) || d.toISOString().slice(0, 10) !== date) throw new Error("Date is invalid.");
+  }
+  const out = {
+    client: text(raw.client, 200, "Client name", true),
+    contact: text(raw.contact, 250, "Contact"),
+    title: text(raw.title, 200, "Title"),
+    quote_date: date || null,
+    items,
+    shipping_cents: cents(raw.shipping_cents, 50000, "Shipping"),
+    discount_cents: cents(raw.discount_cents, 100000000, "Discount"),
+    discount_label: text(raw.discount_label, 200, "Discount label"),
+    document_notes: text(raw.document_notes, 3000, "Notes"),
+  };
+  if (totals(out).total < 0) throw new Error("Discount cannot exceed the subtotal plus shipping.");
+  return out;
+}
+
+async function takeLimit(kind: "email" | "write" | "read") {
+  const r = await fetch(SB + "/rest/v1/rpc/builder_quote_take_limit", {
+    method: "POST", headers: dbHeaders(), body: JSON.stringify({ p_kind: kind }),
+  });
+  if (!r.ok) throw new Error("rate_limit_unavailable");
+  return (await r.json()) === true;
 }
 
 async function resendKey() {
@@ -101,9 +169,69 @@ Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors(origin) });
   if (req.method !== "POST") return json({ error: "method_not_allowed" }, 405, origin);
   let body: any = {};
-  try { body = await req.json(); } catch { return json({ error: "bad_json" }, 400, origin); }
+  try { body = await readBody(req); }
+  catch (err) {
+    if (err instanceof Error && err.message === "too_large") return json({ error: "too_large", message: "This quote is too large." }, 413, origin);
+    return json({ error: "bad_json" }, 400, origin);
+  }
   const id = String(body.id || "").trim();
+  const action = String(body.action || "");
+
+  try {
+    if (["save", "list", "load", "delete", "email"].includes(action)) {
+      if (!origin || !ALLOWED_ORIGINS.includes(origin)) return json({ error: "invalid_origin" }, 403, origin);
+      if (action !== "email") {
+        const kind = action === "save" || action === "delete" ? "write" : "read";
+        if (!(await takeLimit(kind))) return json({ error: "rate_limited", message: "Too many requests. Please wait a little and try again." }, 429, origin);
+      }
+    }
+
+    if (action === "list") {
+      const all: any[] = [];
+      for (let offset = 0; ; offset += 500) {
+        const r = await fetch(SB + "/rest/v1/builder_quotes?deleted_at=is.null&select=id,quote_number,client,title,status,updated_at&order=updated_at.desc,id.asc&limit=500&offset=" + offset, { headers: dbHeaders() });
+        if (!r.ok) return json({ error: "list_failed" }, 500, origin);
+        const rows = await r.json();
+        all.push(...rows);
+        if (rows.length < 500) break;
+      }
+      return json({ quotes: all }, 200, origin);
+    }
+
+    if (action === "save") {
+      if (id && !UUID.test(id)) return json({ error: "invalid_quote" }, 400, origin);
+      let data;
+      try { data = validateQuote(body.quote); }
+      catch (err) { return json({ error: "invalid_quote", message: err instanceof Error ? err.message : "Invalid quote." }, 400, origin); }
+      const url = SB + "/rest/v1/builder_quotes" + (id ? "?id=eq." + encodeURIComponent(id) + "&deleted_at=is.null" : "") ;
+      const r = await fetch(url, {
+        method: id ? "PATCH" : "POST",
+        headers: { ...dbHeaders(), Prefer: "return=representation" },
+        body: JSON.stringify(data),
+      });
+      if (!r.ok) return json({ error: "save_failed", message: "Could not save this quote." }, 500, origin);
+      const rows = await r.json();
+      if (!rows.length) return json({ error: "not_found", message: "This saved quote no longer exists. Clear the editor to start a new quote." }, 404, origin);
+      return json({ quote: rows[0] }, 200, origin);
+    }
+
   if (!UUID.test(id)) return json({ error: "invalid_quote" }, 400, origin);
+
+  if (action === "load") {
+    const r = await fetch(SB + "/rest/v1/builder_quotes?id=eq." + encodeURIComponent(id) + "&deleted_at=is.null&select=" + COLUMNS + "&limit=1", { headers: dbHeaders() });
+    if (!r.ok) return json({ error: "load_failed" }, 500, origin);
+    const rows = await r.json();
+    if (!rows.length) return json({ error: "not_found" }, 404, origin);
+    return json({ quote: rows[0] }, 200, origin);
+  }
+
+  if (action === "delete") {
+    const r = await fetch(SB + "/rest/v1/builder_quotes?id=eq." + encodeURIComponent(id), {
+      method: "DELETE", headers: { ...dbHeaders(), Prefer: "return=representation" },
+    });
+    if (!r.ok) return json({ error: "delete_failed" }, 500, origin);
+    return json({ ok: true }, 200, origin);
+  }
 
   if (body.action === "get") {
     const row = await loadQuote(id);
@@ -130,14 +258,13 @@ Deno.serve(async (req: Request) => {
 
   if (body.action === "email") {
     if (!origin || !ALLOWED_ORIGINS.includes(origin)) return json({ error: "invalid_origin" }, 403, origin);
-    const email = await ownerEmail(req);
-    if (email !== OWNER) return json({ error: "unauthorized" }, 401, origin);
     const to = String(body.to || "").trim();
-    if (!EMAIL_RE.test(to)) return json({ error: "invalid_email" }, 400, origin);
+    if (to.length > 254 || !EMAIL_RE.test(to)) return json({ error: "invalid_email" }, 400, origin);
     const row = await loadQuote(id);
     if (!row) return json({ error: "not_found" }, 404, origin);
     const key = await resendKey();
     if (!key) return json({ error: "email_not_configured" }, 503, origin);
+    if (!(await takeLimit("email"))) return json({ error: "rate_limited", message: "Email limit reached (20 per hour). Please try again later." }, 429, origin);
     const link = "https://biolinkedsolutions.com/quote-builder/?id=" + encodeURIComponent(row.id);
     const testClient = String(row.client || "").trim().toLowerCase();
     const testPrefix = testClient === "test" || testClient.startsWith("test ") || testClient.startsWith("[test]") ? "[TEST] " : "";
@@ -153,4 +280,7 @@ Deno.serve(async (req: Request) => {
   }
 
   return json({ error: "unknown_action" }, 400, origin);
+  } catch {
+    return json({ error: "server_error", message: "The request could not be completed. Please try again." }, 500, origin);
+  }
 });
