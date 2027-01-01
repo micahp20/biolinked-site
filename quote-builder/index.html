@@ -253,17 +253,15 @@ body.shared-view .payment{margin-top:26px}
    <section>
     <div class="section-head"><h2>Document details</h2><span class="autosave" id="autosave">Autosave on</span></div>
     <div class="grid">
-     <div><label for="cyclePick">Master cycle</label><select id="cyclePick"><option value="">Custom</option></select></div>
       <div><label for="number">Number</label><input id="number" autocomplete="off" maxlength="80" readonly placeholder="Assigned when saved"></div>
      <div><label for="date">Date</label><input id="date" type="date"></div>
-     <div><label for="title">Quote title</label><input id="title" placeholder="Cycle 1 · Fat Loss" autocomplete="off" maxlength="200"></div>
      <div style="grid-column:span 2"><label for="client">Client name</label><input id="client" autocomplete="off" maxlength="200"></div>
      <div style="grid-column:span 2"><label for="contact">Client email / phone <span class="optional">(optional)</span></label><input id="contact" autocomplete="off" maxlength="250"></div>
     </div>
    </section>
    <section>
     <div class="section-head"><h2>Items</h2></div>
-    <div class="catalog-bar"><div><label for="catalogPick">Add from catalog</label><select id="catalogPick"><option value="">Choose a catalog item…</option></select></div><button type="button" class="btn" id="catalogAdd">Add selected item</button></div>
+    <div class="catalog-bar"><div><label for="catalogPick">Add from catalog</label><select id="catalogPick"><option value="">Choose a cycle or compound…</option></select></div><button type="button" class="btn" id="catalogAdd">Add</button></div>
     <datalist id="catalog"></datalist>
     <table id="items">
      <colgroup><col class="col-item"><col class="col-qty"><col class="col-price"><col class="col-total"><col class="col-notes"><col class="col-del"></colgroup>
@@ -271,7 +269,7 @@ body.shared-view .payment{margin-top:26px}
      <tbody id="rows"></tbody>
     </table>
     <button type="button" class="btn add-row" id="addBtn">+ Add row</button>
-    <p class="hint">Choose a catalog item to fill in its price, or type any custom item. Prices and quantities can be edited.</p>
+    <p class="hint">Choose a cycle or a compound and tap Add. You can add as many as you need, or type a custom item. Prices and quantities can be edited.</p>
    </section>
    <div class="bottom">
     <div class="payment" style="grid-column:auto;border:0;padding:0;grid-row:1;grid-column:2" id="paymentAnchor" hidden></div>
@@ -502,7 +500,7 @@ function renderRows(){
  });
 }
 function render(){
- for(const f of qtyFields)$(f).value=state[f];
+ for(const f of qtyFields)if($(f))$(f).value=state[f];
  renderRows();update();
 }
 function savedData(){
@@ -511,7 +509,7 @@ function savedData(){
 }
 function savedKey(s){return JSON.stringify([s.client.trim(),s.title.trim()]);}
 function hasContent(){
- return !!(state.client.trim()||state.title.trim()||state.contact.trim()||state.documentNotes.trim()||activeRows().length);
+ return !!(state.client.trim()||state.contact.trim()||state.documentNotes.trim()||activeRows().length);
 }
 function currentIsSaved(){
  const found=savedData().find(x=>x.key===savedKey(state));
@@ -526,7 +524,7 @@ function renderSaved(){
  if(!data.length){list.append(el("li","saved-meta","No saved quotes yet."));return;}
  for(const entry of data){
   const li=el("li");const info=el("div");
-  info.append(el("strong","",entry.data.client+(entry.data.title?" — "+entry.data.title:"")));
+  info.append(el("strong","","Quote "+entry.data.number+" — "+(entry.data.client||"Client")));
   info.append(el("div","saved-meta",entry.data.type+" "+entry.data.number+" · "+dateText(entry.data.date)+" · "+money(calculate(entry.data).total)));
   const actions=el("div","actions");
   const load=el("button","btn small","Load");load.type="button";
@@ -555,7 +553,7 @@ function plainText(){
  const lines=[];
  lines.push("Hi"+(state.client.trim()?" "+state.client.trim():"")+",");
  lines.push("");
- lines.push("Here is your "+kind+" from BioLinked Solutions"+(state.title.trim()?" for "+state.title.trim():"")+".");
+ lines.push("Here is your "+kind+" from BioLinked Solutions.");
  lines.push(state.type+" "+state.number+(state.date?" · "+dateText(state.date):""));
  lines.push("");
  activeRows().forEach(r=>{
@@ -604,7 +602,7 @@ function preparePrint(){
  const meta=el("div","p-meta"),left=el("div"),right=el("div","p-right");
  left.append(el("div","p-label","Prepared for"),el("div","p-client",state.client.trim()||"Client"));
  if(state.contact.trim())left.append(el("div","",state.contact.trim()));
- right.append(el("div","p-title",state.title.trim()||state.type),el("div","",state.type+" "+state.number),el("div","",dateText(state.date)));
+ right.append(el("div","p-title",("Quote "+(state.number||"")).trim()),el("div","",dateText(state.date)));
  meta.append(left,right);p.append(meta);
  const hasNotes=rows.some(r=>r.notes.trim());
  const table=el("table"),cg=el("colgroup");
@@ -659,10 +657,16 @@ function doPrint(){
  window.print();
 }
 
+const cycleGroup=el("optgroup");cycleGroup.label="Cycles";
+for(const c of CYCLES){
+ const o=el("option","",c.title);o.value="cycle:"+c.id;cycleGroup.append(o);
+}
+const compoundGroup=el("optgroup");compoundGroup.label="Compounds";
 for(const c of CATALOG){
  const o=el("option");o.value=c.name;o.label=c.name+" — "+money(cents(c.price));o.textContent=money(cents(c.price));$("catalog").append(o);
- const s=el("option","",c.name+" — "+money(cents(c.price)));s.value=c.name;$("catalogPick").append(s);
+ const s=el("option","",c.name+" — "+money(cents(c.price)));s.value="compound:"+c.name;compoundGroup.append(s);
 }
+$("catalogPick").append(cycleGroup,compoundGroup);
 $("paymentAnchor").remove();
 $("summary").style.gridRow="";
 const payment=$("payments").closest("section");
@@ -673,6 +677,7 @@ bottom.insertBefore($("summary"),bottom.querySelector("section:not(#summary)"));
 bottom.insertBefore($("documentNotes").closest("section"),$("summary"));
 
 for(const f of qtyFields){
+ if(!$(f))continue;
  $(f).addEventListener("input",()=>{state[f]=$(f).value;changed();});
  $(f).addEventListener("change",()=>{
   state[f]=$(f).value;
@@ -688,12 +693,25 @@ $("addBtn").addEventListener("click",()=>{
  const inputs=document.querySelectorAll('#rows [data-field="item"]');inputs[inputs.length-1].focus();
 });
 $("catalogAdd").addEventListener("click",()=>{
- const c=catalogMap.get($("catalogPick").value.toLowerCase());
- if(!c){notice("Choose a catalog item first.",true);return;}
- const r={item:c.name,qty:"1",price:c.price.toFixed(2),notes:"",matched:c.name};
- const empty=state.rows.findIndex(isBlank);
- if(empty>=0)state.rows[empty]=r;else state.rows.push(r);
- $("catalogPick").value="";renderRows();changed();notice("Added "+c.name+".");
+ const selected=$("catalogPick").value;
+ let added=[],label="";
+ if(selected.startsWith("cycle:")){
+  const cycle=CYCLES.find(c=>"cycle:"+c.id===selected);
+  if(cycle){
+   label=cycle.title;
+   added=cycle.items.map(it=>({item:it.item,qty:String(it.qty),price:it.price==null?"":Number(it.price).toFixed(2),notes:it.notes||"",matched:it.item}));
+  }
+ }else if(selected.startsWith("compound:")){
+  const c=catalogMap.get(selected.slice("compound:".length).toLowerCase());
+  if(c){
+   label=c.name;
+   added=[{item:c.name,qty:"1",price:c.price.toFixed(2),notes:"",matched:c.name}];
+  }
+ }
+ if(!added.length){notice("Choose a cycle or compound first.",true);return;}
+ state.rows=state.rows.filter(r=>!isBlank(r));
+ state.rows.push(...added);
+ renderRows();changed();notice("Added "+label+". Quantities and prices can be edited.");
 });
 $("intakeBtn").addEventListener("click",()=>{
  state.discount="19.99";state.discountLabel="Intake credit";
@@ -986,7 +1004,7 @@ function renderShared(){
  const content=el("div","content"),meta=el("div","shared-meta"),left=el("div"),right=el("div","shared-right");
  left.append(el("div","p-label","Prepared for"),el("div","shared-client",state.client||"Client"));
  if(state.contact)left.append(el("div","prewrap",state.contact));
- right.append(el("h2","shared-title",state.title||state.type),el("div","",state.type+" "+state.number),el("div","",dateText(state.date)));
+ right.append(el("h2","shared-title",("Quote "+(state.number||"")).trim()),el("div","",dateText(state.date)));
  meta.append(left,right);content.append(meta);
  const list=el("div","shared-items");
  const head=el("div","shared-item shared-head");
@@ -1008,7 +1026,7 @@ function renderShared(){
  content.append($("payments").closest("section"));
  content.append(el("div","footer","Thank you for choosing BioLinked Solutions · admin@biolinkedsolutions.com"));
  sheet.append(content);host.append(sheet);
- document.title="BioLinked Solutions — "+state.type+(state.title?" — "+state.title:"");
+ document.title="BioLinked Solutions — "+"Quote "+(state.number||"")+(state.client?" — "+state.client:"");
 }
 
 $("printBtn").disabled=false;
@@ -1072,7 +1090,6 @@ function applySaved(row){
  savedId=row.id||"";
  quoteStatus=row.status||"saved";
  render();
- syncCyclePick();
  autosave();
 }
 let saving=false;
@@ -1112,8 +1129,8 @@ function renderCloud(){
  if(!cloudQuotes.length){list.append(el("li","saved-meta","No saved quotes yet."));return;}
  for(const row of cloudQuotes){
   const li=el("li");const info=el("div");
-  info.append(el("strong","",(row.client||"Client")+(row.title?" — "+row.title:"")));
-  info.append(el("div","saved-meta",(row.quote_number||"")+" · "+(row.status==="paid"?"Paid":"Saved")));
+  info.append(el("strong","","Quote "+(row.quote_number||"")+" — "+(row.client||"Client")));
+  info.append(el("div","saved-meta",[dateText(row.quote_date),row.status==="paid"?"Paid":"Saved"].filter(Boolean).join(" · ")));
   const actions=el("div","actions");
   const load=el("button","btn small","Load");load.type="button";
   load.addEventListener("click",async()=>{
@@ -1210,15 +1227,6 @@ async function loadSharedQuote(){
  }
 }
 
-for(const c of CYCLES){
- const o=el("option","",c.title);o.value=c.id;$("cyclePick").append(o);
-}
-$("cyclePick").addEventListener("change",()=>{
- if(!$("cyclePick").value){$("title").focus();return;}
- applyCycle($("cyclePick").value);
-});
-$("title").addEventListener("input",syncCyclePick);
-
 function replaceClick(id,fn){
  const old=$(id);const neu=old.cloneNode(true);old.replaceWith(neu);
  neu.addEventListener("click",fn);
@@ -1232,7 +1240,7 @@ replaceClick("loadBtn",async()=>{
 });
 replaceClick("clearBtn",()=>{
  if(!canReplace())return;
- state=fresh();savedId="";quoteStatus="saved";render();autosave();syncCyclePick();$("copyBox").hidden=true;notice("Cleared. Your saved quotes are still available under Load saved.");
+ state=fresh();savedId="";quoteStatus="saved";render();autosave();$("copyBox").hidden=true;notice("Cleared. Your saved quotes are still available under Load saved.");
 });
 $("emailBtn").addEventListener("click",()=>{emailQuote();});
 
@@ -1251,7 +1259,6 @@ $("emailBtn").addEventListener("click",()=>{emailQuote();});
  }
  $("appRoot").hidden=false;
  savedId=state.savedId||"";
- syncCyclePick();
 })();
 
 </script>
