@@ -1,4 +1,3 @@
-<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -218,28 +217,48 @@ body.shared-view .payment{margin-top:26px}
 @supports not (-webkit-appearance:-apple-pay-button){
  .checkout-methods .apbtn::after{content:"Apple Pay"}
 }
+
+.login-gate{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
+.login-card{width:min(460px,100%)}
+.login-card h2{margin:0 0 8px}
+#number[readonly]{background:#f6f6f4;color:#333}
+.paid-badge{display:inline-block;margin-left:8px;padding:3px 8px;border-radius:999px;background:#1f6b3a;color:#fff;font-size:12px;font-weight:700}
 </style>
 </head>
 <body>
-<main class="wrap">
+<section id="loginGate" class="login-gate" hidden>
+  <div class="sheet login-card">
+    <header class="header"><div><h1 class="brand">BioLinked Solutions</h1><p class="brand-sub">admin@biolinkedsolutions.com</p></div></header>
+    <div class="content">
+      <h2>Quote builder sign-in</h2>
+      <p class="hint">Enter the BioLinked admin email. We will send a sign-in link. Open that link on this device.</p>
+      <label for="loginEmail">Email</label>
+      <input id="loginEmail" type="email" autocomplete="email" inputmode="email" value="admin@biolinkedsolutions.com">
+      <button type="button" class="btn primary" id="loginBtn" style="margin-top:12px">Email me a sign-in link</button>
+      <p id="loginStatus" class="status" role="status"></p>
+    </div>
+  </div>
+</section>
+<main class="wrap" id="appRoot" hidden>
  <div class="toolbar">
   <button type="button" class="btn primary" id="printBtn">Print / Save as PDF</button>
   <button type="button" class="btn" id="copyBtn">Copy as text</button>
   <button type="button" class="btn gold" id="shareBtn">Share link</button>
+  <button type="button" class="btn" id="emailBtn">Email quote to client</button>
   <span class="spacer"></span>
   <button type="button" class="btn gold" id="saveBtn">Save quote</button>
   <button type="button" class="btn" id="loadBtn" aria-expanded="false" aria-controls="savedPanel">Load saved</button>
   <button type="button" class="btn" id="clearBtn">Clear</button>
  </div>
  <section class="saved" id="savedPanel" hidden>
-  <h2>Saved quotes and invoices</h2>
-  <p class="hint">Saved in this browser on this device. Use Save quote to keep separate documents; your current draft is saved automatically.</p>
+  <h2>Saved quotes</h2>
+  <p class="hint">Saved quotes are stored in your BioLinked account and available on your phone and iPad. The current draft is also kept on this device until you save it.</p>
   <ul class="saved-list" id="savedList"></ul>
  </section>
  <section class="saved" id="sharePanel" hidden>
   <label for="shareUrl">Link to share with your client</label>
   <div class="share-controls"><input id="shareUrl" readonly><a class="btn" id="shareOpen" href="#" target="_blank" rel="noopener">Open shared quote</a></div>
-  <p class="hint">This link contains the quote as it was when you clicked Share link. Create a new link after making changes.</p>
+  <p class="hint">This link opens the saved quote. Save the quote again after making changes so the client sees the update.</p>
  </section>
  <div class="sheet editor-sheet">
   <header class="header">
@@ -250,8 +269,8 @@ body.shared-view .payment{margin-top:26px}
    <section>
     <div class="section-head"><h2>Document details</h2><span class="autosave" id="autosave">Autosave on</span></div>
     <div class="grid">
-     <div><span class="label" id="typeLabel">Document type</span><div class="toggle" role="group" aria-labelledby="typeLabel"><button type="button" id="quoteBtn" aria-pressed="true">Quote</button><button type="button" id="invoiceBtn" aria-pressed="false">Invoice</button></div></div>
-     <div><label for="number">Number</label><input id="number" autocomplete="off" maxlength="80"></div>
+     <div><label for="cyclePick">Master cycle</label><select id="cyclePick"><option value="">Custom</option></select></div>
+      <div><label for="number">Number</label><input id="number" autocomplete="off" maxlength="80" readonly placeholder="Assigned when saved"></div>
      <div><label for="date">Date</label><input id="date" type="date"></div>
      <div><label for="title">Quote title</label><input id="title" placeholder="Cycle 1 · Fat Loss" autocomplete="off" maxlength="200"></div>
      <div style="grid-column:span 2"><label for="client">Client name</label><input id="client" autocomplete="off" maxlength="200"></div>
@@ -302,7 +321,8 @@ body.shared-view .payment{margin-top:26px}
 <section id="printDoc" aria-hidden="true"><div id="printInner"></div></section>
 <script>
 "use strict";
-const CATALOG = [{"name":"5-Amino-1MQ · 50 mg","price":50},{"name":"Adamax · 10 mg","price":45},{"name":"Adamax · 5 mg","price":25},{"name":"AHK-Cu · 50 mg","price":25},{"name":"AOD-9604 · 5 mg","price":25},{"name":"Armodafinil · 250 mg tablets","price":2},{"name":"BAC Water · 10 mL","price":4.99},{"name":"BAC Water · 30 mL","price":9.99},{"name":"BPC-157 · 10 mg","price":25},{"name":"BPC-157 + TB-500 · 10 mg","price":30},{"name":"Cagrilintide · 10 mg","price":40},{"name":"Cartalax · 20 mg","price":25},{"name":"CJC-1295 / Ipamorelin · 10 mg (5/5)","price":45},{"name":"DSIP · 10 mg","price":25},{"name":"Epithalon · 50 mg","price":50},{"name":"GHK-Cu · 50 mg","price":25},{"name":"Glutathione · 1500 mg","price":25},{"name":"HCG · 5000 iu","price":25},{"name":"HGH · 40 iu","price":45},{"name":"IGF-1 LR3 · 1 mg","price":50},{"name":"Kisspeptin-10 · 10 mg","price":25},{"name":"KLOW · 80 mg","price":60},{"name":"KPV · 10 mg","price":25},{"name":"Melanotan I · 10 mg","price":25},{"name":"MOTS-c · 40 mg","price":50},{"name":"N-Acetyl Adamax Amidate · 5 mg","price":35},{"name":"N-Acetyl Selank Amidate · 30 mg","price":40},{"name":"N-Acetyl Semax Amidate · 30 mg","price":40},{"name":"N-Acetyl Semax Amidate · 50 mg","price":60},{"name":"NAD+ · 1000 mg","price":50},{"name":"Oxytocin · 10 mg","price":25},{"name":"P21 · 5 mg","price":55},{"name":"PE-22-28 · 10 mg","price":25},{"name":"Pinealon · 10 mg","price":25},{"name":"Pinealon · 20 mg","price":25},{"name":"PT-141 · 10 mg","price":25},{"name":"Retatrutide · 30 mg","price":50},{"name":"Retatrutide · 60 mg","price":100},{"name":"Selank · 10 mg","price":25},{"name":"Semax · 10 mg","price":25},{"name":"Semax · 30 mg","price":45},{"name":"SLU-PP-332 · 5 mg","price":35},{"name":"SS-31 · 50 mg","price":50},{"name":"Tesamorelin · 20 mg","price":60},{"name":"Tesofensine · 3 mcg tablets","price":120},{"name":"Testagen · 20 mg","price":40},{"name":"Thymosin Alpha-1 · 5 mg","price":35},{"name":"Tirzepatide · 30 mg","price":50},{"name":"TRT Cypionate 250 mg/mL · 10 mL","price":75},{"name":"Vesugen · 20 mg","price":30},{"name":"Vilon · 10 mg","price":40},{"name":"VIP · 10 mg","price":30}];
+const CYCLES = [{"id":"1","name":"Fat Loss","title":"Cycle 1 · Fat Loss","items":[{"item":"Retatrutide · 30 mg","qty":1.0,"price":50.0,"notes":""},{"item":"Tesamorelin · 20 mg","qty":2.0,"price":60.0,"notes":""},{"item":"MOTS-c · 40 mg","qty":1.0,"price":50.0,"notes":""},{"item":"NAD+ · 1000 mg","qty":2.0,"price":50.0,"notes":""}]},{"id":"2","name":"Cognitive Enhancement","title":"Cycle 2 · Cognitive Enhancement","items":[{"item":"N-Acetyl Semax Amidate · 30 mg","qty":1.0,"price":40.0,"notes":""},{"item":"N-Acetyl Selank Amidate · 30 mg","qty":1.0,"price":40.0,"notes":""},{"item":"N-Acetyl Adamax Amidate · 5 mg","qty":1.0,"price":35.0,"notes":""},{"item":"Armodafinil · 250 mg tablets","qty":50.0,"price":2.0,"notes":""}]},{"id":"3","name":"Recovery & Healing","title":"Cycle 3 · Recovery & Healing","items":[{"item":"BPC-157 + TB-500 · 10 mg","qty":2.0,"price":30.0,"notes":""},{"item":"Cartalax · 20 mg","qty":1.0,"price":25.0,"notes":""},{"item":"KPV · 10 mg","qty":2.0,"price":25.0,"notes":""},{"item":"GHK-Cu · 50 mg","qty":1.0,"price":25.0,"notes":""}]},{"id":"4","name":"Longevity & Anti-Aging","title":"Cycle 4 · Longevity & Anti-Aging","items":[{"item":"FOXO4-DRI · 10 mg","qty":1.0,"price":50.0,"notes":""},{"item":"Glutathione · 1500 mg","qty":16.0,"price":25.0,"notes":""},{"item":"SS-31 · 50 mg","qty":2.0,"price":50.0,"notes":""},{"item":"HGH · 40 iu","qty":9.0,"price":45.0,"notes":"Women clients only"},{"item":"HGH · 40 iu","qty":13.0,"price":45.0,"notes":"Men clients only"}]},{"id":"5","name":"Sexual Health & Hormonal Balance","title":"Cycle 5 · Sexual Health & Hormonal Balance","items":[{"item":"TRT Cypionate 250 mg/mL · 10 mL","qty":5.0,"price":75.0,"notes":"Men clients only"},{"item":"Kisspeptin-10 · 10 mg","qty":2.0,"price":25.0,"notes":"Women clients only"},{"item":"Oxytocin · 10 mg","qty":1.0,"price":25.0,"notes":""},{"item":"PT-141 · 10 mg","qty":1.0,"price":25.0,"notes":""}]},{"id":"6","name":"Muscle Building","title":"Cycle 6 · Muscle Building","items":[{"item":"CJC-1295 / Ipamorelin · 10 mg (5/5)","qty":2.0,"price":45.0,"notes":""},{"item":"IGF-1 LR3 · 1 mg","qty":2.0,"price":50.0,"notes":""},{"item":"KLOW · 80 mg","qty":2.0,"price":60.0,"notes":""},{"item":"5-Amino-1MQ · 50 mg","qty":1.0,"price":50.0,"notes":""}]},{"id":"7","name":"Sleep & Stress","title":"Cycle 7 · Sleep & Stress","items":[{"item":"DSIP · 10 mg","qty":1.0,"price":25.0,"notes":""},{"item":"Epithalon · 50 mg","qty":1.0,"price":50.0,"notes":""},{"item":"Pinealon · 10 mg","qty":2.0,"price":25.0,"notes":""},{"item":"N-Acetyl Selank Amidate · 30 mg","qty":1.0,"price":40.0,"notes":""}]},{"id":"8","name":"Holy Trinity (Men Only)","title":"Cycle 8 · Holy Trinity (Men Only)","items":[{"item":"TRT Cypionate 250 mg/mL · 10 mL","qty":5.0,"price":75.0,"notes":"Men clients only"},{"item":"Retatrutide · 30 mg","qty":4.0,"price":50.0,"notes":"Men clients only"},{"item":"HGH · 40 iu","qty":13.0,"price":45.0,"notes":"Men clients only"},{"item":"Tadalafil 5 mg tablets","qty":260.0,"price":null,"notes":"Men clients only"}]},{"id":"9","name":"Energy Stack","title":"Cycle 9 · Energy Stack","items":[{"item":"MOTS-c · 40 mg","qty":1.0,"price":50.0,"notes":""},{"item":"SS-31 · 50 mg","qty":1.0,"price":50.0,"notes":""},{"item":"Armodafinil · 250 mg tablets","qty":50.0,"price":2.0,"notes":""}]},{"id":"10","name":"Skin & Beauty","title":"Cycle 10 · Skin & Beauty","items":[{"item":"AHK-Cu · 50 mg","qty":2.0,"price":25.0,"notes":""},{"item":"GHK-Cu · 50 mg","qty":2.0,"price":25.0,"notes":""},{"item":"Melanotan I · 10 mg","qty":1.0,"price":25.0,"notes":""}]}];
+const CATALOG = [{"name":"5-Amino-1MQ · 50 mg","price":50.0},{"name":"Adamax · 10 mg","price":45.0},{"name":"Adamax · 5 mg","price":25.0},{"name":"AHK-Cu · 50 mg","price":25.0},{"name":"AOD-9604 · 5 mg","price":25.0},{"name":"Armodafinil · 250 mg tablets","price":2.0},{"name":"BAC Water · 10 mL","price":4.99},{"name":"BAC Water · 30 mL","price":9.99},{"name":"BPC-157 + TB-500 · 10 mg","price":30.0},{"name":"BPC-157 · 10 mg","price":25.0},{"name":"Cagrilintide · 10 mg","price":40.0},{"name":"Cartalax · 20 mg","price":25.0},{"name":"CJC-1295 / Ipamorelin · 10 mg (5/5)","price":45.0},{"name":"DSIP · 10 mg","price":25.0},{"name":"Epithalon · 50 mg","price":50.0},{"name":"FOXO4-DRI · 10 mg","price":50.0},{"name":"GHK-Cu · 50 mg","price":25.0},{"name":"Glutathione · 1500 mg","price":25.0},{"name":"HCG · 5000 iu","price":25.0},{"name":"HGH · 40 iu","price":45.0},{"name":"IGF-1 LR3 · 1 mg","price":50.0},{"name":"Kisspeptin-10 · 10 mg","price":25.0},{"name":"KLOW · 80 mg","price":60.0},{"name":"KPV · 10 mg","price":25.0},{"name":"Melanotan I · 10 mg","price":25.0},{"name":"MOTS-c · 40 mg","price":50.0},{"name":"N-Acetyl Adamax Amidate · 5 mg","price":35.0},{"name":"N-Acetyl Selank Amidate · 30 mg","price":40.0},{"name":"N-Acetyl Semax Amidate · 30 mg","price":40.0},{"name":"N-Acetyl Semax Amidate · 50 mg","price":60.0},{"name":"NAD+ · 1000 mg","price":50.0},{"name":"Oxytocin · 10 mg","price":25.0},{"name":"P21 · 5 mg","price":55.0},{"name":"PE-22-28 · 10 mg","price":25.0},{"name":"Pinealon · 10 mg","price":25.0},{"name":"Pinealon · 20 mg","price":25.0},{"name":"PT-141 · 10 mg","price":25.0},{"name":"Retatrutide · 30 mg","price":50.0},{"name":"Retatrutide · 60 mg","price":100.0},{"name":"Selank · 10 mg","price":25.0},{"name":"Semax · 10 mg","price":25.0},{"name":"Semax · 30 mg","price":45.0},{"name":"SLU-PP-332 · 5 mg","price":35.0},{"name":"SS-31 · 50 mg","price":50.0},{"name":"Tesamorelin · 20 mg","price":60.0},{"name":"Tesofensine · 3 mcg tablets","price":120.0},{"name":"Testagen · 20 mg","price":40.0},{"name":"Thymosin Alpha-1 · 5 mg","price":35.0},{"name":"Tirzepatide · 30 mg","price":50.0},{"name":"TRT Cypionate 250 mg/mL · 10 mL","price":75.0},{"name":"Vesugen · 20 mg","price":30.0},{"name":"Vilon · 10 mg","price":40.0},{"name":"VIP · 10 mg","price":30.0}];
 const $ = id => document.getElementById(id);
 const DRAFT_KEY = "biolinked-quote-builder-v1-draft";
 const SAVED_KEY = "biolinked-quote-builder-v1-saved";
@@ -341,7 +361,7 @@ function nextNumber(){
 }
 function emptyRow(){return {item:"",qty:"1",price:"",notes:"",matched:""};}
 function fresh(){
- return {type:"Quote",number:nextNumber(),date:today(),title:"",client:"",contact:"",rows:[emptyRow()],shipping:"9.99",discount:"",discountLabel:"",documentNotes:""};
+ return {type:"Quote",number:"",date:today(),title:"",client:"",contact:"",rows:[emptyRow()],shipping:"9.99",discount:"",discountLabel:"",documentNotes:"",savedId:""};
 }
 function isBlank(r){return !String(r.item).trim()&&String(r.price).trim()===""&&!String(r.notes).trim();}
 function validNumber(v,allowBlank=true){
@@ -380,8 +400,9 @@ function dateText(v){
 }
 function normalize(s){
  if(!s||typeof s!=="object"||!Array.isArray(s.rows))return null;
- const out={type:s.type==="Invoice"?"Invoice":"Quote",rows:[]};
+ const out={type:"Quote",rows:[]};
  for(const f of qtyFields)out[f]=String(s[f]??"");
+ out.savedId=String(s.savedId||"");
  out.rows=s.rows.map(r=>{
   const item=String(r.item??"");
   const c=catalogMap.get(item.trim().toLowerCase());
@@ -427,12 +448,10 @@ function update(){
  $("subtotal").textContent=money(c.subtotal);
  $("discountOut").textContent=money(-c.discount);
  $("total").textContent=money(c.total);
- $("totalLabel").textContent=state.type==="Invoice"?"Amount due":"Total";
+ $("totalLabel").textContent="Total";
  syncCheckout();
  $("docType").textContent=state.type;
- $("quoteBtn").setAttribute("aria-pressed",String(state.type==="Quote"));
- $("invoiceBtn").setAttribute("aria-pressed",String(state.type==="Invoice"));
- document.querySelector('label[for="title"]').textContent=state.type+" title";
+ state.type="Quote";
 }
 function changed(){
  update();autosave();
@@ -563,7 +582,7 @@ function plainText(){
  lines.push("Subtotal: "+money(c.subtotal));
  lines.push("Shipping: "+money(c.shipping));
  if(c.discount)lines.push((state.discountLabel.trim()||"Discount / credit")+": "+money(-c.discount));
- lines.push((state.type==="Invoice"?"Amount due: ":"Total: ")+money(c.total));
+ lines.push("Total: "+money(c.total));
  lines.push("");
  lines.push("Venmo or Zelle: "+money(c.total));
  lines.push('Venmo memo: "Consulting". Make private!');
@@ -623,7 +642,7 @@ function preparePrint(){
  function sum(label,value,cls=""){const row=el("div","p-sum "+cls);row.append(el("span","",label),el("span","",money(value)));summary.append(row);}
  sum("Subtotal",c.subtotal);sum("Shipping",c.shipping);
  if(c.discount)sum(state.discountLabel.trim()||"Discount / credit",-c.discount);
- sum(state.type==="Invoice"?"Amount due":"Total",c.total,"total");p.append(summary);
+ sum("Total",c.total,"total");p.append(summary);
  if(state.documentNotes.trim()){
   const notes=el("div");notes.style.cssText="margin-top:18px;white-space:pre-wrap;overflow-wrap:anywhere";
   notes.append(el("div","p-label","Additional notes"),el("div","",state.documentNotes.trim()));p.append(notes);
@@ -679,9 +698,7 @@ for(const f of qtyFields){
   changed();
  });
 }
-for(const [id,type] of [["quoteBtn","Quote"],["invoiceBtn","Invoice"]]){
- $(id).addEventListener("click",()=>{state.type=type;changed();notice("");});
-}
+
 $("addBtn").addEventListener("click",()=>{
  state.rows.push(emptyRow());renderRows();changed();
  const inputs=document.querySelectorAll('#rows [data-field="item"]');inputs[inputs.length-1].focus();
@@ -719,14 +736,13 @@ $("copyBtn").addEventListener("click",copyText);
 $("closeCopy").addEventListener("click",()=>$("copyBox").hidden=true);
 window.addEventListener("beforeprint",preparePrint);
 
- const sharedMode=location.hash.startsWith("#q=") || new URLSearchParams(location.search).has("q");
+ const sharedId=(new URLSearchParams(location.search).get("id")||"").trim();
+ const sharedMode=!!sharedId || location.hash.startsWith("#q=") || new URLSearchParams(location.search).has("q");
 let sharedInvalid=false;
 let liveReady=false;
 if(sharedMode){
- try{
-  state=parseShare(location.hash.startsWith("#q=")?location.hash.slice(3):new URLSearchParams(location.search).get("q"));
-  if(problems(true).length)sharedInvalid=true;
- }catch(e){sharedInvalid=true;}
+ sharedInvalid=true;
+  state=null;
  if(sharedInvalid||!state)state={type:"Quote",number:"",date:"",title:"",client:"",contact:"",rows:[emptyRow()],shipping:"0",discount:"",discountLabel:"",documentNotes:""};
 }else{
  const stored=normalize(readStore(DRAFT_KEY,null));
@@ -853,7 +869,7 @@ function checkoutDetailsLive(){
   return {ok:false,error:"Add a valid name, email, and shipping address before paying."};
  }
  $("checkoutStatus").textContent="";
- return {ok:true,name,contact,fulfillment:{method:"shipping",address},builder:builderPayload()};
+ return {ok:true,name,contact,fulfillment:{method:"shipping",address}};
 }
 window.BLQuoteCheckoutDetails=checkoutDetailsLive;
 
@@ -945,7 +961,7 @@ function syncCheckout(){
   try{
    const response=await fetch(PAYMENT_FN,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({
     action:"record",client:"quote-builder",quote:quoteIdentifier(),name:d.name,contact:d.contact,
-    fulfillment:d.fulfillment,builder:d.builder,payment:{method:sentBtn.dataset.method,sent:true}
+    fulfillment:d.fulfillment,payment:{method:sentBtn.dataset.method,sent:true}
    })});
    const data=await response.json();
    if(!response.ok||!data.ok)throw new Error(data.message||"Could not record this payment.");
@@ -1002,7 +1018,7 @@ function renderShared(){
  const sum=(label,value,cls="")=>{const row=el("div","sum-row "+cls);row.append(el("span","",label),el("span","money",money(value)));summary.append(row);};
  sum("Subtotal",c.subtotal);sum("Shipping",c.shipping);
  if(c.discount)sum(state.discountLabel||"Discount / credit",-c.discount);
- sum(state.type==="Invoice"?"Amount due":"Total",c.total,"grand");
+ sum("Total",c.total,"grand");
  content.append(summary);
  if(state.documentNotes){const n=el("div","shared-notes prewrap");n.append(el("div","p-label","Additional notes"),el("div","",state.documentNotes));content.append(n);}
  content.append($("payments").closest("section"));
@@ -1016,7 +1032,7 @@ liveReady=true;
 if(sharedMode){
  document.querySelector(".editor-sheet").hidden=true;
  $("sharedQuote").hidden=false;
- for(const id of ["shareBtn","saveBtn","loadBtn","clearBtn"])$(id).hidden=true;
+ for(const id of ["shareBtn","saveBtn","loadBtn","clearBtn","emailBtn"])$(id).hidden=true;
  $("savedPanel").hidden=true;
  if(sharedInvalid){
   for(const id of ["printBtn","copyBtn"])$(id).hidden=true;
@@ -1029,7 +1045,294 @@ window.addEventListener("hashchange",()=>location.reload());
 
 
 // Responsive placement is handled by the single-column CSS grid.
+
+const SB_URL="https://bfjydzealeethhcpdfxl.supabase.co";
+const SB_ANON="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJmanlkemVhbGVldGhoY3BkZnhsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzU1MjM1NTMsImV4cCI6MjA5MTA5OTU1M30.dPVJ8X7PQkq4UbG218JVoX-C96ezno5Z4lQECXxcbgQ";
+const BUILDER_FN=SB_URL+"/functions/v1/quote-builder";
+const SESSION_KEY="biolinked-quote-builder-session";
+const OWNER_EMAIL="admin@biolinkedsolutions.com";
+let session=null;
+let savedId="";
+let quoteStatus="saved";
+let cloudQuotes=[];
+
+function sessionRead(){
+ try{return JSON.parse(localStorage.getItem(SESSION_KEY)||"null");}catch(e){return null;}
+}
+function sessionWrite(v){
+ try{if(v)localStorage.setItem(SESSION_KEY,JSON.stringify(v));else localStorage.removeItem(SESSION_KEY);}catch(e){}
+}
+function authHeaders(extra){
+ const h=Object.assign({apikey:SB_ANON,"Content-Type":"application/json"},extra||{});
+ if(session&&session.access_token)h.Authorization="Bearer "+session.access_token;
+ return h;
+}
+async function refreshSession(){
+ if(!session||!session.refresh_token)return false;
+ const r=await fetch(SB_URL+"/auth/v1/token?grant_type=refresh_token",{method:"POST",headers:{apikey:SB_ANON,"Content-Type":"application/json"},body:JSON.stringify({refresh_token:session.refresh_token})});
+ if(!r.ok)return false;
+ const j=await r.json();
+ if(!j.access_token)return false;
+ session=j;sessionWrite(j);return true;
+}
+async function currentUser(){
+ if(!session||!session.access_token)return null;
+ let r=await fetch(SB_URL+"/auth/v1/user",{headers:authHeaders()});
+ if(r.status===401 && await refreshSession()) r=await fetch(SB_URL+"/auth/v1/user",{headers:authHeaders()});
+ if(!r.ok)return null;
+ return r.json();
+}
+function takeHashSession(){
+ const h=new URLSearchParams((location.hash||"").replace(/^#/,""));
+ if(!h.get("access_token"))return false;
+ session={access_token:h.get("access_token"),refresh_token:h.get("refresh_token"),expires_in:Number(h.get("expires_in")||0)};
+ sessionWrite(session);
+ history.replaceState(null,"",location.pathname+location.search);
+ return true;
+}
+function showLogin(msg){
+ $("loginGate").hidden=false;
+ $("appRoot").hidden=true;
+ if(msg)$("loginStatus").textContent=msg;
+}
+function showApp(){
+ $("loginGate").hidden=true;
+ $("appRoot").hidden=false;
+}
+async function sendMagicLink(){
+ const email=$("loginEmail").value.trim().toLowerCase();
+ if(email!==OWNER_EMAIL){$("loginStatus").textContent="Sign-in is limited to the BioLinked admin email.";return;}
+ $("loginBtn").disabled=true;
+ $("loginStatus").textContent="Sending sign-in link…";
+ try{
+  const redirect=encodeURIComponent("https://biolinkedsolutions.com/quote-builder/");
+  const r=await fetch(SB_URL+"/auth/v1/otp?redirect_to="+redirect,{method:"POST",headers:{apikey:SB_ANON,"Content-Type":"application/json"},body:JSON.stringify({email:OWNER_EMAIL,create_user:false})});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(j.msg||j.error_description||j.error||"Could not send the sign-in link.");
+  $("loginStatus").textContent="Check admin@biolinkedsolutions.com for the sign-in link, then open it on this device.";
+ }catch(e){
+  $("loginStatus").textContent=e.message||"Could not send the sign-in link.";
+ }finally{$("loginBtn").disabled=false;}
+}
+function quoteBody(){
+ return {
+  client:state.client.trim(),
+  contact:state.contact.trim(),
+  title:state.title.trim(),
+  quote_date:state.date||null,
+  items:activeRows().map(r=>({item:r.item.trim(),qty:Number(r.qty),price:cents(r.price)/100,notes:r.notes.trim()})),
+  shipping_cents:cents(state.shipping),
+  discount_cents:cents(state.discount),
+  discount_label:state.discountLabel.trim(),
+  document_notes:state.documentNotes.trim()
+ };
+}
+function applySaved(row){
+ const rows=(Array.isArray(row.items)?row.items:[]).map(it=>({item:String(it.item||it.name||""),qty:String(it.qty??1),price:it.price==null||it.price===""?"":Number(it.price).toFixed(2),notes:String(it.notes||""),matched:""}));
+ state=normalize({
+  type:"Quote",
+  number:row.quote_number||"",
+  date:row.quote_date||today(),
+  title:row.title||"",
+  client:row.client||"",
+  contact:row.contact||"",
+  rows:rows.length?rows:[emptyRow()],
+  shipping:((Number(row.shipping_cents)||0)/100).toFixed(2),
+  discount:row.discount_cents?((Number(row.discount_cents)||0)/100).toFixed(2):"",
+  discountLabel:row.discount_label||"",
+  documentNotes:row.document_notes||"",
+  savedId:row.id||""
+ });
+ savedId=row.id||"";
+ quoteStatus=row.status||"saved";
+ render();
+ syncCyclePick();
+ autosave();
+}
+async function rest(path,opts){
+ let r=await fetch(SB_URL+"/rest/v1/"+path,Object.assign({headers:authHeaders({Prefer:"return=representation"})},opts||{}));
+ if(r.status===401 && await refreshSession()){
+  r=await fetch(SB_URL+"/rest/v1/"+path,Object.assign({headers:authHeaders({Prefer:"return=representation"})},opts||{}));
+ }
+ return r;
+}
+async function saveCloud(){
+ if(sharedMode)return null;
+ if(!state.client.trim()){notice("Enter the client name before saving.",true);$("client").focus();return null;}
+ if(!validateOutput())return null;
+ const body=quoteBody();
+ let r;
+ if(savedId){
+  r=await rest("builder_quotes?id=eq."+encodeURIComponent(savedId)+"&deleted_at=is.null",{method:"PATCH",body:JSON.stringify(body)});
+ }else{
+  r=await rest("builder_quotes",{method:"POST",body:JSON.stringify(body)});
+ }
+ const j=await r.json().catch(()=>null);
+ if(!r.ok||!Array.isArray(j)||!j[0]){notice("Could not save this quote.",true);return null;}
+ savedId=j[0].id;
+ state.savedId=savedId;
+ state.number=j[0].quote_number;
+ quoteStatus=j[0].status||"saved";
+ $("number").value=state.number;
+ autosave();
+ notice("Saved quote "+state.number+".");
+ return j[0];
+}
+async function listCloud(){
+ const r=await rest("builder_quotes?deleted_at=is.null&select=id,quote_number,client,title,quote_date,status,items,shipping_cents,discount_cents,discount_label,document_notes,contact,updated_at&order=updated_at.desc",{method:"GET"});
+ const j=await r.json().catch(()=>[]);
+ cloudQuotes=Array.isArray(j)?j:[];
+ renderCloud();
+}
+function renderCloud(){
+ const list=$("savedList");list.replaceChildren();
+ if(!cloudQuotes.length){list.append(el("li","saved-meta","No saved quotes yet."));return;}
+ for(const row of cloudQuotes){
+  const li=el("li");const info=el("div");
+  info.append(el("strong","",(row.client||"Client")+(row.title?" — "+row.title:"")));
+  info.append(el("div","saved-meta",(row.quote_number||"")+" · "+(row.status==="paid"?"Paid":"Saved")));
+  const actions=el("div","actions");
+  const load=el("button","btn small","Load");load.type="button";
+  load.addEventListener("click",()=>{applySaved(row);$("savedPanel").hidden=true;notice("Loaded "+(row.quote_number||"quote")+".");});
+  const del=el("button","btn small danger","Delete");del.type="button";
+  del.addEventListener("click",async()=>{
+   if(!window.confirm("Delete this saved quote?"))return;
+   const r=await rest("builder_quotes?id=eq."+encodeURIComponent(row.id),{method:"DELETE"});
+   if(!r.ok){notice("Could not delete this quote.",true);return;}
+   if(savedId===row.id){savedId="";state.savedId="";}
+   await listCloud();notice("Saved quote deleted.");
+  });
+  actions.append(load,del);li.append(info,actions);list.append(li);
+ }
+}
+function shareLinkFor(id){
+ return "https://biolinkedsolutions.com/quote-builder/?id="+encodeURIComponent(id);
+}
+async function shareSaved(){
+ if(sharedMode)return;
+ const row=await saveCloud();
+ if(!row)return;
+ const link=shareLinkFor(row.id);
+ $("sharePanel").hidden=false;
+ $("shareUrl").value=link;
+ $("shareOpen").href=link;
+ try{await copyValue(link);notice("Share link copied. Text it to your client to show this quote and its payment options.");}
+ catch(e){$("shareUrl").focus();$("shareUrl").select();notice("Copy the share link below and send it to your client.");}
+}
+async function emailQuote(){
+ if(sharedMode)return;
+ const row=await saveCloud();
+ if(!row)return;
+ const suggested=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(state.contact.trim())?state.contact.trim():"";
+ const to=window.prompt("Client email",suggested);
+ if(!to)return;
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to.trim())){notice("Enter a valid client email.",true);return;}
+ notice("Sending quote…");
+ const r=await fetch(BUILDER_FN,{method:"POST",headers:authHeaders(),body:JSON.stringify({action:"email",id:row.id,to:to.trim()})});
+ const j=await r.json().catch(()=>({}));
+ if(!r.ok||!j.ok){notice(j.error==="unauthorized"?"Sign in again to email this quote.":"Could not send the quote email.",true);return;}
+ notice("Quote emailed to "+to.trim()+".");
+}
+function syncCyclePick(){
+ const sel=$("cyclePick");
+ if(!sel)return;
+ const match=CYCLES.find(c=>c.title===state.title.trim());
+ sel.value=match?match.id:"";
+}
+function applyCycle(id){
+ const cycle=CYCLES.find(c=>String(c.id)===String(id));
+ if(!cycle)return;
+ state.title=cycle.title;
+ $("title").value=cycle.title;
+ state.rows=cycle.items.map(it=>({item:it.item,qty:String(it.qty),price:it.price==null?"":Number(it.price).toFixed(2),notes:it.notes||"",matched:it.item}));
+ if(!state.rows.length)state.rows=[emptyRow()];
+ renderRows();changed();
+ notice("Filled "+cycle.title+". Quantities and prices can be edited.");
+}
+function quoteIdentifier(){
+ return (state&&state.savedId)||sharedId||"";
+}
+function rowFromPublic(q){
+ const rows=(q.items||[]).map(it=>({item:it.item||"",qty:String(it.qty??1),price:Number(it.price||0).toFixed(2),notes:it.notes||"",matched:""}));
+ return normalize({
+  type:"Quote",number:q.quote_number||"",date:q.quote_date||"",title:q.title||"",client:q.client||"",contact:q.contact||"",
+  rows:rows.length?rows:[emptyRow()],
+  shipping:((Number(q.shipping_cents)||0)/100).toFixed(2),
+  discount:q.discount_cents?((Number(q.discount_cents)||0)/100).toFixed(2):"",
+  discountLabel:q.discount_label||"",
+  documentNotes:q.document_notes||"",
+  savedId:q.id
+ });
+}
+async function loadSharedQuote(){
+ if(!sharedId){sharedInvalid=true;return;}
+ try{
+  const r=await fetch(BUILDER_FN,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"get",id:sharedId})});
+  const q=await r.json();
+  if(!r.ok||!q.id)throw new Error("missing");
+  state=rowFromPublic(q);
+  savedId=q.id;
+  quoteStatus=q.status||"saved";
+  sharedInvalid=false;
+ }catch(e){
+  sharedInvalid=true;
+  state={type:"Quote",number:"",date:"",title:"",client:"",contact:"",rows:[emptyRow()],shipping:"0",discount:"",discountLabel:"",documentNotes:""};
+ }
+}
+
+for(const c of CYCLES){
+ const o=el("option","",c.title);o.value=c.id;$("cyclePick").append(o);
+}
+$("cyclePick").addEventListener("change",()=>{
+ if(!$("cyclePick").value){$("title").focus();return;}
+ applyCycle($("cyclePick").value);
+});
+$("title").addEventListener("input",syncCyclePick);
+
+function replaceClick(id,fn){
+ const old=$(id);const neu=old.cloneNode(true);old.replaceWith(neu);
+ neu.addEventListener("click",fn);
+}
+replaceClick("saveBtn",()=>{saveCloud();});
+replaceClick("shareBtn",()=>{shareSaved();});
+replaceClick("loadBtn",async()=>{
+ const panel=$("savedPanel");panel.hidden=!panel.hidden;
+ $("loadBtn").setAttribute("aria-expanded",String(!panel.hidden));
+ if(!panel.hidden)await listCloud();
+});
+replaceClick("clearBtn",()=>{
+ if(!canReplace())return;
+ state=fresh();savedId="";quoteStatus="saved";render();autosave();syncCyclePick();$("copyBox").hidden=true;notice("Cleared. Your saved quotes are still available under Load saved.");
+});
+$("emailBtn").addEventListener("click",()=>{emailQuote();});
+$("loginBtn").addEventListener("click",()=>{sendMagicLink();});
+
+(async function bootV2(){
+ if(sharedMode){
+  showApp();
+  await loadSharedQuote();
+  renderShared();
+  syncCheckout();
+  if(quoteStatus==="paid"){
+   const badge=el("span","paid-badge","Paid");
+   const type=document.querySelector("#sharedQuote .doc-type");
+   if(type)type.append(badge);
+  }
+  return;
+ }
+ takeHashSession();
+ session=session||sessionRead();
+ const user=await currentUser();
+ if(!user||String(user.email||"").toLowerCase()!==OWNER_EMAIL){
+  session=null;sessionWrite(null);showLogin("");
+  return;
+ }
+ showApp();
+ savedId=state.savedId||"";
+ syncCyclePick();
+})();
+
 </script>
-<script src="/applepay.js?v=quote-builder-1"></script>
+<script src="/applepay.js?v=quote-builder-2"></script>
 </body>
 </html>
