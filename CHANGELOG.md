@@ -1,3 +1,9 @@
+## 2027-01-02 — /wsonmore/: MOTS-c order paid
+
+- Following Micah's confirmation, logged Wesley Sonmore's Dec 18, 2026 card payment ($69.98 base; site_order dbd741a6) in pl_sales 1107–1109 and deducted one MOTS-c 40 mg and one BAC Water 30 mL. Marked the invoice paid and shipped (UPS, Dec 22; delivered Dec 23). Paid $219.98, due $0.
+- Removed /wsonmore/ from both cart configs and bumped its service-worker cache. Existing protocol, schedule, notes, and Cycle 1 invoice unchanged.
+- Checks: inline JavaScript and service-worker syntax passed; Chromium at 1280 and 390 showed the paid and shipped invoice, no invoice Pay now, no overflow, and an unchanged schedule. WebKit could not launch on this box.
+
 ## 2026-12-31 — /quote-builder/: shareable quotes and invoices with payment
 
 - Published with owner approval. Unlisted page (noindex, nofollow), absent from navigation and sitemaps. Share links encode a read-only quote; existing client pages and protected client pages are unchanged.
